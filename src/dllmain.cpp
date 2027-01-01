@@ -182,12 +182,55 @@ static void LoadRealD3D12() {
     RESOLVE_THUNK(SetAppCompatStringPointer);
 }
 
+// Probe what the *real* hardware can do, ignoring our clamps.
+// Called once per process, before/independent of any clamp. This is the ground truth:
+// if the GPU tops out at 11_1, no proxy can hand a game SM6 / FL 12_0 behaviour.
+static void LogHardwareFeatureLevelProbe() {
+    static bool done = false;
+    if (done) return;
+    done = true;
+    if (!g_real_D3D12CreateDevice) return;
+
+    static const struct { D3D_FEATURE_LEVEL fl; const char* name; } kLevels[] = {
+        { D3D_FEATURE_LEVEL_12_2, "12_2" },
+        { D3D_FEATURE_LEVEL_12_1, "12_1" },
+        { D3D_FEATURE_LEVEL_12_0, "12_0" },
+        { D3D_FEATURE_LEVEL_11_1, "11_1" },
+        { D3D_FEATURE_LEVEL_11_0, "11_0" },
+    };
+
+    D3D_FEATURE_LEVEL best = (D3D_FEATURE_LEVEL)0;
+    const char* bestName = "none";
+    for (const auto& e : kLevels) {
+        // ppDevice = NULL means "test only": S_OK / S_FALSE when supported, failure otherwise.
+        HRESULT hr = g_real_D3D12CreateDevice(nullptr, e.fl, __uuidof(ID3D12Device), nullptr);
+        Log("HARDWARE PROBE: D3D12 FL %s -> hr=0x%08X %s", e.name, (unsigned)hr,
+            SUCCEEDED(hr) ? "(supported)" : "(not supported)");
+        if (SUCCEEDED(hr) && best == (D3D_FEATURE_LEVEL)0) {
+            best = e.fl;
+            bestName = e.name;
+        }
+    }
+    if (best != (D3D_FEATURE_LEVEL)0) {
+        Log("HARDWARE PROBE RESULT: highest D3D12 feature level on this GPU = %s (0x%x)", bestName, (unsigned)best);
+        const D3D_FEATURE_LEVEL maxFL = Cfg().maxFeatureLevel;
+        if (best < maxFL) {
+            Log("HARDWARE PROBE: configured MaxFeatureLevel (%s) is ABOVE hardware (%s); "
+                "clamping cannot unlock capabilities the GPU does not have.",
+                bestName, bestName);
+        }
+    } else {
+        Log("HARDWARE PROBE RESULT: no D3D12 feature level succeeded; GPU is not D3D12 capable");
+    }
+}
+
 static void EnsureInit() {
     InitLog();
     LoadRealD3D12();
     // Touching Cfg() here loads (or creates) d3d12_proxy.ini next to the proxy DLL
     // and logs the effective settings on the first call into the proxy.
     (void)Cfg();
+    LogHardwareFeatureLevelProbe();
 }
 
 const char* FeatureName(D3D12_FEATURE f) {

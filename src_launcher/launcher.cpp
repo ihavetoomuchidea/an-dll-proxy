@@ -164,21 +164,24 @@ static bool InjectDll(HANDLE hProcess, const std::wstring& dllPath, UINT64* outB
     const DWORD offResult = static_cast<DWORD>(offsetof(RemoteCtx, result));
     const DWORD offCode = static_cast<DWORD>(offsetof(RemoteCtx, code));
 
-    // lea rcx, [rip + (offLoad - 7)]       ; 48 8D 0D disp32
-    // call qword ptr [rip + (offLoad - 13)]; FF 15 disp32
-    // mov [rip + (offResult - 20)], rax    ; 48 89 05 disp32
-    // ret                                  ; C3
+    // All RIP-relative displacements are relative to the code's position in RemoteCtx.
+    // lea rcx, [rip + ...]        ; 48 8D 0D disp32
+    // call qword ptr [rip + ...]  ; FF 15 disp32
+    // mov [rip + ...], rax        ; 48 89 05 disp32
+    // ret                         ; C3
     auto putDisp32 = [&](BYTE* p, INT32 d) {
         memcpy(p, &d, 4);
     };
     BYTE* c = ctx.code;
-    c[0] = 0x48; c[1] = 0x8D; c[2] = 0x0D;
-    putDisp32(c + 3, static_cast<INT32>(offLoad - 7));
-    c[7] = 0xFF; c[8] = 0x15;
-    putDisp32(c + 9, static_cast<INT32>(offLoad - 13));
-    c[13] = 0x48; c[14] = 0x89; c[15] = 0x05;
-    putDisp32(c + 16, static_cast<INT32>(offResult - 20));
-    c[20] = 0xC3;
+    c[0] = 0x48; c[1] = 0x83; c[2] = 0xEC; c[3] = 0x28;   // sub rsp, 0x28 (align + shadow)
+    c[4] = 0x48; c[5] = 0x8D; c[6] = 0x0D;
+    putDisp32(c + 7, static_cast<INT32>(offLoad - (offCode + 11)));
+    c[11] = 0xFF; c[12] = 0x15;
+    putDisp32(c + 13, static_cast<INT32>(offLoad - (offCode + 17)));
+    c[17] = 0x48; c[18] = 0x89; c[19] = 0x05;
+    putDisp32(c + 20, static_cast<INT32>(offResult - (offCode + 24)));
+    c[24] = 0x48; c[25] = 0x83; c[26] = 0xC4; c[27] = 0x28; // add rsp, 0x28
+    c[28] = 0xC3;
 
     void* remote = VirtualAllocEx(hProcess, nullptr, sizeof(ctx), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!remote) { *outErr = GetLastError(); return false; }

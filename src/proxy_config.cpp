@@ -14,8 +14,16 @@ static std::mutex g_cfgMutex;
 static ProxyConfig g_cfg;
 static bool g_cfgLoaded = false;
 static HMODULE g_selfModule = nullptr;
+static wchar_t g_iniName[64] = L"d3d12_proxy.ini";
 
 void ProxyConfigSetModule(HMODULE self) { g_selfModule = self; }
+
+void ProxyConfigSetIniName(const wchar_t* iniName) {
+    if (!iniName || !iniName[0]) return;
+    std::lock_guard<std::mutex> lock(g_cfgMutex);
+    if (g_cfgLoaded) return;  // too late, config already read
+    wcsncpy_s(g_iniName, iniName, _TRUNCATE);
+}
 
 static void SelfDir(wchar_t* out, size_t count) {
     out[0] = L'\0';
@@ -90,6 +98,9 @@ static void WriteDefaultIni(const wchar_t* path) {
         { L"ForceWARP",              L"0"    },
         { L"LogFormatSupport",       L"0"    },
         { L"LogAllQueries",          L"0"    },
+        { L"D3D11InjectUavOnStructuredBuffers", L"1" },
+        { L"D3D11FixRawViewStride",             L"1" },
+        { L"D3D11InjectUavOnTextures",          L"0" },
     };
     for (const auto& kv : defaults) {
         WritePrivateProfileStringW(L"d3d12_proxy", kv.key, kv.val, path);
@@ -117,6 +128,13 @@ static void LoadFromIni(ProxyConfig& c, const wchar_t* path) {
     c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
     c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
 
+    c.d3d11InjectUavOnStructuredBuffers =
+        getInt(L"D3D11InjectUavOnStructuredBuffers", c.d3d11InjectUavOnStructuredBuffers ? 1 : 0) != 0;
+    c.d3d11FixRawViewStride =
+        getInt(L"D3D11FixRawViewStride", c.d3d11FixRawViewStride ? 1 : 0) != 0;
+    c.d3d11InjectUavOnTextures =
+        getInt(L"D3D11InjectUavOnTextures", c.d3d11InjectUavOnTextures ? 1 : 0) != 0;
+
     wchar_t buf[MAX_PATH] = {};
     getStr(L"MaxFeatureLevel", L"11_1", buf, MAX_PATH);
     c.maxFeatureLevel = ParseFeatureLevel(buf, c.maxFeatureLevel);
@@ -142,7 +160,7 @@ static void LoadLocked() {
     wchar_t iniPath[MAX_PATH] = {};
     if (dir[0]) {
         wcsncat_s(iniPath, dir, _TRUNCATE);
-        wcsncat_s(iniPath, L"d3d12_proxy.ini", _TRUNCATE);
+        wcsncat_s(iniPath, g_iniName, _TRUNCATE);
     }
 
     if (iniPath[0] && GetFileAttributesW(iniPath) != INVALID_FILE_ATTRIBUTES) {

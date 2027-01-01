@@ -53,6 +53,7 @@ jobs:
           $required = @{
             'd3d12.dll'          = 'd3d12.dll'
             'D3D12Core.dll'      = 'D3D12Core.dll'
+            'd3d11.dll'          = 'd3d11.dll'
             'd3d12_launcher.exe' = 'd3d12_launcher.exe'
           }
           foreach ($item in $required.GetEnumerator()) {
@@ -75,6 +76,7 @@ jobs:
 
           if (Test-Path README.md) { Copy-Item README.md dist\README.md -Force }
           if (Test-Path d3d12_proxy.ini) { Copy-Item d3d12_proxy.ini dist\d3d12_proxy.ini -Force }
+          if (Test-Path d3d11_proxy.ini) { Copy-Item d3d11_proxy.ini dist\d3d11_proxy.ini -Force }
 
           Write-Host "`nPackaged files:"
           Get-ChildItem dist | ForEach-Object {

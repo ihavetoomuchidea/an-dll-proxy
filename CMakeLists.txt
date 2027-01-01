@@ -10,9 +10,13 @@ option(BUILD_LAUNCHER "Build d3d12 launcher/injector" ON)
 if (MSVC)
     enable_language(ASM_MASM)
     set(EXTRA_THUNKS src/extra_thunks.asm)
+    set(D3D11_THUNKS src_d3d11/d3d11_thunks.asm)
 else()
     set(EXTRA_THUNKS)
+    set(D3D11_THUNKS)
 endif()
+
+option(BUILD_D3D11_PROXY "Build the d3d11.dll proxy (FL 11_1 / SM 5.1 with UAV repair)" ON)
 
 add_library(proxy_d3d12 SHARED
     src/dllmain.cpp
@@ -52,6 +56,30 @@ endif()
 
 target_link_libraries(proxy_d3d12 PRIVATE dxguid dxgi)
 target_link_libraries(proxy_d3d12core PRIVATE dxguid dxgi)
+
+# ---------------------------------------------------------------------------
+# d3d11.dll proxy
+# ---------------------------------------------------------------------------
+# Forwarded exports are ABI-agnostic MASM tail-jumps, so the proxy does not need to
+# declare (or even know) the signature of any export it does not wrap.
+if (BUILD_D3D11_PROXY)
+    add_library(proxy_d3d11 SHARED
+        src_d3d11/proxy_d3d11.cpp
+        src_d3d11/uav_hook.cpp
+        src/proxy_config.cpp
+        src_d3d11/d3d11.def
+        ${D3D11_THUNKS}
+    )
+    target_include_directories(proxy_d3d11 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(proxy_d3d11 PRIVATE dxguid dxgi)
+    if (MSVC)
+        set_property(TARGET proxy_d3d11 PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        target_compile_options(proxy_d3d11 PRIVATE /W3 /permissive- /DUNICODE /D_UNICODE)
+    else()
+        target_compile_options(proxy_d3d11 PRIVATE -Wall)
+    endif()
+    set_target_properties(proxy_d3d11 PROPERTIES OUTPUT_NAME "d3d11" PREFIX "")
+endif()
 
 if (BUILD_LAUNCHER)
     add_executable(d3d12_launcher WIN32 src_launcher/launcher.cpp)

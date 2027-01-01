@@ -49,10 +49,23 @@ struct ProxyConfig {
     // Path the config was loaded from (empty if defaults are in use).
     wchar_t sourcePath[MAX_PATH] = {};
     bool loadedFromFile = false;
+
+    // ---------------------------------------------------------------------
+    // d3d11 proxy only (no effect on the d3d12 proxy)
+    // ---------------------------------------------------------------------
+    // Each repair targets one specific, provable cause of
+    // "CreateUnorderedAccessView failed with E_INVALIDARG".
+    bool d3d11InjectUavOnStructuredBuffers = true;  // add BIND_UNORDERED_ACCESS to structured buffers
+    bool d3d11FixRawViewStride = true;              // stride 0 -> 4 + ALLOW_RAW_VIEWS for structured buffers
+    bool d3d11InjectUavOnTextures = false;          // add BIND_UNORDERED_ACCESS to UAV-capable textures
 };
 
 // Set once in DllMain so the config loader can locate the ini next to the proxy DLL.
 void ProxyConfigSetModule(HMODULE self);
+
+// Overrides the ini file name (default "d3d12_proxy.ini"). Must be called before the
+// first Cfg() call, i.e. from DllMain of each proxy flavour.
+void ProxyConfigSetIniName(const wchar_t* iniName);
 
 // Loads (or reloads) the config. Safe to call multiple times; the file is cached.
 const ProxyConfig& Cfg();

@@ -38,7 +38,19 @@ jobs:
         shell: pwsh
         run: |
           cmake --build build --config Release --parallel 2>&1 | Tee-Object -FilePath build.log
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            # Surface compiler diagnostics as check-run annotations, which are readable
+            # without repository admin rights.
+            $errs = Get-Content build.log |
+              Where-Object { $_ -match 'error [A-Z]+\d+' } |
+              Select-Object -First 10
+            foreach ($e in $errs) {
+              $msg = ($e -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
+              Write-Host "::error title=compiler::$msg"
+            }
+            exit $code
+          }
 
       # Publish the compiler output where it can be read without repository admin rights.
       - name: Publish build log (failure only)
@@ -49,11 +61,14 @@ jobs:
           Copy-Item build.log build-output.log -Force
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
-          git checkout --orphan ci-logs 2>$null
-          if ($LASTEXITCODE -ne 0) { git checkout -B ci-logs }
+          git stash --include-untracked --quiet 2>$null
+          git checkout -B ci-logs "origin/ci-logs" 2>$null
+          if ($LASTEXITCODE -ne 0) { git checkout --orphan ci-logs }
+          git rm -r --cached . --quiet 2>$null
           git add -f build-output.log
-          git commit -m "ci build log [skip ci]"
-          git push --force origin ci-logs
+          git commit -m "ci build log [skip ci]" --quiet
+          git push --force origin HEAD:refs/heads/ci-logs
+          if ($LASTEXITCODE -ne 0) { throw "failed to publish build log branch" }
 
       - name: Package
         shell: pwsh

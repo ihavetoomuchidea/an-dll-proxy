@@ -1,7 +1,6 @@
 LIBRARY d3d11
-; GENERATED from the export table of System32\d3d11.dll (51 named exports, ordinals 1..51).
-; Names AND ordinals are preserved: some binaries import these by ordinal.
-BASE = 1
+; Export table mirroring System32\d3d11.dll: 51 named exports, ordinals 1..51.
+; Both names and ordinals are preserved because some binaries import by ordinal.
 EXPORTS
     CreateDirect3D11DeviceFromDXGIDevice=Thunk_CreateDirect3D11DeviceFromDXGIDevice @16
     CreateDirect3D11SurfaceFromDXGISurface=Thunk_CreateDirect3D11SurfaceFromDXGISurface @17
@@ -53,4 +52,3 @@ EXPORTS
     EnableFeatureLevelUpgrade=Thunk_EnableFeatureLevelUpgrade @13
     OpenAdapter10=Thunk_OpenAdapter10 @14
     OpenAdapter10_2=Thunk_OpenAdapter10_2 @15
-

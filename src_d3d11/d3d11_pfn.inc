@@ -1,6 +1,5 @@
-// GENERATED - do not edit by hand.
 // Storage for the resolved System32\d3d11.dll export pointers. The MASM thunks in
-// d3d11_thunks.asm reference these symbols directly via one indirect jump each.
+// d3d11_thunks.asm reference these symbols directly, one indirect jump each.
 #pragma once
 
 extern "C" PVOID g_pfnCreateDirect3D11DeviceFromDXGIDevice = nullptr;
@@ -51,4 +50,3 @@ extern "C" PVOID g_pfnD3DPerformance_SetMarker = nullptr;
 extern "C" PVOID g_pfnEnableFeatureLevelUpgrade = nullptr;
 extern "C" PVOID g_pfnOpenAdapter10 = nullptr;
 extern "C" PVOID g_pfnOpenAdapter10_2 = nullptr;
-

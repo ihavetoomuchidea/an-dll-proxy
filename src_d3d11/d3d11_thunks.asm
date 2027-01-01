@@ -1,7 +1,6 @@
-; GENERATED - do not edit by hand.
-; ABI-agnostic forwarders for every system d3d11.dll export that the proxy does not
-; wrap itself. Each thunk tail-jumps to the resolved real function, so integer
-; registers, XMM arguments and the stack are left untouched.
+; ABI-agnostic forwarders for every system d3d11.dll export the proxy does not wrap.
+; Each thunk tail-jumps straight to the resolved function in the real DLL, so integer
+; registers, XMM arguments and the stack are left completely untouched.
 
 EXTERN g_pfnCreateDirect3D11DeviceFromDXGIDevice:QWORD
 EXTERN g_pfnCreateDirect3D11SurfaceFromDXGISurface:QWORD
@@ -296,4 +295,3 @@ Thunk_OpenAdapter10_2 PROC
 Thunk_OpenAdapter10_2 ENDP
 
 END
-

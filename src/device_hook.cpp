@@ -208,20 +208,22 @@ static bool IsOutputOnlyFeature(D3D12_FEATURE f) {
     }
 }
 
-// If the real CheckFeatureSupport(FEATURE_LEVELS) failed, try to answer with 11_1
-// when the caller's list contains it.
+// If the real CheckFeatureSupport(FEATURE_LEVELS) failed, pick the highest requested
+// level that is <= 11_1.
 static HRESULT FillFeatureLevelsFallback(void* p, UINT sz) {
-    if (!p || sz < offsetof(D3D12_FEATURE_DATA_FEATURE_LEVELS, NumFeatureLevels) + sizeof(UINT)) return E_INVALIDARG;
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_FEATURE_LEVELS)) return E_INVALIDARG;
     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_FEATURE_LEVELS*>(p);
     if (!o->pFeatureLevelsRequested || o->NumFeatureLevels == 0) return E_INVALIDARG;
-    if (sz < sizeof(D3D12_FEATURE_DATA_FEATURE_LEVELS)) return E_INVALIDARG;
+
+    D3D_FEATURE_LEVEL best = (D3D_FEATURE_LEVEL)0;
     for (UINT i = 0; i < o->NumFeatureLevels; ++i) {
-        if (o->pFeatureLevelsRequested[i] == kMaxFeatureLevel) {
-            o->MaxSupportedFeatureLevel = kMaxFeatureLevel;
-            o->NumFeatureLevelsSupported = i + 1;
-            Log("  FEATURE_LEVELS fallback: MaxSupportedFeatureLevel=%s (index %u)", FLName(kMaxFeatureLevel), i);
-            return S_OK;
-        }
+        D3D_FEATURE_LEVEL req = o->pFeatureLevelsRequested[i];
+        if (req <= kMaxFeatureLevel && req > best) best = req;
+    }
+    if (best != (D3D_FEATURE_LEVEL)0) {
+        o->MaxSupportedFeatureLevel = best;
+        Log("  FEATURE_LEVELS fallback: MaxSupportedFeatureLevel=%s", FLName(best));
+        return S_OK;
     }
     return E_FAIL;
 }

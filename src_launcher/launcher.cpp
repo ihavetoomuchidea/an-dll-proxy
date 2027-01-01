@@ -145,8 +145,10 @@ static bool IsX64Exe(const std::wstring& path) {
 struct RemoteCtx {
     wchar_t path[MAX_PATH];
     UINT64 loadLibraryW;
+    UINT64 getLastError;
     UINT64 result;
-    BYTE code[32];
+    UINT64 error;
+    BYTE code[64];
 };
 #pragma pack(pop)
 
@@ -157,31 +159,41 @@ static bool InjectDll(HANDLE hProcess, const std::wstring& dllPath, UINT64* outB
 
     HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
     FARPROC loadW = GetProcAddress(k32, "LoadLibraryW");
-    if (!loadW) { *outErr = GetLastError(); return false; }
+    FARPROC getLastErr = GetProcAddress(k32, "GetLastError");
+    if (!loadW || !getLastErr) { *outErr = GetLastError(); return false; }
     ctx.loadLibraryW = reinterpret_cast<UINT64>(loadW);
+    ctx.getLastError = reinterpret_cast<UINT64>(getLastErr);
 
+    const DWORD offPath = static_cast<DWORD>(offsetof(RemoteCtx, path));
     const DWORD offLoad = static_cast<DWORD>(offsetof(RemoteCtx, loadLibraryW));
+    const DWORD offGLE = static_cast<DWORD>(offsetof(RemoteCtx, getLastError));
     const DWORD offResult = static_cast<DWORD>(offsetof(RemoteCtx, result));
+    const DWORD offError = static_cast<DWORD>(offsetof(RemoteCtx, error));
     const DWORD offCode = static_cast<DWORD>(offsetof(RemoteCtx, code));
 
-    // All RIP-relative displacements are relative to the code's position in RemoteCtx.
-    // lea rcx, [rip + ...]        ; 48 8D 0D disp32
-    // call qword ptr [rip + ...]  ; FF 15 disp32
-    // mov [rip + ...], rax        ; 48 89 05 disp32
-    // ret                         ; C3
-    auto putDisp32 = [&](BYTE* p, INT32 d) {
-        memcpy(p, &d, 4);
-    };
+    auto putDisp32 = [&](BYTE* p, INT32 d) { memcpy(p, &d, 4); };
     BYTE* c = ctx.code;
-    c[0] = 0x48; c[1] = 0x83; c[2] = 0xEC; c[3] = 0x28;   // sub rsp, 0x28 (align + shadow)
-    c[4] = 0x48; c[5] = 0x8D; c[6] = 0x0D;
-    putDisp32(c + 7, static_cast<INT32>(offLoad - (offCode + 11)));
-    c[11] = 0xFF; c[12] = 0x15;
-    putDisp32(c + 13, static_cast<INT32>(offLoad - (offCode + 17)));
-    c[17] = 0x48; c[18] = 0x89; c[19] = 0x05;
-    putDisp32(c + 20, static_cast<INT32>(offResult - (offCode + 24)));
-    c[24] = 0x48; c[25] = 0x83; c[26] = 0xC4; c[27] = 0x28; // add rsp, 0x28
-    c[28] = 0xC3;
+    int pos = 0;
+    // sub rsp, 0x28 (align + 32-byte shadow space)
+    c[pos++] = 0x48; c[pos++] = 0x83; c[pos++] = 0xEC; c[pos++] = 0x28;
+    // lea rcx, [rip + (offPath - nextRip)]
+    c[pos++] = 0x48; c[pos++] = 0x8D; c[pos++] = 0x0D;
+    putDisp32(c + pos, static_cast<INT32>(offPath - (offCode + pos + 4))); pos += 4;
+    // call qword ptr [rip + (offLoad - nextRip)]
+    c[pos++] = 0xFF; c[pos++] = 0x15;
+    putDisp32(c + pos, static_cast<INT32>(offLoad - (offCode + pos + 4))); pos += 4;
+    // mov [rip + (offResult - nextRip)], rax
+    c[pos++] = 0x48; c[pos++] = 0x89; c[pos++] = 0x05;
+    putDisp32(c + pos, static_cast<INT32>(offResult - (offCode + pos + 4))); pos += 4;
+    // call qword ptr [rip + (offGLE - nextRip)]
+    c[pos++] = 0xFF; c[pos++] = 0x15;
+    putDisp32(c + pos, static_cast<INT32>(offGLE - (offCode + pos + 4))); pos += 4;
+    // mov [rip + (offError - nextRip)], rax
+    c[pos++] = 0x48; c[pos++] = 0x89; c[pos++] = 0x05;
+    putDisp32(c + pos, static_cast<INT32>(offError - (offCode + pos + 4))); pos += 4;
+    // add rsp, 0x28; ret
+    c[pos++] = 0x48; c[pos++] = 0x83; c[pos++] = 0xC4; c[pos++] = 0x28;
+    c[pos++] = 0xC3;
 
     void* remote = VirtualAllocEx(hProcess, nullptr, sizeof(ctx), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!remote) { *outErr = GetLastError(); return false; }
@@ -210,9 +222,10 @@ static bool InjectDll(HANDLE hProcess, const std::wstring& dllPath, UINT64* outB
     GetExitCodeThread(hThread, &threadExit);
     CloseHandle(hThread);
 
-    UINT64 base = 0;
+    UINT64 base = 0, innerErr = 0;
     SIZE_T read = 0;
     ReadProcessMemory(hProcess, reinterpret_cast<BYTE*>(remote) + offResult, &base, sizeof(base), &read);
+    ReadProcessMemory(hProcess, reinterpret_cast<BYTE*>(remote) + offError, &innerErr, sizeof(innerErr), &read);
     VirtualFreeEx(hProcess, remote, 0, MEM_RELEASE);
 
     *outBase = base;
@@ -222,7 +235,7 @@ static bool InjectDll(HANDLE hProcess, const std::wstring& dllPath, UINT64* outB
         *outErr = threadExit;
         return false;
     }
-    *outErr = base ? 0 : ERROR_DLL_INIT_FAILED;
+    *outErr = base ? 0 : (innerErr ? static_cast<DWORD>(innerErr) : ERROR_DLL_INIT_FAILED);
     return base != 0;
 }
 

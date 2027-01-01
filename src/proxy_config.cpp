@@ -8,7 +8,25 @@
 #include "proxy_config.h"
 
 void Log(const char* fmt, ...);
-const char* FLName(D3D_FEATURE_LEVEL fl);
+
+// Local copy of the feature-level name table: this file is shared by the d3d12 and the
+// d3d11 proxy builds, so it must not depend on symbols only one of them provides.
+static const char* ConfigFLName(D3D_FEATURE_LEVEL fl) {
+    switch (fl) {
+    case D3D_FEATURE_LEVEL_1_0_CORE: return "1_0_CORE";
+    case D3D_FEATURE_LEVEL_9_1: return "9_1";
+    case D3D_FEATURE_LEVEL_9_2: return "9_2";
+    case D3D_FEATURE_LEVEL_9_3: return "9_3";
+    case D3D_FEATURE_LEVEL_10_0: return "10_0";
+    case D3D_FEATURE_LEVEL_10_1: return "10_1";
+    case D3D_FEATURE_LEVEL_11_0: return "11_0";
+    case D3D_FEATURE_LEVEL_11_1: return "11_1";
+    case D3D_FEATURE_LEVEL_12_0: return "12_0";
+    case D3D_FEATURE_LEVEL_12_1: return "12_1";
+    case D3D_FEATURE_LEVEL_12_2: return "12_2";
+    default: return "?";
+    }
+}
 
 static std::mutex g_cfgMutex;
 static ProxyConfig g_cfg;
@@ -184,9 +202,9 @@ static void LoadLocked() {
         "ZeroUnknown=%d FailUnknown=%d ForceDeviceFL=%d DeviceFL=%s DowngradeOK=%d ForceWARP=%d LogFormatSupport=%d LogAllQueries=%d",
         g_cfg.logLevel,
         (int)g_cfg.clampFeatureLevel, (int)g_cfg.clampShaderModel, (int)g_cfg.clampOptions,
-        FLName(g_cfg.maxFeatureLevel), (unsigned)g_cfg.maxShaderModel,
+        ConfigFLName(g_cfg.maxFeatureLevel), (unsigned)g_cfg.maxShaderModel,
         (int)g_cfg.zeroUnknownFeatures, (int)g_cfg.failUnknownFeatures,
-        (int)g_cfg.forceDeviceCreateLevel, FLName(g_cfg.deviceCreateLevel),
+        (int)g_cfg.forceDeviceCreateLevel, ConfigFLName(g_cfg.deviceCreateLevel),
         (int)g_cfg.downgradeReportSuccess, (int)g_cfg.forceWarp,
         (int)g_cfg.logFormatSupport, (int)g_cfg.logAllQueries);
 }

@@ -22,23 +22,24 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-           = Get-ChildItem -Path build -Recurse -Filter d3d12.dll | Select-Object -First 1
-          if (-not ) { throw "d3d12.dll not found in build output" }
-          Copy-Item .FullName dist\d3d12.dll -Force
-          Write-Host "Packaged:" .FullName
 
-           = Get-ChildItem -Path build -Recurse -Filter D3D12Core.dll | Select-Object -First 1
-          if () {
-            Copy-Item .FullName dist\D3D12Core.dll -Force
-            Write-Host "Packaged:" .FullName
+          $d3d12 = Get-ChildItem -Path build -Recurse -Filter d3d12.dll | Select-Object -First 1
+          if (-not $d3d12) { throw "d3d12.dll not found in build output" }
+          Copy-Item $d3d12.FullName dist\d3d12.dll -Force
+          Write-Host "Packaged:" $d3d12.FullName
+
+          $core = Get-ChildItem -Path build -Recurse -Filter D3D12Core.dll | Select-Object -First 1
+          if ($core) {
+            Copy-Item $core.FullName dist\D3D12Core.dll -Force
+            Write-Host "Packaged:" $core.FullName
           } else {
             Write-Host "D3D12Core.dll not built (ok)"
           }
 
-           = Get-ChildItem -Path build -Recurse -Filter d3d12_spin_cube.exe | Select-Object -First 1
-          if () {
-            Copy-Item .FullName dist\d3d12_spin_cube.exe -Force
-            Write-Host "Packaged:" .FullName
+          $cube = Get-ChildItem -Path build -Recurse -Filter d3d12_spin_cube.exe | Select-Object -First 1
+          if ($cube) {
+            Copy-Item $cube.FullName dist\d3d12_spin_cube.exe -Force
+            Write-Host "Packaged:" $cube.FullName
           } else {
             Write-Host "d3d12_spin_cube.exe not built"
           }

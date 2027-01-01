@@ -87,10 +87,63 @@ Uninstall: delete the proxy `D3D12Core.dll` and rename `D3D12Core_real.dll` back
 - Agility SDK: the proxy forwards `D3D12SDKVersion` and core exports, but if a game uses a newer/extra export not in `d3d12core.def`, it may fail to load — send the missing export name and I can add it.
 - Some games/anti-cheat may block local DLL proxies. Use at your own risk.
 
+## Runtime configuration (`d3d12_proxy.ini`)
+
+The proxy reads `d3d12_proxy.ini` from the folder it was loaded from (the game exe folder).
+If the file is absent it is created with default values on first run, so no rebuild is
+needed to change behaviour. Every decision is written to `d3d12_proxy.log`.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `LogLevel` | `1` | `0` hides per-query lines, `1` normal, `2` also dumps raw struct words |
+| `ClampFeatureLevel` | `1` | Clamp `D3D12_FEATURE_FEATURE_LEVELS` output |
+| `ClampShaderModel` | `1` | Clamp `D3D12_FEATURE_SHADER_MODEL` output |
+| `ClampOptions` | `1` | Clamp `D3D12_OPTIONS` .. `D3D12_OPTIONS13` |
+| `MaxFeatureLevel` | `11_1` | Highest feature level reported (`11_0`..`12_2`) |
+| `MaxShaderModel` | `5_1` | Highest shader model reported (`5_1`..`6_8`) |
+| `ZeroUnknownFeatures` | `1` | Rejected feature -> zeroed struct + `S_OK` |
+| `FailUnknownFeatures` | `0` | Rejected feature -> surface the real `HRESULT` |
+| `ForceDeviceCreateLevel` | `0` | Create the device at `DeviceCreateLevel` regardless of the request |
+| `DeviceCreateLevel` | `11_1` | Feature level used when forcing |
+| `DowngradeReportSuccess` | `1` | Return `S_OK` even if only a lower level could be created |
+| `LogFormatSupport` | `0` | Log every `FORMAT_SUPPORT` probe with its `support1`/`support2` flags |
+| `LogAllQueries` | `0` | Log forwarded queries too |
+
+### Reading the log
+
+On the first call the proxy logs a hardware probe, which is ground truth and ignores all clamps:
+
+```
+HARDWARE PROBE: D3D12 FL 12_0 -> hr=0x887A0004 (not supported)
+HARDWARE PROBE: D3D12 FL 11_1 -> hr=0x00000001 (supported)
+HARDWARE PROBE RESULT: highest D3D12 feature level on this GPU = 11_1 (0xb100)
+```
+
+Then, if the game asked for more than the GPU can provide:
+
+```
+DEVICE DOWNGRADED: requested 12_0, actual 11_1. Engine-side features that require
+the requested level (~SM6, mesh shaders, enhanced barriers) are NOT available.
+```
+
+That line means the engine owns a device weaker than it asked for. For engines whose
+default path requires SM6 (UE5 D3D12 RHI, for example) this ends in a later failure,
+typically in the D3D11 fallback, not in the proxy.
+
+### Bisecting a misbehaving game
+
+1. Set `LogFormatSupport=1` and `LogAllQueries=1`, run, keep `d3d12_proxy.log`.
+2. Set `ClampOptions=0` (keep `ClampFeatureLevel`/`ClampShaderModel` on), run again.
+3. Still broken with `ClampOptions=0`? Then the clamp is not the cause and the engine is
+   simply running outside its supported hardware envelope.
+4. Compare logs: the last `CheckFeatureSupport(...)` line before the crash is the feature
+   the engine was deciding on.
+
 ## Files
 
-- `src/dllmain.cpp` – exports, real DLL loading, `D3D12CreateDevice` wrapper, logging
+- `src/dllmain.cpp` – exports, real DLL loading, `D3D12CreateDevice` wrapper, hardware probe, logging
 - `src/device_hook.cpp` – vtable hook for `CheckFeatureSupport` + clamping
+- `src/proxy_config.cpp`, `src/proxy_config.h` – `d3d12_proxy.ini` loader
 - `src/extra_thunks.asm` – ABI-safe forwarders for extra system `d3d12.dll` exports
 - `src/d3d12.def`, `src/d3d12core.def` – exported symbol names
 - `src_launcher/launcher.cpp` – GUI launcher/injector

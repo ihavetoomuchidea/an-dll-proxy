@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <string>
 #include <cstdio>
+#include <cstdarg>
 
 #pragma comment(lib, "d3d12.lib")
 #pragma comment(lib, "dxgi.lib")
@@ -25,13 +26,44 @@ static const UINT kHeight = 600;
 
 struct Vertex { XMFLOAT3 pos; XMFLOAT4 color; };
 
+static FILE* g_logFile = nullptr;
+
+static void LogInit() {
+    if (g_logFile) return;
+    wchar_t path[MAX_PATH] = {};
+    DWORD n = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) return;
+    for (DWORD i = n; i > 0; --i) {
+        if (path[i - 1] == L'\\' || path[i - 1] == L'/') { path[i] = L'\0'; break; }
+    }
+    wchar_t logPath[MAX_PATH] = {};
+    wcsncat_s(logPath, path, _TRUNCATE);
+    wcsncat_s(logPath, L"d3d12_spin_cube.log", _TRUNCATE);
+    _wfopen_s(&g_logFile, logPath, L"w");
+}
+
+static void Logf(const char* fmt, ...) {
+    if (!g_logFile) return;
+    SYSTEMTIME st{}; GetLocalTime(&st);
+    fprintf(g_logFile, "[%02u:%02u:%02u.%03u] ", st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
+    va_list ap; va_start(ap, fmt); vfprintf(g_logFile, fmt, ap); va_end(ap);
+    fprintf(g_logFile, "\n");
+    fflush(g_logFile);
+}
+
+static void LogClose() {
+    if (g_logFile) { fclose(g_logFile); g_logFile = nullptr; }
+}
+
 static inline void ThrowIfFailed(HRESULT hr, const char* what) {
     if (FAILED(hr)) {
         char buf[256];
         sprintf_s(buf, "%s failed: 0x%08X", what, (unsigned)hr);
+        Logf("ERROR: %s", buf);
         MessageBoxA(nullptr, buf, "D3D12 Spin Cube", MB_ICONERROR | MB_OK);
         throw std::runtime_error(buf);
     }
+    Logf("OK: %s", what);
 }
 
 static void WaitForGpu(ID3D12CommandQueue* queue, ID3D12Fence* fence, UINT64& fenceValue, HANDLE fenceEvent) {
@@ -55,11 +87,23 @@ static ComPtr<ID3DBlob> CompileShader(const char* src, const char* entry, const 
     return blob;
 }
 
+static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    switch (msg) {
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        return 0;
+    case WM_KEYDOWN:
+        if (wParam == VK_ESCAPE) { DestroyWindow(hwnd); return 0; }
+        break;
+    }
+    return DefWindowProcA(hwnd, msg, wParam, lParam);
+}
+
 static HWND CreateAppWindow(HINSTANCE hInst, int nCmdShow) {
     WNDCLASSEXA wc = {};
     wc.cbSize = sizeof(wc);
     wc.style = CS_HREDRAW | CS_VREDRAW;
-    wc.lpfnWndProc = DefWindowProcA;
+    wc.lpfnWndProc = WndProc;
     wc.hInstance = hInst;
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
     wc.lpszClassName = "D3D12SpinCube";
@@ -71,12 +115,32 @@ static HWND CreateAppWindow(HINSTANCE hInst, int nCmdShow) {
         WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
         rc.right - rc.left, rc.bottom - rc.top, nullptr, nullptr, hInst, nullptr);
     ShowWindow(hwnd, nCmdShow);
+    UpdateWindow(hwnd);
     return hwnd;
 }
 
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
+    LogInit();
+    Logf("=== d3d12_spin_cube start ===");
     try {
+        // Log which d3d12 DLL is actually loaded (should be proxy when placed next to exe)
+        HMODULE hD3D12 = GetModuleHandleW(L"d3d12.dll");
+        if (hD3D12) {
+            wchar_t modPath[MAX_PATH] = {};
+            GetModuleFileNameW(hD3D12, modPath, MAX_PATH);
+            Logf("d3d12.dll module: %ls", modPath);
+        } else {
+            Logf("d3d12.dll not loaded yet (will load on first call)");
+        }
+        HMODULE hCore = GetModuleHandleW(L"D3D12Core.dll");
+        if (hCore) {
+            wchar_t modPath[MAX_PATH] = {};
+            GetModuleFileNameW(hCore, modPath, MAX_PATH);
+            Logf("D3D12Core.dll module: %ls", modPath);
+        }
+
         HWND hwnd = CreateAppWindow(hInst, nCmdShow);
+        Logf("HWND created: %p", (void*)hwnd);
 
         UINT dxgiFactoryFlags = 0;
 #if defined(_DEBUG)
@@ -104,7 +168,17 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
         }
 
         ComPtr<ID3D12Device> device;
-        ThrowIfFailed(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device)), "D3D12CreateDevice");
+        {
+            HRESULT hr = D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device));
+            if (FAILED(hr)) {
+                Logf("D3D12CreateDevice(11_0) failed: 0x%08X, trying WARP...", (unsigned)hr);
+                ComPtr<IDXGIAdapter> warp;
+                ThrowIfFailed(factory->EnumWarpAdapter(IID_PPV_ARGS(&warp)), "EnumWarpAdapter");
+                ThrowIfFailed(D3D12CreateDevice(warp.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device)), "D3D12CreateDevice (WARP)");
+            } else {
+                Logf("OK: D3D12CreateDevice(11_0)");
+            }
+        }
 
         // Log/query a few features (this exercises CheckFeatureSupport, which the proxy hooks)
         {
@@ -112,15 +186,14 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int nCmdShow) {
             D3D_FEATURE_LEVEL requested[] = { D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0, D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
             levels.NumFeatureLevels = _countof(requested);
             levels.pFeatureLevelsRequested = requested;
-            if (SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &levels, sizeof(levels)))) {
-                char msg[128];
-                sprintf_s(msg, "Max FL reported: 0x%x\n", (unsigned)levels.MaxSupportedFeatureLevel);
-                OutputDebugStringA(msg);
-            }
+            HRESULT hr = device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &levels, sizeof(levels));
+            Logf("CheckFeatureSupport(FEATURE_LEVELS) hr=0x%08X Max=0x%x", (unsigned)hr, (unsigned)levels.MaxSupportedFeatureLevel);
             D3D12_FEATURE_DATA_SHADER_MODEL sm = { D3D_SHADER_MODEL_6_6 };
-            device->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &sm, sizeof(sm));
+            hr = device->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &sm, sizeof(sm));
+            Logf("CheckFeatureSupport(SHADER_MODEL) hr=0x%08X Highest=0x%x", (unsigned)hr, (unsigned)sm.HighestShaderModel);
             D3D12_FEATURE_DATA_D3D12_OPTIONS opts = {};
-            device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS, &opts, sizeof(opts));
+            hr = device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS, &opts, sizeof(opts));
+            Logf("CheckFeatureSupport(OPTIONS) hr=0x%08X ResourceBindingTier=%d ResourceHeapTier=%d", (unsigned)hr, (int)opts.ResourceBindingTier, (int)opts.ResourceHeapTier);
         }
 
         // Command queue
@@ -349,12 +422,22 @@ float4 PSMain(PSIn i) : SV_TARGET { return i.col; }
 
         WaitForGpu(queue.Get(), fence.Get(), fenceValue, fenceEvent);
         CloseHandle(fenceEvent);
+        Logf("=== clean exit ===");
+        LogClose();
         return 0;
     } catch (const std::exception& e) {
-        OutputDebugStringA(e.what());
+        Logf("EXCEPTION: %s", e.what());
+        LogClose();
+        return 1;
+    } catch (...) {
+        Logf("EXCEPTION: unknown");
+        LogClose();
         return 1;
     }
 }
+
+
+
 
 
 

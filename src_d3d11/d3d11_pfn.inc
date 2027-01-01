@@ -1,4 +1,4 @@
-﻿// GENERATED - do not edit by hand.
+// GENERATED - do not edit by hand.
 // Storage for the resolved System32\d3d11.dll export pointers. The MASM thunks in
 // d3d11_thunks.asm reference these symbols directly via one indirect jump each.
 #pragma once

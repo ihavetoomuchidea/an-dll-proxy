@@ -1,4 +1,4 @@
-﻿; GENERATED - do not edit by hand.
+; GENERATED - do not edit by hand.
 ; ABI-agnostic forwarders for every system d3d11.dll export that the proxy does not
 ; wrap itself. Each thunk tail-jumps to the resolved real function, so integer
 ; registers, XMM arguments and the stack are left untouched.

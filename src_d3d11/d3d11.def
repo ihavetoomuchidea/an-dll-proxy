@@ -1,4 +1,4 @@
-﻿LIBRARY d3d11
+LIBRARY d3d11
 ; GENERATED from the export table of System32\d3d11.dll (51 named exports, ordinals 1..51).
 ; Names AND ordinals are preserved: some binaries import these by ordinal.
 BASE = 1

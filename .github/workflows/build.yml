@@ -36,6 +36,14 @@ jobs:
             Write-Host "D3D12Core.dll not built (ok)"
           }
 
+          $launcher = Get-ChildItem -Path build -Recurse -Filter d3d12_launcher.exe | Select-Object -First 1
+          if ($launcher) {
+            Copy-Item $launcher.FullName dist\d3d12_launcher.exe -Force
+            Write-Host "Packaged:" $launcher.FullName
+          } else {
+            Write-Host "d3d12_launcher.exe not built"
+          }
+
           $cube = Get-ChildItem -Path build -Recurse -Filter d3d12_spin_cube.exe | Select-Object -First 1
           if ($cube) {
             Copy-Item $cube.FullName dist\d3d12_spin_cube.exe -Force

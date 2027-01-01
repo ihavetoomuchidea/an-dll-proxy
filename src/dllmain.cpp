@@ -17,7 +17,9 @@ static bool g_logReady = false;
 static HMODULE g_selfModule = nullptr;
 
 static void InitLog() {
-    if (g_logReady || !g_selfModule) return;
+    if (g_logReady) return;
+    // If module handle not known yet, try to get it.
+    if (!g_selfModule) return;
     wchar_t path[MAX_PATH] = {};
     DWORD n = GetModuleFileNameW(g_selfModule, path, MAX_PATH);
     if (n == 0 || n >= MAX_PATH) return;
@@ -31,8 +33,9 @@ static void InitLog() {
 }
 
 void Log(const char* fmt, ...) {
-    std::lock_guard<std::mutex> lock(g_logMutex);
+    if (!g_logReady) InitLog();
     if (!g_logReady) return;
+    std::lock_guard<std::mutex> lock(g_logMutex);
     FILE* f = nullptr;
     _wfopen_s(&f, g_logPath, L"a");
     if (!f) return;
@@ -45,6 +48,26 @@ void Log(const char* fmt, ...) {
 }
 
 static HMODULE g_realD3D12 = nullptr;
+
+// Forwarding slots for extra system d3d12.dll exports (see extra_thunks.asm).
+extern "C" {
+    FARPROC g_pfnD3D12CoreCreateLayeredDevice = nullptr;
+    FARPROC g_pfnD3D12CoreGetLayeredDeviceSize = nullptr;
+    FARPROC g_pfnD3D12CoreRegisterLayers = nullptr;
+    FARPROC g_pfnD3D12DeviceRemovedExtendedData = nullptr;
+    FARPROC g_pfnD3D12PIXEventsReplaceBlock = nullptr;
+    FARPROC g_pfnD3D12PIXGetThreadInfo = nullptr;
+    FARPROC g_pfnD3D12PIXNotifyWakeFromFenceSignal = nullptr;
+    FARPROC g_pfnD3D12PIXReportCounter = nullptr;
+    FARPROC g_pfnGetBehaviorValue = nullptr;
+    FARPROC g_pfnSetAppCompatStringPointer = nullptr;
+    void NullStub();
+}
+
+#define RESOLVE_THUNK(name) do { \
+    FARPROC p = GetProcAddress(g_realD3D12, #name); \
+    g_pfn##name = p ? p : reinterpret_cast<FARPROC>(&NullStub); \
+} while (0)
 
 typedef HRESULT(WINAPI* PFN_D3D12CreateDevice)(IUnknown*, D3D_FEATURE_LEVEL, REFIID, void**);
 typedef HRESULT(WINAPI* PFN_D3D12GetDebugInterface)(REFIID, void**);
@@ -145,6 +168,17 @@ static void LoadRealD3D12() {
         (void*)g_real_D3D12SerializeRootSignature, (void*)g_real_D3D12SerializeVersionedRootSignature,
         (void*)g_real_D3D12CreateRootSignatureDeserializer, (void*)g_real_D3D12CreateVersionedRootSignatureDeserializer,
         (void*)g_real_D3D12EnableExperimentalFeatures);
+
+    RESOLVE_THUNK(D3D12CoreCreateLayeredDevice);
+    RESOLVE_THUNK(D3D12CoreGetLayeredDeviceSize);
+    RESOLVE_THUNK(D3D12CoreRegisterLayers);
+    RESOLVE_THUNK(D3D12DeviceRemovedExtendedData);
+    RESOLVE_THUNK(D3D12PIXEventsReplaceBlock);
+    RESOLVE_THUNK(D3D12PIXGetThreadInfo);
+    RESOLVE_THUNK(D3D12PIXNotifyWakeFromFenceSignal);
+    RESOLVE_THUNK(D3D12PIXReportCounter);
+    RESOLVE_THUNK(GetBehaviorValue);
+    RESOLVE_THUNK(SetAppCompatStringPointer);
 }
 
 static void EnsureInit() { InitLog(); LoadRealD3D12(); }
@@ -308,14 +342,18 @@ extern "C" UINT WINAPI Proxy_D3D12SDKVersion() {
     return v;
 }
 
+// Marker export so the launcher can verify it picked up our proxy DLL.
+extern "C" UINT WINAPI Proxy_D3D12ProxyVersion() {
+    return 1;
+}
+
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID) {
     if (fdwReason == DLL_PROCESS_ATTACH) {
         g_selfModule = hinstDLL;
         DisableThreadLibraryCalls(hinstDLL);
-        InitLog();
-        Log("=== d3d12 proxy loaded (pid=%lu) ===", GetCurrentProcessId());
+        // Do NOT do file I/O here (loader lock). Logging will init lazily on first call.
     } else if (fdwReason == DLL_PROCESS_DETACH) {
-        Log("=== d3d12 proxy unloading ===");
+        // Best-effort; avoid heavy work during detach.
     }
     return TRUE;
 }

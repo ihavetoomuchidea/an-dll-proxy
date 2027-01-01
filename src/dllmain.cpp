@@ -8,6 +8,7 @@
 #include <cstring>
 
 #include "device_hook.h"
+#include "proxy_config.h"
 
 #pragma comment(lib, "dxguid.lib")
 
@@ -181,7 +182,13 @@ static void LoadRealD3D12() {
     RESOLVE_THUNK(SetAppCompatStringPointer);
 }
 
-static void EnsureInit() { InitLog(); LoadRealD3D12(); }
+static void EnsureInit() {
+    InitLog();
+    LoadRealD3D12();
+    // Touching Cfg() here loads (or creates) d3d12_proxy.ini next to the proxy DLL
+    // and logs the effective settings on the first call into the proxy.
+    (void)Cfg();
+}
 
 const char* FeatureName(D3D12_FEATURE f) {
     switch (f) {
@@ -261,17 +268,44 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
 {
     EnsureInit();
-    Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p", FLName(MinimumFeatureLevel), (unsigned)MinimumFeatureLevel, ppDevice);
+    const ProxyConfig& cfg = Cfg();
+    const D3D_FEATURE_LEVEL requestedFL = MinimumFeatureLevel;
+    Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p",
+        FLName(requestedFL), (unsigned)requestedFL, ppDevice);
     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
 
-    HRESULT hr = g_real_D3D12CreateDevice(pAdapter, MinimumFeatureLevel, riid, ppDevice);
-    Log("  real D3D12CreateDevice(req=%s) -> 0x%08X", FLName(MinimumFeatureLevel), (unsigned)hr);
+    D3D_FEATURE_LEVEL tryFL = requestedFL;
+    if (cfg.forceDeviceCreateLevel && requestedFL > cfg.deviceCreateLevel) {
+        tryFL = cfg.deviceCreateLevel;
+        Log("  ForceDeviceCreateLevel=1: creating device at %s instead of requested %s",
+            FLName(tryFL), FLName(requestedFL));
+    }
 
-    if (FAILED(hr) && MinimumFeatureLevel > D3D_FEATURE_LEVEL_11_1) {
+    HRESULT hr = g_real_D3D12CreateDevice(pAdapter, tryFL, riid, ppDevice);
+    Log("  real D3D12CreateDevice(req=%s) -> 0x%08X", FLName(tryFL), (unsigned)hr);
+
+    bool downgraded = false;
+    if (FAILED(hr) && tryFL > D3D_FEATURE_LEVEL_11_1) {
         Log("  retrying with FL=11_1 fallback...");
         HRESULT hr2 = g_real_D3D12CreateDevice(pAdapter, D3D_FEATURE_LEVEL_11_1, riid, ppDevice);
         Log("  real D3D12CreateDevice(req=11_1) -> 0x%08X", (unsigned)hr2);
-        if (SUCCEEDED(hr2)) hr = hr2;
+        if (SUCCEEDED(hr2)) { hr = hr2; downgraded = true; }
+    }
+
+    if (downgraded) {
+        // The engine asked for a level this GPU cannot provide. It now holds a
+        // lower-level device; every capability query will be clamped to match.
+        Log("  DEVICE DOWNGRADED: requested %s, actual 11_1. Engine-side features that "
+            "require the requested level (~SM6, mesh shaders, enhanced barriers) are NOT available.",
+            FLName(requestedFL));
+        if (!cfg.downgradeReportSuccess) {
+            Log("  DowngradeReportSuccess=0 -> returning E_INVALIDARG instead of S_OK");
+            if (ppDevice && *ppDevice) {
+                reinterpret_cast<IUnknown*>(*ppDevice)->Release();
+                *ppDevice = nullptr;
+            }
+            return E_INVALIDARG;
+        }
     }
 
     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppDevice);
@@ -350,6 +384,7 @@ extern "C" UINT WINAPI Proxy_D3D12ProxyVersion() {
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID) {
     if (fdwReason == DLL_PROCESS_ATTACH) {
         g_selfModule = hinstDLL;
+        ProxyConfigSetModule(hinstDLL);
         DisableThreadLibraryCalls(hinstDLL);
         // Do NOT do file I/O here (loader lock). Logging will init lazily on first call.
     } else if (fdwReason == DLL_PROCESS_DETACH) {

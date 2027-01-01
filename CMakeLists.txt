@@ -17,6 +17,7 @@ endif()
 add_library(proxy_d3d12 SHARED
     src/dllmain.cpp
     src/device_hook.cpp
+    src/proxy_config.cpp
     src/d3d12.def
     ${EXTRA_THUNKS}
 )
@@ -25,6 +26,7 @@ add_library(proxy_d3d12 SHARED
 add_library(proxy_d3d12core SHARED
     src/dllmain.cpp
     src/device_hook.cpp
+    src/proxy_config.cpp
     src/d3d12core.def
     ${EXTRA_THUNKS}
 )

@@ -74,6 +74,7 @@ jobs:
           }
 
           if (Test-Path README.md) { Copy-Item README.md dist\README.md -Force }
+          if (Test-Path d3d12_proxy.ini) { Copy-Item d3d12_proxy.ini dist\d3d12_proxy.ini -Force }
 
           Write-Host "`nPackaged files:"
           Get-ChildItem dist | ForEach-Object {

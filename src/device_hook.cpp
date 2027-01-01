@@ -6,8 +6,10 @@
 #include <cstring>
 #include <cstdint>
 #include <cstddef>
+#include <cstdio>
 
 #include "device_hook.h"
+#include "proxy_config.h"
 
 // logging from dllmain.cpp
 void Log(const char* fmt, ...);
@@ -23,19 +25,39 @@ static PFN_CheckFeatureSupport g_originalCheckFeatureSupport = nullptr;
 static void** g_patchedSlot = nullptr;
 static void* g_patchedOriginalValue = nullptr;
 
-static const D3D_FEATURE_LEVEL kMaxFeatureLevel = D3D_FEATURE_LEVEL_11_1;
-static const D3D_SHADER_MODEL kMaxShaderModel = D3D_SHADER_MODEL_5_1;
-
 static D3D_FEATURE_LEVEL ClampFeatureLevel(D3D_FEATURE_LEVEL fl) {
-    // Anything above 11_1 is clamped down to 11_1.
+    // Anything above the configured max (default 11_1) is clamped down to it.
     // Numeric values: 11_0=0xb000, 11_1=0xb100, 12_0=0xc000, 12_1=0xc100, 12_2=0xc200
-    if (fl > kMaxFeatureLevel) return kMaxFeatureLevel;
+    const D3D_FEATURE_LEVEL maxFL = Cfg().maxFeatureLevel;
+    if (fl > maxFL) return maxFL;
     return fl;
 }
 
 static D3D_SHADER_MODEL ClampShaderModel(D3D_SHADER_MODEL sm) {
-    if (sm > kMaxShaderModel) return kMaxShaderModel;
+    const D3D_SHADER_MODEL maxSM = Cfg().maxShaderModel;
+    if (sm > maxSM) return maxSM;
     return sm;
+}
+
+// Verbose diagnostics: log a raw buffer as 32-bit words so a single run is enough
+// to reconstruct exactly what the driver reported before/after clamping.
+static void DumpWords(const char* tag, const void* p, UINT sz) {
+    if (Cfg().logLevel < 2 || !p || sz == 0) return;
+    const unsigned* w = reinterpret_cast<const unsigned*>(p);
+    const UINT count = sz / 4;
+    char line[512] = {};
+    int written = 0;
+    for (UINT i = 0; i < count; ++i) {
+        int n = snprintf(line + written, sizeof(line) - (size_t)written, "%08X ", w[i]);
+        if (n <= 0) break;
+        written += n;
+        if (written >= (int)sizeof(line) - 12) {
+            Log("  %s %s", tag, line);
+            written = 0;
+            line[0] = '\0';
+        }
+    }
+    if (written > 0) Log("  %s %s", tag, line);
 }
 
 // Helper to safely check field is in bounds
@@ -44,6 +66,7 @@ static bool InBounds(UINT offset, UINT size, UINT dataSize) {
 }
 
 static void ClampOptions(void* p, UINT sz) {
+    if (!Cfg().clampOptions) return;
     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS*>(p);
     if (!o || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS)) {
         // Some callers might pass smaller; still try to clamp what fits.
@@ -228,6 +251,7 @@ static void ClampOptions13(void* p, UINT sz) {
 
 static void ClampFeatureLevels(void* p, UINT sz) {
     if (!p || sz < offsetof(D3D12_FEATURE_DATA_FEATURE_LEVELS, MaxSupportedFeatureLevel) + sizeof(D3D_FEATURE_LEVEL)) return;
+    if (!Cfg().clampFeatureLevel) return;
     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_FEATURE_LEVELS*>(p);
     D3D_FEATURE_LEVEL before = o->MaxSupportedFeatureLevel;
     o->MaxSupportedFeatureLevel = ClampFeatureLevel(o->MaxSupportedFeatureLevel);
@@ -267,10 +291,15 @@ static HRESULT FillFeatureLevelsFallback(void* p, UINT sz) {
     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_FEATURE_LEVELS*>(p);
     if (!o->pFeatureLevelsRequested || o->NumFeatureLevels == 0) return E_INVALIDARG;
 
+    if (!Cfg().clampFeatureLevel) {
+        Log("  FEATURE_LEVELS fallback skipped (ClampFeatureLevel=0)");
+        return E_FAIL;
+    }
+    const D3D_FEATURE_LEVEL maxFL = Cfg().maxFeatureLevel;
     D3D_FEATURE_LEVEL best = (D3D_FEATURE_LEVEL)0;
     for (UINT i = 0; i < o->NumFeatureLevels; ++i) {
         D3D_FEATURE_LEVEL req = o->pFeatureLevelsRequested[i];
-        if (req <= kMaxFeatureLevel && req > best) best = req;
+        if (req <= maxFL && req > best) best = req;
     }
     if (best != (D3D_FEATURE_LEVEL)0) {
         o->MaxSupportedFeatureLevel = best;
@@ -283,14 +312,15 @@ static HRESULT FillFeatureLevelsFallback(void* p, UINT sz) {
 static HRESULT FillShaderModelFallback(void* p, UINT sz) {
     if (!p || sz < sizeof(D3D12_FEATURE_DATA_SHADER_MODEL)) return E_INVALIDARG;
     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_SHADER_MODEL*>(p);
-    // Report SM 5.1 as a safe minimum for FL 11_1.
-    o->HighestShaderModel = kMaxShaderModel;
-    Log("  SHADER_MODEL fallback: HighestShaderModel=0x%x", (unsigned)kMaxShaderModel);
+    // Report the configured ceiling (default SM 5.1, the safe minimum for FL 11_1).
+    o->HighestShaderModel = Cfg().maxShaderModel;
+    Log("  SHADER_MODEL fallback: HighestShaderModel=0x%x", (unsigned)Cfg().maxShaderModel);
     return S_OK;
 }
 
 static void ClampShaderModel(void* p, UINT sz) {
     if (!p || sz < sizeof(D3D12_FEATURE_DATA_SHADER_MODEL)) return;
+    if (!Cfg().clampShaderModel) return;
     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_SHADER_MODEL*>(p);
     D3D_SHADER_MODEL before = o->HighestShaderModel;
     o->HighestShaderModel = ClampShaderModel(o->HighestShaderModel);
@@ -306,9 +336,35 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
 {
     if (!g_originalCheckFeatureSupport) return E_FAIL;
 
+    const ProxyConfig& cfg = Cfg();
+
+    // FORMAT_SUPPORT carries caller input; remember it so the log line stays readable.
+    UINT inFormat = 0;
+    const bool isFormatQuery = (Feature == D3D12_FEATURE_FORMAT_SUPPORT);
+    if (isFormatQuery && pFeatureSupportData &&
+        FeatureSupportDataSize >= sizeof(D3D12_FEATURE_DATA_FORMAT_SUPPORT)) {
+        inFormat = (UINT)reinterpret_cast<D3D12_FEATURE_DATA_FORMAT_SUPPORT*>(pFeatureSupportData)->Format;
+        DumpWords("in :", pFeatureSupportData, FeatureSupportDataSize);
+    }
+
     HRESULT hr = g_originalCheckFeatureSupport(self, Feature, pFeatureSupportData, FeatureSupportDataSize);
 
-    Log("CheckFeatureSupport(%s, size=%u) -> hr=0x%08X", FeatureName(Feature), FeatureSupportDataSize, (unsigned)hr);
+    if (isFormatQuery) {
+        if (cfg.logFormatSupport || cfg.logLevel >= 2) {
+            unsigned s1 = 0, s2 = 0;
+            if (SUCCEEDED(hr) && pFeatureSupportData &&
+                FeatureSupportDataSize >= sizeof(D3D12_FEATURE_DATA_FORMAT_SUPPORT)) {
+                auto* f = reinterpret_cast<D3D12_FEATURE_DATA_FORMAT_SUPPORT*>(pFeatureSupportData);
+                s1 = (unsigned)f->Support1;
+                s2 = (unsigned)f->Support2;
+            }
+            Log("CheckFeatureSupport(FORMAT_SUPPORT, fmt=%u, size=%u) -> hr=0x%08X support1=0x%08X support2=0x%08X",
+                inFormat, FeatureSupportDataSize, (unsigned)hr, s1, s2);
+        }
+    } else if (cfg.logLevel >= 1) {
+        Log("CheckFeatureSupport(%s, size=%u) -> hr=0x%08X",
+            FeatureName(Feature), FeatureSupportDataSize, (unsigned)hr);
+    }
 
     if (FAILED(hr)) {
         if (Feature == D3D12_FEATURE_FEATURE_LEVELS) {
@@ -320,11 +376,19 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
             if (SUCCEEDED(fb)) return fb;
         }
 
-        // "Can't do / not supported" cases:
-        // - Pure output capability structs: zero-fill + S_OK ("empty" capability).
-        // - Input-dependent structs: keep real failure (zeroing would corrupt caller inputs).
-        if (pFeatureSupportData && FeatureSupportDataSize > 0 && !IsInputDependentFeature(Feature)) {
-            // Treat unknown features as pure-output by default (safer than lying "supported").
+        // "Can't do / not supported" policy, configurable:
+        //   FailUnknownFeatures=1 -> be honest, surface the real HRESULT.
+        //   ZeroUnknownFeatures=1 -> report "capability = none" with S_OK.
+        //   both 0                -> pass the real failure through unchanged.
+        const bool inputDependent = IsInputDependentFeature(Feature);
+        const bool haveBuffer = (pFeatureSupportData && FeatureSupportDataSize > 0);
+
+        if (cfg.failUnknownFeatures) {
+            Log("  feature %s failed -> FailUnknownFeatures=1, surfacing hr=0x%08X",
+                FeatureName(Feature), (unsigned)hr);
+            return hr;
+        }
+        if (cfg.zeroUnknownFeatures && haveBuffer && !inputDependent) {
             memset(pFeatureSupportData, 0, FeatureSupportDataSize);
             Log("  feature %s unsupported/failed -> zeroed output, returning S_OK", FeatureName(Feature));
             return S_OK;
@@ -336,6 +400,8 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
 
     if (!pFeatureSupportData || FeatureSupportDataSize == 0) return hr;
 
+    if (cfg.logLevel >= 2) DumpWords("out:", pFeatureSupportData, FeatureSupportDataSize);
+
     switch (Feature) {
     case D3D12_FEATURE_FEATURE_LEVELS:
         ClampFeatureLevels(pFeatureSupportData, FeatureSupportDataSize);
@@ -344,67 +410,66 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
         ClampShaderModel(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS:
-        ClampOptions(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS1:
-        ClampOptions1(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions1(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS2:
-        ClampOptions2(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions2(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS3:
-        ClampOptions3(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions3(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS4:
-        ClampOptions4(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions4(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS5:
-        ClampOptions5(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions5(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS6:
-        ClampOptions6(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions6(pFeatureSupportData, FeatureSupportDataSize);
         break;
     case D3D12_FEATURE_D3D12_OPTIONS7:
-        ClampOptions7(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions7(pFeatureSupportData, FeatureSupportDataSize);
         break;
 #if defined(D3D12_FEATURE_D3D12_OPTIONS8)
     case D3D12_FEATURE_D3D12_OPTIONS8:
-        ClampOptions8(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions8(pFeatureSupportData, FeatureSupportDataSize);
         break;
 #endif
 #if defined(D3D12_FEATURE_D3D12_OPTIONS9)
     case D3D12_FEATURE_D3D12_OPTIONS9:
-        ClampOptions9(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions9(pFeatureSupportData, FeatureSupportDataSize);
         break;
 #endif
 #if defined(D3D12_FEATURE_D3D12_OPTIONS10)
     case D3D12_FEATURE_D3D12_OPTIONS10:
-        ClampOptions10(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions10(pFeatureSupportData, FeatureSupportDataSize);
         break;
 #endif
 #if defined(D3D12_FEATURE_D3D12_OPTIONS11)
     case D3D12_FEATURE_D3D12_OPTIONS11:
-        ClampOptions11(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions11(pFeatureSupportData, FeatureSupportDataSize);
         break;
 #endif
 #if defined(D3D12_FEATURE_D3D12_OPTIONS12)
     case D3D12_FEATURE_D3D12_OPTIONS12:
-        ClampOptions12(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions12(pFeatureSupportData, FeatureSupportDataSize);
         break;
 #endif
 #if defined(D3D12_FEATURE_D3D12_OPTIONS13)
     case D3D12_FEATURE_D3D12_OPTIONS13:
-        ClampOptions13(pFeatureSupportData, FeatureSupportDataSize);
+        if (cfg.clampOptions) ClampOptions13(pFeatureSupportData, FeatureSupportDataSize);
         break;
 #endif
     default: {
         // Unknown/newer feature.
-        // For newer capability/OPTIONS features we don't know how to clamp: return "empty"
+        // For newer capability/OPTIONS features we don't know how to clamp: report "empty"
         // (conservative) so the game doesn't see unsupported 12.x capabilities.
-        // For other unknown informational features, leave as-is.
         const UINT v = (UINT)Feature;
         const bool looksLikeCapability = (v >= 36); // OPTIONS8+ and future caps
-        if (looksLikeCapability && !IsInputDependentFeature(Feature)) {
+        if (looksLikeCapability && cfg.zeroUnknownFeatures && !IsInputDependentFeature(Feature)) {
             memset(pFeatureSupportData, 0, FeatureSupportDataSize);
             Log("  unknown capability feature %u (%s) -> zeroed (empty)", (unsigned)Feature, FeatureName(Feature));
         } else {

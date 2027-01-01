@@ -35,7 +35,25 @@ jobs:
           -DBUILD_LAUNCHER=ON
 
       - name: Build (Release)
-        run: cmake --build build --config Release --parallel
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 2>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Publish the compiler output where it can be read without repository admin rights.
+      - name: Publish build log (failure only)
+        if: failure()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path build.log)) { Write-Host "no build.log"; return }
+          Copy-Item build.log build-output.log -Force
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git checkout --orphan ci-logs 2>$null
+          if ($LASTEXITCODE -ne 0) { git checkout -B ci-logs }
+          git add -f build-output.log
+          git commit -m "ci build log [skip ci]"
+          git push --force origin ci-logs
 
       - name: Package
         shell: pwsh

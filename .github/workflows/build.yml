@@ -22,11 +22,20 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $dll = Get-ChildItem -Path build -Recurse -Filter d3d12.dll | Select-Object -First 1
-          if (-not $dll) { throw "d3d12.dll not found in build output" }
-          Copy-Item $dll.FullName dist\d3d12.dll -Force
+          $d3d12 = Get-ChildItem -Path build -Recurse -Filter d3d12.dll | Select-Object -First 1
+          if (-not $d3d12) { throw "d3d12.dll not found in build output" }
+          Copy-Item $d3d12.FullName dist\d3d12.dll -Force
+          Write-Host "Packaged:" $d3d12.FullName
+
+          $core = Get-ChildItem -Path build -Recurse -Filter D3D12Core.dll | Select-Object -First 1
+          if ($core) {
+            Copy-Item $core.FullName dist\D3D12Core.dll -Force
+            Write-Host "Packaged:" $core.FullName
+          } else {
+            Write-Host "D3D12Core.dll not built (ok)"
+          }
+
           if (Test-Path README.md) { Copy-Item README.md dist\README.md -Force }
-          Write-Host "Packaged:" $dll.FullName
           Get-ChildItem dist
 
       - name: Upload artifact

@@ -64,17 +64,72 @@ static PFN_D3D12GetInterface g_real_D3D12GetInterface = nullptr;
 static PFN_D3D12EnableExperimentalFeatures g_real_D3D12EnableExperimentalFeatures = nullptr;
 static PFN_D3D12CreateVersionedRootSignatureDeserializer g_real_D3D12CreateVersionedRootSignatureDeserializer = nullptr;
 
+static bool EndsWithI(const wchar_t* s, const wchar_t* suffix) {
+    if (!s || !suffix) return false;
+    size_t ls = wcslen(s);
+    size_t lt = wcslen(suffix);
+    if (lt > ls) return false;
+    return _wcsicmp(s + (ls - lt), suffix) == 0;
+}
+
+static void GetSelfDir(wchar_t* out, size_t outCount) {
+    out[0] = L'\0';
+    if (!g_selfModule || outCount == 0) return;
+    DWORD n = GetModuleFileNameW(g_selfModule, out, (DWORD)outCount);
+    if (n == 0 || n >= outCount) { out[0] = L'\0'; return; }
+    for (DWORD i = n; i > 0; --i) {
+        if (out[i - 1] == L'\\' || out[i - 1] == L'/') { out[i] = L'\0'; return; }
+    }
+    out[0] = L'\0';
+}
+
+static HMODULE TryLoad(const wchar_t* path) {
+    if (!path || !path[0]) return nullptr;
+    HMODULE m = LoadLibraryW(path);
+    if (m) Log("Loaded real DLL: %ls", path);
+    else Log("LoadLibrary failed: %ls (err=%lu)", path, GetLastError());
+    return m;
+}
+
 static void LoadRealD3D12() {
     if (g_realD3D12) return;
-    wchar_t sysDir[MAX_PATH] = {};
-    UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
-    if (n == 0 || n >= MAX_PATH) { Log("GetSystemDirectoryW failed"); return; }
-    wchar_t realPath[MAX_PATH] = {};
-    wcsncat_s(realPath, sysDir, _TRUNCATE);
-    wcsncat_s(realPath, L"\\d3d12.dll", _TRUNCATE);
-    g_realD3D12 = LoadLibraryW(realPath);
-    if (!g_realD3D12) { Log("Failed to load real d3d12.dll (%ls) err=%lu", realPath, GetLastError()); return; }
-    Log("Loaded real d3d12.dll: %ls", realPath);
+
+    wchar_t selfPath[MAX_PATH] = {};
+    GetModuleFileNameW(g_selfModule, selfPath, MAX_PATH);
+    wchar_t selfDir[MAX_PATH] = {};
+    GetSelfDir(selfDir, MAX_PATH);
+
+    const bool isCore = EndsWithI(selfPath, L"\\D3D12Core.dll") || EndsWithI(selfPath, L"D3D12Core.dll");
+    const bool isD3D12 = EndsWithI(selfPath, L"\\d3d12.dll") || EndsWithI(selfPath, L"d3d12.dll");
+
+    Log("Proxy self path: %ls (isD3D12=%d isCore=%d)", selfPath, (int)isD3D12, (int)isCore);
+
+    if (isCore) {
+        // Agility SDK case: user should rename original D3D12Core.dll -> D3D12Core_real.dll
+        // and place this proxy as D3D12Core.dll next to it.
+        wchar_t cand[MAX_PATH] = {};
+        const wchar_t* names[] = { L"D3D12Core_real.dll", L"D3D12Core_original.dll", L"D3D12Core.orig.dll" };
+        for (int i = 0; i < 3 && !g_realD3D12; ++i) {
+            cand[0] = L'\0';
+            wcsncat_s(cand, selfDir, _TRUNCATE);
+            wcsncat_s(cand, names[i], _TRUNCATE);
+            g_realD3D12 = TryLoad(cand);
+        }
+        if (!g_realD3D12) {
+            Log("ERROR: Could not find real D3D12Core.dll. Rename the original to D3D12Core_real.dll next to the proxy.");
+            return;
+        }
+    } else {
+        // Default d3d12.dll proxy: load system d3d12.dll
+        wchar_t sysDir[MAX_PATH] = {};
+        UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
+        if (n == 0 || n >= MAX_PATH) { Log("GetSystemDirectoryW failed"); return; }
+        wchar_t realPath[MAX_PATH] = {};
+        wcsncat_s(realPath, sysDir, _TRUNCATE);
+        wcsncat_s(realPath, L"\\d3d12.dll", _TRUNCATE);
+        g_realD3D12 = TryLoad(realPath);
+        if (!g_realD3D12) return;
+    }
 
     g_real_D3D12CreateDevice = (PFN_D3D12CreateDevice)GetProcAddress(g_realD3D12, "D3D12CreateDevice");
     g_real_D3D12GetDebugInterface = (PFN_D3D12GetDebugInterface)GetProcAddress(g_realD3D12, "D3D12GetDebugInterface");
@@ -122,7 +177,25 @@ const char* FeatureName(D3D12_FEATURE f) {
     case D3D12_FEATURE_D3D12_OPTIONS7: return "D3D12_OPTIONS7";
     case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPE_COUNT: return "PROTECTED_RESOURCE_SESSION_TYPE_COUNT";
     case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPES: return "PROTECTED_RESOURCE_SESSION_TYPES";
-    default: return "UNKNOWN";
+    default:
+        // Best-effort names for newer SDK features (numeric)
+        switch ((UINT)f) {
+        case 36: return "D3D12_OPTIONS8";
+        case 37: return "D3D12_OPTIONS9";
+        case 38: return "D3D12_OPTIONS10";
+        case 39: return "D3D12_OPTIONS11";
+        case 40: return "D3D12_OPTIONS12";
+        case 41: return "D3D12_OPTIONS13";
+        case 43: return "D3D12_OPTIONS14";
+        case 45: return "D3D12_OPTIONS15";
+        case 47: return "D3D12_OPTIONS16";
+        case 48: return "D3D12_OPTIONS17";
+        case 51: return "D3D12_OPTIONS18";
+        case 52: return "D3D12_OPTIONS19";
+        case 54: return "D3D12_OPTIONS20";
+        case 56: return "D3D12_OPTIONS21";
+        default: return "UNKNOWN";
+        }
     }
 }
 
@@ -218,6 +291,21 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateVersionedRootSignatureDeserializer(
     EnsureInit();
     if (!g_real_D3D12CreateVersionedRootSignatureDeserializer) return E_NOINTERFACE;
     return g_real_D3D12CreateVersionedRootSignatureDeserializer(pSrcData, SrcDataSizeInBytes, pRootSignatureDeserializerInterface, ppRootSignatureDeserializer);
+}
+
+// Agility SDK (D3D12Core.dll) exports this. When used as D3D12Core proxy, we must forward it.
+extern "C" UINT WINAPI Proxy_D3D12SDKVersion() {
+    EnsureInit();
+    if (!g_realD3D12) return 0;
+    typedef UINT(WINAPI* PFN)();
+    auto fn = (PFN)GetProcAddress(g_realD3D12, "D3D12SDKVersion");
+    if (!fn) {
+        Log("D3D12SDKVersion not found in real dll");
+        return 0;
+    }
+    UINT v = fn();
+    Log("D3D12SDKVersion -> %u", v);
+    return v;
 }
 
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID) {

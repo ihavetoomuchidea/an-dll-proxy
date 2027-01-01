@@ -1,26 +1,27 @@
-# d3d12 feature-level downgrade proxy (x64)
+# d3d12 / D3D12Core feature-level downgrade proxy (x64)
 
-A small `d3d12.dll` proxy meant to sit **next to a game's `.exe`**. It forwards calls to the real system `d3d12.dll` and clamps reported capabilities down to something closer to **Direct3D 12 Feature Level 11_1**.
+A small proxy DLL meant to sit **next to a game's `.exe`** (or next to the Agility SDK DLL). It forwards calls to the real D3D12 DLL and clamps reported capabilities down toward **Direct3D 12 Feature Level 11_1**.
 
-This is aimed at the case where your GPU/driver only supports **D3D12 FL 11_1** but a game insists on 12.0/12.1 during capability checks.
+Goal: on GPUs/drivers that only support **D3D12 FL 11_1**, let games that *gate on checks* for 12.0/12.1 try the 11_1 path instead.
 
 > **Important:** this cannot make hardware support features it doesn't have. If the game actually *uses* 12_0-only features/shader models, it may still crash or render incorrectly. The proxy only helps when the game can run on the 11_1 path but is blocked by checks.
 
 ## What it does
 
-- Forwards D3D12 exports to the real `C:\Windows\System32\d3d12.dll`.
+- Forwards exports to the real DLL:
+  - `d3d12.dll` proxy -> loads system `C:\Windows\System32\d3d12.dll`
+  - `D3D12Core.dll` proxy (Agility SDK) -> loads `D3D12Core_real.dll` from the same folder
 - Wraps `D3D12CreateDevice`:
   - tries the level the game requested
   - if that fails and the request was > `11_1`, retries with `D3D_FEATURE_LEVEL_11_1`
 - Hooks `ID3D12Device::CheckFeatureSupport` and clamps results (after calling the real function):
-  - `D3D12_FEATURE_FEATURE_LEVELS`: caps `MaxSupportedFeatureLevel` to `11_1`
-  - `D3D12_FEATURE_SHADER_MODEL`: caps to Shader Model `5.1`
-  - `D3D12_FEATURE_D3D12_OPTIONS` / `OPTIONS1..7`: conservatively downgrades reported capability tiers/flags (disables 12.x-only features)
-- For features that don't exist on the driver:
-  - **Output-only capability structs** (`OPTIONS*`, `SHADER_MODEL`, `ARCHITECTURE`, etc.): zeroed out and `S_OK` returned — an "empty" result.
-  - `FEATURE_LEVELS`: if the real query fails, answers `11_1` when the caller's list includes it.
-  - Input-dependent/unknown features: the real failure is passed through (no fake "supported" data).
-- Writes a log next to the DLL: `d3d12_proxy.log` (shows requested FL and feature queries). Useful to see what the game asked for while it loads.
+  - `D3D12_FEATURE_FEATURE_LEVELS`: caps `MaxSupportedFeatureLevel` to `11_1` (and can answer `11_1` as a fallback)
+  - `D3D12_FEATURE_SHADER_MODEL`: caps to Shader Model `5.1` (fallback to `5.1` if the query fails)
+  - `D3D12_FEATURE_D3D12_OPTIONS` / `OPTIONS1..13` (when available): conservatively downgrades tiers/flags (disables 12.x-only features)
+- For features that fail / don't exist on the driver:
+  - **Non-input capability structs**: zeroed out and `S_OK` returned ("empty" result) so games that ignore HRESULT see "not supported".
+  - **Input-dependent features** (format support, multisample quality, format info, etc.): real failure is passed through (no fake data).
+- Writes a log next to the DLL: `d3d12_proxy.log` (shows requested FL and feature queries). Use it to see what the game asked for.
 
 ## Build (GitHub Actions)
 
@@ -43,19 +44,30 @@ The output will be `build\d3d12.dll`.
 
 ## Install / use
 
+### A) Normal DX12 games (system d3d12.dll)
 1. Make sure the game is **64-bit** (this build targets x64).
-2. Copy `d3d12.dll` into the same folder as the game's main `.exe`.
+2. Copy `d3d12.dll` (from the artifact) into the same folder as the game's main `.exe`.
 3. Launch the game.
 4. Check `d3d12_proxy.log` in that same folder to see what was queried/clamped.
 
-To uninstall, just delete the `d3d12.dll` you dropped in.
+Uninstall: delete the `d3d12.dll` you dropped in.
+
+### B) Games using DirectX 12 Agility SDK (`D3D12Core.dll`)
+Agility SDK games ship a `D3D12Core.dll` (often in a `D3D12\` subfolder next to the exe). To hook them:
+
+1. Find the game's `D3D12Core.dll`.
+2. Rename the original to `D3D12Core_real.dll` (same folder).
+3. Copy the proxy `D3D12Core.dll` (from the artifact) into that folder as `D3D12Core.dll`.
+4. Launch the game and check `d3d12_proxy.log` in that folder.
+
+Uninstall: delete the proxy `D3D12Core.dll` and rename `D3D12Core_real.dll` back.
 
 ## Notes / limitations
 
-- **Only D3D12** is proxied. If the game uses `d3d12core.dll`/Agility SDK in a way that bypasses this, or checks via DXGI in unusual ways, more work may be needed.
-- The capability clamp is intentionally conservative. Some games may need specific tweaks (the log will show which feature is being queried when it fails).
-- If your hardware is truly below FL 11_1, or the game requires SM6/real 12_0 features, this won't be enough.
-- Use at your own risk; anti-cheat protected games may not like local DLL proxies.
+- **Hardware limit still applies.** If the game actually uses SM6 / real 12_0 features, it will crash or render wrong — no DLL can add hardware features.
+- The capability clamp is intentionally conservative. Some games may need per-feature tweaks (the log will show which feature is being queried when it fails).
+- Agility SDK: the proxy forwards `D3D12SDKVersion` and core exports, but if a game uses a newer/extra export not in `d3d12core.def`, it may fail to load — send the missing export name and I can add it.
+- Some games/anti-cheat may block local DLL proxies. Use at your own risk.
 
 ## Files
 

@@ -165,6 +165,67 @@ static void ClampOptions7(void* p, UINT sz) {
     o->SamplerFeedbackTier = D3D12_SAMPLER_FEEDBACK_TIER_NOT_SUPPORTED;
 }
 
+#if defined(D3D12_FEATURE_D3D12_OPTIONS8)
+static void ClampOptions8(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS8)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS8*>(p);
+    o->UnalignedBlockTexturesSupported = FALSE;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS9)
+static void ClampOptions9(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS9)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS9*>(p);
+    o->MeshShaderPipelineStatsSupported = FALSE;
+    o->MeshShaderSupportsFullRangeRenderTargetArrayIndex = FALSE;
+    o->AtomicInt64OnTypedResourceSupported = FALSE;
+    o->AtomicInt64OnGroupSharedSupported = FALSE;
+    o->DerivativesInMeshAndAmplificationShadersSupported = FALSE;
+    o->WaveMMATier = D3D12_WAVE_MMA_TIER_NOT_SUPPORTED;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS10)
+static void ClampOptions10(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS10)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS10*>(p);
+    o->VariableRateShadingSumCombinerSupported = FALSE;
+    o->MeshShaderPerPrimitiveShadingRateSupported = FALSE;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS11)
+static void ClampOptions11(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS11)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS11*>(p);
+    o->AtomicInt64OnDescriptorHeapResourceSupported = FALSE;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS12)
+static void ClampOptions12(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS12)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS12*>(p);
+    o->MSPrimitivesPipelineStatisticIncludesCulledPrimitives = FALSE;
+    o->EnhancedBarriersSupported = FALSE;
+    o->RelaxedFormatCastingSupported = FALSE;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS13)
+static void ClampOptions13(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS13)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS13*>(p);
+    o->UnrestrictedBufferTextureCopyPitchSupported = FALSE;
+    o->UnrestrictedVertexElementAlignmentSupported = FALSE;
+    o->InvertedViewportHeightFlipsYSupported = FALSE;
+    o->InvertedViewportDepthFlipsZSupported = FALSE;
+    o->TextureCopyBetweenDimensionsSupported = FALSE;
+    o->AlphaBlendFactorSupported = FALSE;
+}
+#endif
+
 static void ClampFeatureLevels(void* p, UINT sz) {
     if (!p || sz < offsetof(D3D12_FEATURE_DATA_FEATURE_LEVELS, MaxSupportedFeatureLevel) + sizeof(D3D_FEATURE_LEVEL)) return;
     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_FEATURE_LEVELS*>(p);
@@ -178,30 +239,21 @@ static void ClampFeatureLevels(void* p, UINT sz) {
 // Features whose data buffer is purely an output capability struct (no caller input).
 // For these, when the real driver says "not supported", handing back a zeroed struct
 // is a safe "empty" answer for games that read the struct without checking HRESULT.
-static bool IsOutputOnlyFeature(D3D12_FEATURE f) {
+// (reserved for future: explicit pure-output classification)
+
+static bool IsInputDependentFeature(D3D12_FEATURE f) {
+    // Caller provides input fields that must not be blindly zeroed.
     switch (f) {
-    case D3D12_FEATURE_D3D12_OPTIONS:
-    case D3D12_FEATURE_ARCHITECTURE:
-    case D3D12_FEATURE_ARCHITECTURE1:
-    case D3D12_FEATURE_GPU_VIRTUAL_ADDRESS_SUPPORT:
-    case D3D12_FEATURE_SHADER_MODEL:
-    case D3D12_FEATURE_D3D12_OPTIONS1:
-    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_SUPPORT:
-    case D3D12_FEATURE_ROOT_SIGNATURE:
-    case D3D12_FEATURE_D3D12_OPTIONS2:
-    case D3D12_FEATURE_SHADER_CACHE:
-    case D3D12_FEATURE_COMMAND_QUEUE_PRIORITY:
-    case D3D12_FEATURE_D3D12_OPTIONS3:
-    case D3D12_FEATURE_EXISTING_HEAPS:
-    case D3D12_FEATURE_D3D12_OPTIONS4:
-    case D3D12_FEATURE_SERIALIZATION:
-    case D3D12_FEATURE_CROSS_NODE:
-    case D3D12_FEATURE_D3D12_OPTIONS5:
-    case D3D12_FEATURE_D3D12_OPTIONS6:
-    case D3D12_FEATURE_QUERY_META_COMMAND:
-    case D3D12_FEATURE_D3D12_OPTIONS7:
-    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPE_COUNT:
-    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPES:
+    case D3D12_FEATURE_FORMAT_SUPPORT:              // Format in
+    case D3D12_FEATURE_MULTISAMPLE_QUALITY_LEVELS:  // Format/SampleCount in
+    case D3D12_FEATURE_FORMAT_INFO:                 // Format in
+    case D3D12_FEATURE_FEATURE_LEVELS:               // pFeatureLevelsRequested in (handled specially)
+    case D3D12_FEATURE_SHADER_MODEL:                 // HighestShaderModel in/out (handled specially)
+    case D3D12_FEATURE_ROOT_SIGNATURE:               // HighestVersion in/out
+    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_SUPPORT: // NodeIndex in
+    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPE_COUNT: // NodeIndex in
+    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPES:     // NodeIndex/count in
+    case D3D12_FEATURE_QUERY_META_COMMAND:           // command id in
         return true;
     default:
         return false;
@@ -267,13 +319,18 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
             HRESULT fb = FillShaderModelFallback(pFeatureSupportData, FeatureSupportDataSize);
             if (SUCCEEDED(fb)) return fb;
         }
-        if (IsOutputOnlyFeature(Feature) && pFeatureSupportData && FeatureSupportDataSize > 0) {
-            // Feature does not exist on this driver -> report "empty" capability struct.
+
+        // "Can't do / not supported" cases:
+        // - Pure output capability structs: zero-fill + S_OK ("empty" capability).
+        // - Input-dependent structs: keep real failure (zeroing would corrupt caller inputs).
+        if (pFeatureSupportData && FeatureSupportDataSize > 0 && !IsInputDependentFeature(Feature)) {
+            // Treat unknown features as pure-output by default (safer than lying "supported").
             memset(pFeatureSupportData, 0, FeatureSupportDataSize);
-            Log("  feature %s unsupported by driver -> zeroed output, returning S_OK", FeatureName(Feature));
+            Log("  feature %s unsupported/failed -> zeroed output, returning S_OK", FeatureName(Feature));
             return S_OK;
         }
-        // Input-dependent or unknown feature: keep the real failure.
+
+        Log("  feature %s failed and is input-dependent -> passing through hr", FeatureName(Feature));
         return hr;
     }
 
@@ -310,10 +367,51 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
     case D3D12_FEATURE_D3D12_OPTIONS7:
         ClampOptions7(pFeatureSupportData, FeatureSupportDataSize);
         break;
-    default:
-        // For features we don't explicitly know: leave as-is.
-        // (Many are informational and safe to forward.)
+#if defined(D3D12_FEATURE_D3D12_OPTIONS8)
+    case D3D12_FEATURE_D3D12_OPTIONS8:
+        ClampOptions8(pFeatureSupportData, FeatureSupportDataSize);
         break;
+#endif
+#if defined(D3D12_FEATURE_D3D12_OPTIONS9)
+    case D3D12_FEATURE_D3D12_OPTIONS9:
+        ClampOptions9(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+#endif
+#if defined(D3D12_FEATURE_D3D12_OPTIONS10)
+    case D3D12_FEATURE_D3D12_OPTIONS10:
+        ClampOptions10(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+#endif
+#if defined(D3D12_FEATURE_D3D12_OPTIONS11)
+    case D3D12_FEATURE_D3D12_OPTIONS11:
+        ClampOptions11(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+#endif
+#if defined(D3D12_FEATURE_D3D12_OPTIONS12)
+    case D3D12_FEATURE_D3D12_OPTIONS12:
+        ClampOptions12(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+#endif
+#if defined(D3D12_FEATURE_D3D12_OPTIONS13)
+    case D3D12_FEATURE_D3D12_OPTIONS13:
+        ClampOptions13(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+#endif
+    default: {
+        // Unknown/newer feature.
+        // For newer capability/OPTIONS features we don't know how to clamp: return "empty"
+        // (conservative) so the game doesn't see unsupported 12.x capabilities.
+        // For other unknown informational features, leave as-is.
+        const UINT v = (UINT)Feature;
+        const bool looksLikeCapability = (v >= 36); // OPTIONS8+ and future caps
+        if (looksLikeCapability && !IsInputDependentFeature(Feature)) {
+            memset(pFeatureSupportData, 0, FeatureSupportDataSize);
+            Log("  unknown capability feature %u (%s) -> zeroed (empty)", (unsigned)Feature, FeatureName(Feature));
+        } else {
+            Log("  unknown feature %u (%s) -> left as-is", (unsigned)Feature, FeatureName(Feature));
+        }
+        break;
+    }
     }
 
     return hr;

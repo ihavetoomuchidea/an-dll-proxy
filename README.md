@@ -87,6 +87,61 @@ Uninstall: delete the proxy `D3D12Core.dll` and rename `D3D12Core_real.dll` back
 - Agility SDK: the proxy forwards `D3D12SDKVersion` and core exports, but if a game uses a newer/extra export not in `d3d12core.def`, it may fail to load — send the missing export name and I can add it.
 - Some games/anti-cheat may block local DLL proxies. Use at your own risk.
 
+## `d3d11.dll` proxy — the FL 11_1 / SM 5.1 path
+
+There are two proxies here and they solve different problems:
+
+| Proxy | File | What it does |
+| --- | --- | --- |
+| D3D12 | `d3d12.dll` / `D3D12Core.dll` | Forwards D3D12, clamps reported capabilities to FL 11_1 / SM 5.1, can force WARP |
+| **D3D11** | **`d3d11.dll`** | Runs the D3D11 path at FL 11_1 / SM 5.1 and repairs the resource-creation calls that make `CreateUnorderedAccessView` fail |
+
+If a game crashes inside `D3D11RHI` (for example `D3D11UAV.cpp`), it is running the D3D11 path
+and never touches `d3d12.dll`. The D3D11 proxy is the one that can affect it.
+
+### Install
+
+1. Copy `d3d11.dll` + `d3d11_proxy.ini` next to the game executable
+   (UE5: `<Game>\Binaries\Win64\`).
+2. Run the game. `d3d11_proxy.log` appears next to the DLL.
+3. The proxy loads the real `System32\d3d11.dll` by full path and forwards all 51 of its
+   exports (names and ordinals preserved), then intercepts the device vtable.
+
+### What it repairs, and why it must happen at creation time
+
+`D3D11_BIND_UNORDERED_ACCESS` and `D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS` are immutable
+once a resource exists, so a view cannot make a resource UAV-capable afterwards. That is
+exactly why the engine's `CreateUnorderedAccessView` returns a bare `E_INVALIDARG`. The proxy
+patches the descriptor *before* the resource is created:
+
+| Key | Default | Repair |
+| --- | --- | --- |
+| `D3D11InjectUavOnStructuredBuffers` | `1` | Adds `D3D11_BIND_UNORDERED_ACCESS` to structured buffers created without it |
+| `D3D11FixRawViewStride` | `1` | `StructureByteStride=0` -> `4` + `ALLOW_RAW_VIEWS`, making a raw/structured UAV legal |
+| `D3D11InjectUavOnTextures` | `0` | Adds UAV to textures whose format really supports typed UAVs (verified via `CheckFormatSupport` first) |
+
+Whatever could not be repaired is reported as a verdict instead of a guess:
+
+```
+CreateUnorderedAccessView FAILED hr=0x80070057
+    view desc: Format=0 ViewDimension=BUFFER
+      Buffer: FirstElement=0 NumElements=1024 Flags=0x2 RAW
+    resource: ID3D11Buffer
+      ByteWidth=4096 Usage=DEFAULT BindFlags=0x8(SRV) CPUAccess=0x0 MiscFlags=0x40(STRUCTURED) StructureByteStride=4
+    VERDICT: buffer was created without D3D11_BIND_UNORDERED_ACCESS. The flag cannot be
+    added after creation; it must be injected in CreateBuffer.
+```
+
+The device vtable is replaced with a private copy instead of patching `d3d11.dll`'s read-only
+vtable, so nothing in the system DLL is modified.
+
+### What cannot be substituted
+
+Shader model is a driver capability. On hardware reporting `D3D_FEATURE_SHADER_MODEL = 5.1`
+there is no software route to SM6 inside `d3d11.dll`; the only renderer with SM6 on such a
+machine is WARP (`ForceWARP=1`), which runs on the CPU. The proxy logs these distinctions
+instead of pretending otherwise.
+
 ## Runtime configuration (`d3d12_proxy.ini`)
 
 The proxy reads `d3d12_proxy.ini` from the folder it was loaded from (the game exe folder).

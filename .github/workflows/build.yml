@@ -1,0 +1,36 @@
+name: Build d3d12 proxy (x64)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (CMake, MSVC x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $dll = Get-ChildItem -Path build -Recurse -Filter d3d12.dll | Select-Object -First 1
+          if (-not $dll) { throw "d3d12.dll not found in build output" }
+          Copy-Item $dll.FullName dist\d3d12.dll -Force
+          if (Test-Path README.md) { Copy-Item README.md dist\README.md -Force }
+          Write-Host "Packaged:" $dll.FullName
+          Get-ChildItem dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: d3d12-proxy-x64
+          path: dist/

@@ -8,6 +8,8 @@
 
 #include <cstdio>
 #include <cstdarg>
+#include <cstring>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -61,15 +63,54 @@ static std::wstring GetDirOfModule(HMODULE mod) {
     return L"";
 }
 
+// Verify the DLL on disk (not via LoadLibrary, because the loader may return an
+// already-loaded System32\d3d12.dll when asked for a full path to another copy).
 static bool IsOurProxy(const std::wstring& path) {
-    if (path.empty() || !PathFileExistsW(path.c_str())) return false;
-    HMODULE h = LoadLibraryW(path.c_str());
-    if (!h) return false;
-    typedef UINT(WINAPI* PFN)();
-    auto fn = reinterpret_cast<PFN>(GetProcAddress(h, "D3D12ProxyVersion"));
-    bool ok = fn && fn() == 1;
-    FreeLibrary(h);
-    return ok;
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    LARGE_INTEGER size{};
+    if (!GetFileSizeEx(h, &size) || size.QuadPart < 0x1000 || size.QuadPart > 64 * 1024 * 1024) {
+        CloseHandle(h);
+        return false;
+    }
+    std::vector<BYTE> data(static_cast<size_t>(size.QuadPart));
+    DWORD read = 0;
+    bool ok = ReadFile(h, data.data(), static_cast<DWORD>(data.size()), &read, nullptr)
+           && read == data.size();
+    CloseHandle(h);
+    if (!ok) return false;
+
+    auto r2o = [&](DWORD rva) -> LONG {
+        auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(data.data());
+        if (dos->e_magic != IMAGE_DOS_SIGNATURE) return -1;
+        auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(data.data() + dos->e_lfanew);
+        if (nt->Signature != IMAGE_NT_SIGNATURE) return -1;
+        auto* sec = IMAGE_FIRST_SECTION(nt);
+        for (WORD i = 0; i < nt->FileHeader.NumberOfSections; ++i) {
+            DWORD va = sec[i].VirtualAddress;
+            DWORD vs = max(sec[i].Misc.VirtualSize, sec[i].SizeOfRawData);
+            if (rva >= va && rva < va + vs) return static_cast<LONG>(sec[i].PointerToRawData + (rva - va));
+        }
+        return -1;
+    };
+
+    auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(data.data());
+    if (dos->e_lfanew < 0 || static_cast<size_t>(dos->e_lfanew) + sizeof(IMAGE_NT_HEADERS64) > data.size()) return false;
+    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(data.data() + dos->e_lfanew);
+    if (nt->Signature != IMAGE_NT_SIGNATURE || nt->OptionalHeader.NumberOfRvaAndSizes < 1) return false;
+    DWORD expRva = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXPORT].VirtualAddress;
+    LONG eo = r2o(expRva);
+    if (eo < 0 || static_cast<size_t>(eo) + sizeof(IMAGE_EXPORT_DIRECTORY) > data.size()) return false;
+    auto* exp = reinterpret_cast<IMAGE_EXPORT_DIRECTORY*>(data.data() + eo);
+    LONG namesOff = r2o(exp->AddressOfNames);
+    if (namesOff < 0) return false;
+    auto* names = reinterpret_cast<DWORD*>(data.data() + namesOff);
+    for (DWORD i = 0; i < exp->NumberOfNames; ++i) {
+        LONG s = r2o(names[i]);
+        if (s < 0 || static_cast<size_t>(s) >= data.size()) continue;
+        if (strcmp(reinterpret_cast<const char*>(data.data() + s), "D3D12ProxyVersion") == 0) return true;
+    }
+    return false;
 }
 
 // Read the PE machine type to avoid injecting a 64-bit DLL into a 32-bit game.
@@ -97,35 +138,88 @@ static bool IsX64Exe(const std::wstring& path) {
     return ok;
 }
 
-static bool InjectDll(HANDLE hProcess, const std::wstring& dllPath, DWORD* outBase, DWORD* outErr) {
-    SIZE_T bytes = (dllPath.size() + 1) * sizeof(wchar_t);
-    void* remote = VirtualAllocEx(hProcess, nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+// Remote context: DLL path + LoadLibraryW pointer + result slot + tiny x64 stub.
+// The stub calls LoadLibraryW and stores the full 64-bit HMODULE in result, so we
+// can distinguish a real DLL base from a loader exception status (e.g. 0xC0000138).
+#pragma pack(push, 8)
+struct RemoteCtx {
+    wchar_t path[MAX_PATH];
+    UINT64 loadLibraryW;
+    UINT64 result;
+    BYTE code[32];
+};
+#pragma pack(pop)
+
+static bool InjectDll(HANDLE hProcess, const std::wstring& dllPath, UINT64* outBase, DWORD* outErr) {
+    RemoteCtx ctx{};
+    if (dllPath.size() >= MAX_PATH) { *outErr = ERROR_FILENAME_EXCED_RANGE; return false; }
+    wcscpy_s(ctx.path, dllPath.c_str());
+
+    HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
+    FARPROC loadW = GetProcAddress(k32, "LoadLibraryW");
+    if (!loadW) { *outErr = GetLastError(); return false; }
+    ctx.loadLibraryW = reinterpret_cast<UINT64>(loadW);
+
+    const DWORD offLoad = static_cast<DWORD>(offsetof(RemoteCtx, loadLibraryW));
+    const DWORD offResult = static_cast<DWORD>(offsetof(RemoteCtx, result));
+    const DWORD offCode = static_cast<DWORD>(offsetof(RemoteCtx, code));
+
+    // lea rcx, [rip + (offLoad - 7)]       ; 48 8D 0D disp32
+    // call qword ptr [rip + (offLoad - 13)]; FF 15 disp32
+    // mov [rip + (offResult - 20)], rax    ; 48 89 05 disp32
+    // ret                                  ; C3
+    auto putDisp32 = [&](BYTE* p, INT32 d) {
+        memcpy(p, &d, 4);
+    };
+    BYTE* c = ctx.code;
+    c[0] = 0x48; c[1] = 0x8D; c[2] = 0x0D;
+    putDisp32(c + 3, static_cast<INT32>(offLoad - 7));
+    c[7] = 0xFF; c[8] = 0x15;
+    putDisp32(c + 9, static_cast<INT32>(offLoad - 13));
+    c[13] = 0x48; c[14] = 0x89; c[15] = 0x05;
+    putDisp32(c + 16, static_cast<INT32>(offResult - 20));
+    c[20] = 0xC3;
+
+    void* remote = VirtualAllocEx(hProcess, nullptr, sizeof(ctx), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!remote) { *outErr = GetLastError(); return false; }
 
     SIZE_T written = 0;
-    if (!WriteProcessMemory(hProcess, remote, dllPath.c_str(), bytes, &written) || written != bytes) {
+    if (!WriteProcessMemory(hProcess, remote, &ctx, sizeof(ctx), &written) || written != sizeof(ctx)) {
         *outErr = GetLastError();
         VirtualFreeEx(hProcess, remote, 0, MEM_RELEASE);
         return false;
     }
 
-    HMODULE k32 = GetModuleHandleW(L"kernel32.dll");
-    FARPROC loadW = GetProcAddress(k32, "LoadLibraryW");
-    if (!loadW) { *outErr = GetLastError(); VirtualFreeEx(hProcess, remote, 0, MEM_RELEASE); return false; }
+    DWORD oldProtect = 0;
+    if (!VirtualProtectEx(hProcess, remote, sizeof(ctx), PAGE_EXECUTE_READWRITE, &oldProtect)) {
+        *outErr = GetLastError();
+        VirtualFreeEx(hProcess, remote, 0, MEM_RELEASE);
+        return false;
+    }
 
     HANDLE hThread = CreateRemoteThread(hProcess, nullptr, 0,
-        reinterpret_cast<LPTHREAD_START_ROUTINE>(loadW), remote, 0, nullptr);
+        reinterpret_cast<LPTHREAD_START_ROUTINE>(reinterpret_cast<BYTE*>(remote) + offCode),
+        remote, 0, nullptr);
     if (!hThread) { *outErr = GetLastError(); VirtualFreeEx(hProcess, remote, 0, MEM_RELEASE); return false; }
 
     WaitForSingleObject(hThread, INFINITE);
-    DWORD base = 0;
-    GetExitCodeThread(hThread, &base);
-    DWORD err = base ? 0 : GetLastError();
+    DWORD threadExit = 0;
+    GetExitCodeThread(hThread, &threadExit);
     CloseHandle(hThread);
+
+    UINT64 base = 0;
+    SIZE_T read = 0;
+    ReadProcessMemory(hProcess, reinterpret_cast<BYTE*>(remote) + offResult, &base, sizeof(base), &read);
     VirtualFreeEx(hProcess, remote, 0, MEM_RELEASE);
 
     *outBase = base;
-    *outErr = err;
+    // A thread exit status in 0xC0000000..0xCFFFFFFF means an exception occurred
+    // during LoadLibraryW (e.g. 0xC0000138 = missing ordinal/entry point).
+    if (threadExit >= 0xC0000000u && threadExit <= 0xCFFFFFFFu) {
+        *outErr = threadExit;
+        return false;
+    }
+    *outErr = base ? 0 : ERROR_DLL_INIT_FAILED;
     return base != 0;
 }
 
@@ -156,11 +250,13 @@ static bool LaunchWithProxy(const std::wstring& exe, const std::wstring& args, s
         return fail(L"CreateProcess failed (err=" + std::to_wstring(GetLastError()) + L").");
     }
 
-    DWORD base = 0, err = 0;
+    UINT64 base = 0;
+    DWORD err = 0;
     bool injected = InjectDll(pi.hProcess, g_proxyPath, &base, &err);
     Logf(L"Target: %ls | Args: %ls | PID=%lu", exe.c_str(), args.c_str(), pi.dwProcessId);
-    Logf(L"Inject %ls -> %s (base=0x%08X err=%lu)",
-         g_proxyPath.c_str(), injected ? L"OK" : L"FAILED", base, err);
+    Logf(L"Inject %ls -> %s (base=0x%016llX err=0x%08X)",
+         g_proxyPath.c_str(), injected ? L"OK" : L"FAILED",
+         static_cast<unsigned long long>(base), err);
 
     if (!injected) {
         TerminateProcess(pi.hProcess, 1);

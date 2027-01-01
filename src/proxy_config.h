@@ -35,6 +35,13 @@ struct ProxyConfig {
     D3D_FEATURE_LEVEL deviceCreateLevel = D3D_FEATURE_LEVEL_11_1;
     bool downgradeReportSuccess = true;
 
+    // ---- software rasterizer (WARP) ----
+    // forceWarp: create the device on the Windows Advanced Rasterization Platform.
+    // WARP is a CPU renderer that implements D3D12 FL 12_1 / SM 6.x, so an engine that
+    // requires SM6 can start on hardware that only has FL 11_1. Frame rate will be low.
+    // When enabled, capability clamps are skipped (WARP genuinely supports the higher levels).
+    bool forceWarp = false;
+
     // ---- extra diagnostics ----
     bool logFormatSupport = false;  // log every FORMAT_SUPPORT probe (noisy, useful for UAV issues)
     bool logAllQueries = false;     // log queries that are handled by passthrough

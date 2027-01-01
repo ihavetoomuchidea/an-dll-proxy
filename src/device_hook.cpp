@@ -28,6 +28,8 @@ static void* g_patchedOriginalValue = nullptr;
 static D3D_FEATURE_LEVEL ClampFeatureLevel(D3D_FEATURE_LEVEL fl) {
     // Anything above the configured max (default 11_1) is clamped down to it.
     // Numeric values: 11_0=0xb000, 11_1=0xb100, 12_0=0xc000, 12_1=0xc100, 12_2=0xc200
+    // WARP genuinely provides 12_1 in software, so clamping there would only hurt.
+    if (Cfg().forceWarp) return fl;
     const D3D_FEATURE_LEVEL maxFL = Cfg().maxFeatureLevel;
     if (fl > maxFL) return maxFL;
     return fl;
@@ -338,6 +340,10 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
 
     const ProxyConfig& cfg = Cfg();
 
+    // On WARP the reported capabilities are real (FL 12_1 in software). Clamping them
+    // would make the engine choose a weaker path than WARP can actually run.
+    const bool clampsActive = !cfg.forceWarp;
+
     // FORMAT_SUPPORT carries caller input; remember it so the log line stays readable.
     UINT inFormat = 0;
     const bool isFormatQuery = (Feature == D3D12_FEATURE_FORMAT_SUPPORT);
@@ -365,6 +371,11 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
         Log("CheckFeatureSupport(%s, size=%u) -> hr=0x%08X",
             FeatureName(Feature), FeatureSupportDataSize, (unsigned)hr);
     }
+
+    // ForceWARP: WARP reports genuine FL 12_1 capabilities, so the proxy becomes a pure
+    // pass-through (logging only). Rewriting or faking any capability here would push the
+    // engine onto a weaker path than the software rasterizer can actually execute.
+    if (!clampsActive) return hr;
 
     if (FAILED(hr)) {
         if (Feature == D3D12_FEATURE_FEATURE_LEVELS) {

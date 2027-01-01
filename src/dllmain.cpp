@@ -182,6 +182,49 @@ static void LoadRealD3D12() {
     RESOLVE_THUNK(SetAppCompatStringPointer);
 }
 
+// WARP (Windows Advanced Rasterization Platform) is the D3D12 software rasterizer.
+// It implements FL 12_1 / SM 6.x in software, which is the only way an SM6 engine can
+// run on a GPU that tops out at 11_1. Resolved once per process.
+static IUnknown* ResolveWarpAdapter() {
+    static IUnknown* s_warp = nullptr;
+    static bool s_tried = false;
+    if (s_tried) return s_warp;
+    s_tried = true;
+
+    IDXGIFactory1* factory1 = nullptr;
+    HRESULT hr = CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void**)&factory1);
+    if (FAILED(hr) || !factory1) {
+        Log("WARP: CreateDXGIFactory1 failed hr=0x%08X", (unsigned)hr);
+        return nullptr;
+    }
+
+    IDXGIFactory4* factory4 = nullptr;
+    hr = factory1->QueryInterface(__uuidof(IDXGIFactory4), (void**)&factory4);
+    if (FAILED(hr) || !factory4) {
+        Log("WARP: IDXGIFactory4 unavailable hr=0x%08X", (unsigned)hr);
+        factory1->Release();
+        return nullptr;
+    }
+
+    IDXGIAdapter* warp = nullptr;
+    hr = factory4->EnumWarpAdapter(__uuidof(IDXGIAdapter), (void**)&warp);
+    factory4->Release();
+    factory1->Release();
+    if (FAILED(hr) || !warp) {
+        Log("WARP: EnumWarpAdapter failed hr=0x%08X (no software adapter installed?)", (unsigned)hr);
+        return nullptr;
+    }
+
+    DXGI_ADAPTER_DESC desc{};
+    if (SUCCEEDED(warp->GetDesc(&desc))) {
+        Log("WARP adapter resolved: \"%ls\" VendorId=0x%04X DeviceId=0x%04X DedicatedVideoMemory=%llu MB",
+            desc.Description, desc.VendorId, desc.DeviceId,
+            (unsigned long long)(desc.DedicatedVideoMemory / (1024ull * 1024ull)));
+    }
+    s_warp = warp;
+    return s_warp;
+}
+
 // Probe what the *real* hardware can do, ignoring our clamps.
 // Called once per process, before/independent of any clamp. This is the ground truth:
 // if the GPU tops out at 11_1, no proxy can hand a game SM6 / FL 12_0 behaviour.
@@ -221,6 +264,31 @@ static void LogHardwareFeatureLevelProbe() {
         }
     } else {
         Log("HARDWARE PROBE RESULT: no D3D12 feature level succeeded; GPU is not D3D12 capable");
+    }
+
+    // The software rasterizer is the fallback when the GPU stops at 11_1 but the engine
+    // wants SM6. Probe it unconditionally so the log always says whether WARP is an option.
+    IUnknown* warp = ResolveWarpAdapter();
+    if (warp) {
+        D3D_FEATURE_LEVEL warpBest = (D3D_FEATURE_LEVEL)0;
+        const char* warpBestName = "none";
+        for (const auto& e : kLevels) {
+            HRESULT hr = g_real_D3D12CreateDevice(warp, e.fl, __uuidof(ID3D12Device), nullptr);
+            Log("WARP PROBE: D3D12 FL %s -> hr=0x%08X %s", e.name, (unsigned)hr,
+                SUCCEEDED(hr) ? "(supported)" : "(not supported)");
+            if (SUCCEEDED(hr) && warpBest == (D3D_FEATURE_LEVEL)0) {
+                warpBest = e.fl;
+                warpBestName = e.name;
+            }
+        }
+        Log("WARP PROBE RESULT: highest D3D12 feature level on WARP = %s (0x%x)", warpBestName, (unsigned)warpBest);
+        if (best != (D3D_FEATURE_LEVEL)0 && warpBest > best) {
+            Log("RECOMMENDATION: hardware tops out at %s but WARP reaches %s. "
+                "If the engine refuses to run due to SM6/FL12 requirements, set ForceWARP=1 in d3d12_proxy.ini.",
+                bestName, warpBestName);
+        }
+    } else {
+        Log("WARP PROBE RESULT: WARP adapter unavailable");
     }
 }
 
@@ -322,6 +390,38 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
         tryFL = cfg.deviceCreateLevel;
         Log("  ForceDeviceCreateLevel=1: creating device at %s instead of requested %s",
             FLName(tryFL), FLName(requestedFL));
+    }
+
+    // WARP path: replace whatever adapter the engine picked with the software rasterizer.
+    // This is the only way to satisfy an SM6/FL12 requirement on FL 11_1 hardware.
+    if (cfg.forceWarp) {
+        IUnknown* warp = ResolveWarpAdapter();
+        if (warp) {
+            Log("  ForceWARP=1: ignoring engine-selected adapter (%p), creating device on WARP", (void*)pAdapter);
+            static const D3D_FEATURE_LEVEL kWarpAttempts[] = {
+                D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
+                D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0,
+            };
+            D3D_FEATURE_LEVEL warpFL = requestedFL;
+            if (warpFL < D3D_FEATURE_LEVEL_11_0) warpFL = D3D_FEATURE_LEVEL_11_0;
+
+            HRESULT hrW = g_real_D3D12CreateDevice(warp, warpFL, riid, ppDevice);
+            Log("  WARP D3D12CreateDevice(req=%s) -> 0x%08X", FLName(warpFL), (unsigned)hrW);
+            if (FAILED(hrW)) {
+                for (D3D_FEATURE_LEVEL lvl : kWarpAttempts) {
+                    if (lvl >= warpFL) continue;  // already tried higher/equal
+                    hrW = g_real_D3D12CreateDevice(warp, lvl, riid, ppDevice);
+                    Log("  WARP retry(req=%s) -> 0x%08X", FLName(lvl), (unsigned)hrW);
+                    if (SUCCEEDED(hrW)) break;
+                }
+            }
+            if (SUCCEEDED(hrW)) {
+                Log("  WARP device created. NOTE: software rasterization - expect very low frame rate.");
+                MaybeHookDevice(riid, ppDevice);
+                return hrW;
+            }
+            Log("  WARP creation failed for every feature level; falling back to the engine-selected adapter");
+        }
     }
 
     HRESULT hr = g_real_D3D12CreateDevice(pAdapter, tryFL, riid, ppDevice);

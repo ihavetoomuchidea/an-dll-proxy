@@ -50,8 +50,8 @@ else()
     set_target_properties(proxy_d3d12core PROPERTIES OUTPUT_NAME "D3D12Core" PREFIX "")
 endif()
 
-target_link_libraries(proxy_d3d12 PRIVATE dxguid)
-target_link_libraries(proxy_d3d12core PRIVATE dxguid)
+target_link_libraries(proxy_d3d12 PRIVATE dxguid dxgi)
+target_link_libraries(proxy_d3d12core PRIVATE dxguid dxgi)
 
 if (BUILD_LAUNCHER)
     add_executable(d3d12_launcher WIN32 src_launcher/launcher.cpp)

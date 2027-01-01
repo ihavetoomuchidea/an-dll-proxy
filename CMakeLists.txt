@@ -24,6 +24,10 @@ target_include_directories(proxy_d3d12 PRIVATE /src)
 target_include_directories(proxy_d3d12core PRIVATE /src)
 
 if (MSVC)
+    # Static CRT so the DLL/EXE runs on machines without VC++ runtime installed.
+    set_property(TARGET proxy_d3d12 PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    set_property(TARGET proxy_d3d12core PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
     target_compile_options(proxy_d3d12 PRIVATE /W3 /permissive- /DUNICODE /D_UNICODE)
     target_link_options(proxy_d3d12 PRIVATE /GUARD:CF)
     target_compile_options(proxy_d3d12 PRIVATE /guard:cf)
@@ -48,6 +52,7 @@ if (BUILD_SPIN_CUBE)
     add_executable(spin_cube WIN32 samples/spin_cube.cpp)
     target_compile_definitions(spin_cube PRIVATE UNICODE _UNICODE)
     if (MSVC)
+        set_property(TARGET spin_cube PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
         target_compile_options(spin_cube PRIVATE /W3 /permissive-)
     endif()
     # Link against system d3d12 import lib (not our proxy target)

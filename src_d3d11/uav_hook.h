@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <windows.h>
 #include <d3d11.h>
 
@@ -18,11 +18,11 @@ void InstallD3D11DeviceHook(ID3D11Device* device);
 
 // Diagnostics helpers usable from the device-creation wrapper.
 const char* D3D11FeatureName(D3D11_FEATURE f);
-const char* DriverTypeName(D3D11_DRIVER_TYPE t);
+const char* DriverTypeName(D3D_DRIVER_TYPE t);
 const char* FLNameD3D11(D3D_FEATURE_LEVEL fl);
 void LogD3D11CreateArgs(
     IDXGIAdapter* adapter,
-    D3D11_DRIVER_TYPE driverType,
+    D3D_DRIVER_TYPE driverType,
     UINT flags,
     const D3D_FEATURE_LEVEL* levels,
     UINT levelCount);

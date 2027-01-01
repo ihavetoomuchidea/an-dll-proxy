@@ -1,4 +1,4 @@
-// ID3D11Device interception for the d3d11.dll proxy.
+﻿// ID3D11Device interception for the d3d11.dll proxy.
 //
 // Why a device-level hook and not a full COM wrapper: the whole point is to observe and
 // adjust resource descriptors at the moment they reach the real driver. A replacement
@@ -65,7 +65,7 @@ static PFN_CheckFeatureSupport g_origCheckFeatureSupport = nullptr;
 // ---------------------------------------------------------------------------
 // logging helpers
 // ---------------------------------------------------------------------------
-const char* DriverTypeName(D3D11_DRIVER_TYPE t) {
+const char* DriverTypeName(D3D_DRIVER_TYPE t) {
     switch (t) {
     case D3D_DRIVER_TYPE_UNKNOWN: return "UNKNOWN";
     case D3D_DRIVER_TYPE_HARDWARE: return "HARDWARE";
@@ -96,7 +96,7 @@ const char* FLNameD3D11(D3D_FEATURE_LEVEL fl) {
 
 void LogD3D11CreateArgs(
     IDXGIAdapter* adapter,
-    D3D11_DRIVER_TYPE driverType,
+    D3D_DRIVER_TYPE driverType,
     UINT flags,
     const D3D_FEATURE_LEVEL* levels,
     UINT levelCount)
@@ -148,7 +148,9 @@ const char* D3D11FeatureName(D3D11_FEATURE f) {
     case D3D11_FEATURE_GPU_VIRTUAL_ADDRESS_SUPPORT: return "GPU_VIRTUAL_ADDRESS_SUPPORT";
     case D3D11_FEATURE_D3D11_OPTIONS4: return "D3D11_OPTIONS4";
     case D3D11_FEATURE_SHADER_CACHE: return "SHADER_CACHE";
+#ifdef D3D11_FEATURE_D3D11_OPTIONS5
     case D3D11_FEATURE_D3D11_OPTIONS5: return "D3D11_OPTIONS5";
+#endif
     default: return "UNKNOWN";
     }
 }

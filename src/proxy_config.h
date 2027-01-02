@@ -67,6 +67,12 @@ struct ProxyConfig {
     bool d3d11FixRawViewStride = true;              // stride 0 -> 4 + ALLOW_RAW_VIEWS for structured buffers
     bool d3d11InjectUavOnTextures = false;          // add BIND_UNORDERED_ACCESS to UAV-capable textures
 
+// disableVtableHook: keep the proxy as a pure forwarder. No vtable patching of the real
+// ID3D11Device happens, so no repair is possible - but the process is left bit-identical
+// to a game that loaded the real d3d11.dll. Used to discriminate whether an anti-tamper
+// reacts to the proxy's mere presence or specifically to the vtable modification.
+bool d3d11DisableVtableHook = false;
+
     // Translate BGRA textures that need a UAV into the RGBA family.
     //
     // B8G8R8A8 has no typed UAV support on some 8-bit-era GPUs (measured: Intel HD 5500

@@ -867,6 +867,12 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
     if (!device) return;
     std::lock_guard<std::mutex> lock(g_hookMutex);
 
+    if (Cfg().d3d11DisableVtableHook) {
+        Log("hook: vtable patching disabled by config (pure forwarder mode); "
+            "UAV repairs are inactive");
+        return;
+    }
+
     void*** obj = reinterpret_cast<void***>(device);
     void** vtable = *obj;
     if (!vtable) return;

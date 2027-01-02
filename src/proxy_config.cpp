@@ -121,6 +121,7 @@ static void WriteDefaultIni(const wchar_t* path) {
         { L"D3D11FixRawViewStride",             L"1" },
         { L"D3D11InjectUavOnTextures",          L"0" },
         { L"D3D11TranslateBgraUav",             L"1" },
+        { L"D3D11DisableVtableHook",            L"0" },
     };
     for (const auto& kv : defaults) {
         WritePrivateProfileStringW(L"d3d12_proxy", kv.key, kv.val, path);
@@ -155,6 +156,8 @@ static void LoadFromIni(ProxyConfig& c, const wchar_t* path) {
         getInt(L"D3D11FixRawViewStride", c.d3d11FixRawViewStride ? 1 : 0) != 0;
     c.d3d11InjectUavOnTextures =
         getInt(L"D3D11InjectUavOnTextures", c.d3d11InjectUavOnTextures ? 1 : 0) != 0;
+    c.d3d11DisableVtableHook =
+        getInt(L"D3D11DisableVtableHook", c.d3d11DisableVtableHook ? 1 : 0) != 0;
     c.d3d11TranslateBgraUav =
         getInt(L"D3D11TranslateBgraUav", c.d3d11TranslateBgraUav ? 1 : 0) != 0;
 

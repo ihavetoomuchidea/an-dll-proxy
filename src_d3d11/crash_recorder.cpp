@@ -36,13 +36,21 @@ static void DescribeAddress(ULONG_PTR address, char* out, size_t count);
 
 #ifdef CRASH_RECORDER_X64
 
-typedef struct _UNWIND_HISTORY_TABLE CRASH_UNWIND_HISTORY;
-
-// These are exported by ntdll but not declared for every SDK version, so resolve them
-// dynamically once. No allocation, no locking.
-typedef PRUNTIME_FUNCTION(WINAPI* PFN_LookupFunctionEntry)(DWORD64, PDWORD64, CRASH_UNWIND_HISTORY*, DWORD, PDWORD64);
-typedef PEXCEPTION_ROUTINE(WINAPI* PFN_VirtualUnwind)(
-    PULONG64, PULONG64, PRUNTIME_FUNCTION, PVOID, PULONG64, PULONG64, PVOID*);
+// Declared dynamically because the exact prototypes are not exposed by every SDK version.
+// The signatures must match ntdll exactly - getting them wrong yields a single bogus frame
+// instead of a call chain, which is exactly the failure mode that wastes debugging time.
+//
+//   PRUNTIME_FUNCTION RtlLookupFunctionEntry(DWORD64 ControlPc, PDWORD64 ImageBase,
+//                                           PUNWIND_HISTORY_TABLE HistoryTable);
+//   PEXCEPTION_ROUTINE RtlVirtualUnwind(ULONG HandlerType, DWORD64 ImageBase,
+//                                       DWORD64 ControlPc, PRUNTIME_FUNCTION FunctionEntry,
+//                                       PCONTEXT ContextRecord, PVOID* HandlerData,
+//                                       PDWORD64 EstablisherFrame,
+//                                       PKNONVOLATILE_CONTEXT_POINTERS ContextPointers);
+typedef PRUNTIME_FUNCTION(NTAPI* PFN_LookupFunctionEntry)(DWORD64, PDWORD64, PVOID);
+typedef PEXCEPTION_ROUTINE(NTAPI* PFN_VirtualUnwind)(
+    ULONG, DWORD64, DWORD64, PRUNTIME_FUNCTION, PCONTEXT,
+    PVOID*, PDWORD64, PVOID);
 
 static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
                                      char* frame, int frameSize) {
@@ -67,7 +75,7 @@ static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
         Append("\r\n");
 
         DWORD64 imageBase = 0;
-        PRUNTIME_FUNCTION fn = lookup(pc, &imageBase, nullptr, 0, nullptr);
+        PRUNTIME_FUNCTION fn = lookup(pc, &imageBase, nullptr);
         if (!fn) {
             // Leaf function: the return address sits at the top of the stack.
             if (!c.Rsp) break;
@@ -82,7 +90,8 @@ static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
         ULONG64 establisher = 0;
         const ULONG64 oldRip = c.Rip;
         const ULONG64 oldRsp = c.Rsp;
-        unwind(&imageBase, &est, fn, &c, &establisher, nullptr, &handlerData);
+        // UNW_FLAG_NHANDLER (0): just unwind, do not run any language handler.
+        unwind(0 /*HandlerType*/, imageBase, pc, fn, &c, &handlerData, &establisher, nullptr);
         if (c.Rip == oldRip && c.Rsp == oldRsp) break;  // no progress, avoid a loop
     }
 }

@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(BUILD_SPIN_CUBE "Build D3D12 spinning cube sample" OFF)
+option(BUILD_ACE_BABYSITTER "Build the ACE service babysitter (kill-after-delay probe)" OFF)
 option(BUILD_DX12_PROBE "Build the step-by-step D3D12/D3D11 capability probe" OFF)
 option(BUILD_LAUNCHER "Build d3d12 launcher/injector" ON)
 
@@ -106,6 +107,14 @@ if (BUILD_SPIN_CUBE)
         set_property(TARGET spin_cube PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
         target_compile_options(spin_cube PRIVATE /W3 /permissive-)
     endif()
+
+if (BUILD_ACE_BABYSITTER)
+    add_executable(ace_babysitter tools/ace_babysitter.cpp)
+    if (MSVC)
+        set_property(TARGET ace_babysitter PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        target_compile_options(ace_babysitter PRIVATE /W3 /permissive-)
+    endif()
+endif()
 
 if (BUILD_DX12_PROBE)
     add_executable(dx12_probe samples/dx12_probe.cpp)

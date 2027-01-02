@@ -20,6 +20,86 @@ static void Append(const char* text) {
     AppendRaw(text, (DWORD)lstrlenA(text));
 }
 
+// ---------------------------------------------------------------------------
+// stack unwinding
+// ---------------------------------------------------------------------------
+// x64 unwinding needs the RUNTIME_FUNCTION table, which lives in the exception directory of
+// the module that owns the address. RtlLookupFunctionEntry consults it; RtlVirtualUnwind
+// then produces the caller's frame. This is the only way to recover the real call chain of
+// a fault, since the handler itself runs on the dispatcher's stack.
+
+#if defined(_M_X64) || defined(__x86_64__)
+#define CRASH_RECORDER_X64 1
+#endif
+
+#ifdef CRASH_RECORDER_X64
+
+typedef struct _UNWIND_HISTORY_TABLE CRASH_UNWIND_HISTORY;
+
+// These are exported by ntdll but not declared for every SDK version, so resolve them
+// dynamically once. No allocation, no locking.
+typedef PRUNTIME_FUNCTION(WINAPI* PFN_LookupFunctionEntry)(DWORD64, PDWORD64, CRASH_UNWIND_HISTORY*, DWORD, PDWORD64);
+typedef PEXCEPTION_ROUTINE(WINAPI* PFN_VirtualUnwind)(
+    PULONG64, PULONG64, PRUNTIME_FUNCTION, PVOID, PULONG64, PULONG64, PVOID*);
+
+static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
+                                     char* frame, int frameSize) {
+    HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    if (!ntdll) { Append("  (ntdll unavailable)\r\n"); return; }
+
+    PFN_LookupFunctionEntry lookup =
+        (PFN_LookupFunctionEntry)(void*)GetProcAddress(ntdll, "RtlLookupFunctionEntry");
+    PFN_VirtualUnwind unwind =
+        (PFN_VirtualUnwind)(void*)GetProcAddress(ntdll, "RtlVirtualUnwind");
+    if (!lookup || !unwind) { Append("  (unwind API unavailable)\r\n"); return; }
+
+    CONTEXT c = *ctx;
+    ULONG64 est = 0;
+    for (int depth = 0; depth < 40; ++depth) {
+        const DWORD64 pc = c.Rip;
+        if (!pc) break;
+
+        DescribeAddress((ULONG_PTR)pc, frame, (size_t)frameSize);
+        wsprintfA(line, "  [%02d] %s", depth, frame);
+        Append(line);
+        Append("\r\n");
+
+        DWORD64 imageBase = 0;
+        PRUNTIME_FUNCTION fn = lookup(pc, &imageBase, nullptr, 0, nullptr);
+        if (!fn) {
+            // Leaf function: the return address sits at the top of the stack.
+            if (!c.Rsp) break;
+            const ULONG64 ret = *(ULONG64*)c.Rsp;
+            if (ret <= pc || ret == 0) break;
+            c.Rip = ret;
+            c.Rsp += 8;
+            continue;
+        }
+
+        PVOID handlerData = nullptr;
+        ULONG64 establisher = 0;
+        const ULONG64 oldRip = c.Rip;
+        const ULONG64 oldRsp = c.Rsp;
+        unwind(&imageBase, &est, fn, &c, &establisher, nullptr, &handlerData);
+        if (c.Rip == oldRip && c.Rsp == oldRsp) break;  // no progress, avoid a loop
+    }
+}
+
+#else
+
+static void WalkStackFromContextImpl(CONTEXT*, char* line, int lineSize,
+                                     char* frame, int frameSize) {
+    Append("  (unwinding implemented for x64 only)\r\n");
+}
+
+#endif
+
+static void WalkStackFromContext(CONTEXT* ctx, char* line, int lineSize,
+                                 char* frame, int frameSize) {
+    if (!ctx) { Append("  (no context record)\r\n"); return; }
+    WalkStackFromContextImpl(ctx, line, lineSize, frame, frameSize);
+}
+
 void OpenCrashLog() {
     if (g_crashLog != INVALID_HANDLE_VALUE) return;
 
@@ -138,29 +218,12 @@ static LONG CALLBACK CrashHandler(EXCEPTION_POINTERS* info) {
     Append(line);
     Append("\r\n");
 
-    // Walk the stack. RtlCaptureStackBackTrace is in ntdll and allocation-free.
-    typedef USHORT(WINAPI* PFN_CaptureStackBackTrace)(ULONG, ULONG, PVOID*, PULONG);
-    static PFN_CaptureStackBackTrace capture = nullptr;
-    if (!capture) {
-        HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
-        if (ntdll) capture = (PFN_CaptureStackBackTrace)(void*)GetProcAddress(ntdll, "RtlCaptureStackBackTrace");
-    }
-
-    Append("stack:\r\n");
-    if (capture) {
-        void* frames[48] = {};
-        USHORT count = capture(0, 48, frames, nullptr);
-        for (USHORT i = 0; i < count; ++i) {
-            if (!frames[i]) continue;
-            DescribeAddress((ULONG_PTR)frames[i], frame, sizeof(frame));
-            wsprintfA(line, "  [%02u] %s", (unsigned)i, frame);
-            Append(line);
-            Append("\r\n");
-        }
-        if (count == 0) Append("  (empty)\r\n");
-    } else {
-        Append("  (RtlCaptureStackBackTrace unavailable)\r\n");
-    }
+    // Walk the *faulting* stack. RtlCaptureStackBackTrace captures the handler's own stack,
+    // where the exception dispatcher and every registered VEH sit on top of the real frames,
+    // so it shows dispatch machinery instead of the faulting call chain. Unwinding from the
+    // CONTEXT record of the fault gives the genuine sequence of callers.
+    Append("stack (unwound from faulting context):\r\n");
+    WalkStackFromContext(info->ContextRecord, line, sizeof(line), frame, sizeof(frame));
 
     Append("=== END CRASH RECORDER ===\r\n");
 

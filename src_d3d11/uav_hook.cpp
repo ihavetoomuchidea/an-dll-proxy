@@ -20,6 +20,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <unordered_map>
 #include <mutex>
 
 void Log(const char* fmt, ...);
@@ -62,6 +63,121 @@ typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateRenderTargetView)(
 
 static std::mutex g_hookMutex;
 static void** g_patchedVtable = nullptr;
+
+// ---------------------------------------------------------------------------
+// Format masquerade for translated textures
+// ---------------------------------------------------------------------------
+// A BGRA texture translated to RGBA_TYPELESS keeps its driver-side format at 27, while
+// the engine believes it created 90/87. When the engine later calls GetDesc and compares
+// the reported format against what it requested, the mismatch is fatal. The fix is to
+// report the *requested* format back through GetDesc. Since only the COM vtable can be
+// shared across all instances of the same interface, the interception records the
+// original format per object pointer and the Release hook removes the record when the
+// object dies, so a recycled pointer can never be misreported.
+
+// COM vtable slots for texture interfaces (IUnknown 0..2, DeviceChild 3..6, Resource
+// GetType 7 + GetDesc 8, then the interface's own GetDesc):
+enum : int {
+    kSlotTexRelease = 2,
+    kSlotTexGetDesc = 9,
+};
+
+static std::mutex g_masqMutex;
+static std::unordered_map<void*, DXGI_FORMAT> g_masq;         // object -> original format
+static std::unordered_map<void*, void*> g_texReleaseOrig;     // vtable -> original Release
+static std::unordered_map<void*, void*> g_texGetDescOrig;     // vtable -> original GetDesc
+static std::unordered_map<void*, int> g_texKind;              // vtable -> interface kind
+
+static void STDMETHODCALLTYPE Hook_TexRelease(IUnknown* self);
+static void STDMETHODCALLTYPE Hook_Tex1DGetDesc(ID3D11Texture1D*, D3D11_TEXTURE1D_DESC*);
+static void STDMETHODCALLTYPE Hook_Tex2DGetDesc(ID3D11Texture2D*, D3D11_TEXTURE2D_DESC*);
+static void STDMETHODCALLTYPE Hook_Tex3DGetDesc(ID3D11Texture3D*, D3D11_TEXTURE3D_DESC*);
+
+enum : int { kMasq1D = 1, kMasq2D = 2, kMasq3D = 3 };
+
+static void RecordMasquerade(void* obj, DXGI_FORMAT originalFormat, int kind) {
+    if (!obj) return;
+    std::lock_guard<std::mutex> lock(g_masqMutex);
+    g_masq[obj] = originalFormat;
+
+    void** vtable = *reinterpret_cast<void***>(obj);
+    if (g_texReleaseOrig.count(vtable)) return;  // already patched for this interface
+
+    void* origRelease = vtable[kSlotTexRelease];
+    void* origGetDesc = vtable[kSlotTexGetDesc];
+    g_texReleaseOrig[vtable] = origRelease;
+    g_texGetDescOrig[vtable] = origGetDesc;
+    g_texKind[vtable] = kind;
+
+    DWORD oldProtect = 0;
+    SIZE_T bytes = sizeof(void*) * 2;
+    if (!VirtualProtect(&vtable[kSlotTexRelease], bytes, PAGE_READWRITE, &oldProtect)) {
+        Log("masquerade: VirtualProtect failed (%lu) - GetDesc not intercepted",
+            GetLastError());
+        g_texReleaseOrig.erase(vtable);
+        g_texGetDescOrig.erase(vtable);
+        return;
+    }
+    // The GetDesc hook must match the interface: the three descriptor structs have
+    // different layouts, so a generic hook would rewrite Format at the wrong offset.
+    const void* getDescHook = &Hook_Tex2DGetDesc;
+    if (kind == kMasq1D) getDescHook = &Hook_Tex1DGetDesc;
+    if (kind == kMasq3D) getDescHook = &Hook_Tex3DGetDesc;
+    vtable[kSlotTexRelease] = (void*)&Hook_TexRelease;
+    vtable[kSlotTexGetDesc] = const_cast<void*>(getDescHook);
+    VirtualProtect(&vtable[kSlotTexRelease], bytes, oldProtect, &oldProtect);
+    FlushInstructionCache(GetCurrentProcess(), &vtable[kSlotTexRelease], bytes);
+}
+
+typedef ULONG(STDMETHODCALLTYPE* PFN_TexRelease)(IUnknown*);
+static PFN_TexRelease TexReleaseOrigFor(void* obj) {
+    std::lock_guard<std::mutex> lock(g_masqMutex);
+    auto it = g_texReleaseOrig.find(*reinterpret_cast<void**>(obj));
+    return it != g_texReleaseOrig.end() ? reinterpret_cast<PFN_TexRelease>(it->second) : nullptr;
+}
+
+static ULONG STDMETHODCALLTYPE Hook_TexRelease(IUnknown* self) {
+    PFN_TexRelease orig = TexReleaseOrigFor(self);
+    ULONG refs = orig ? orig(self) : 0;
+    if (refs == 0) {
+        std::lock_guard<std::mutex> lock(g_masqMutex);
+        g_masq.erase(self);
+    }
+    return refs;
+}
+
+// One GetDesc hook per texture interface, dispatched on the recorded original pointer.
+static void* TexGetDescOrigFor(void* obj) {
+    std::lock_guard<std::mutex> lock(g_masqMutex);
+    auto it = g_texGetDescOrig.find(*reinterpret_cast<void**>(obj));
+    return it != g_texGetDescOrig.end() ? it->second : nullptr;
+}
+
+static void RewriteIfMasqueraded(void* obj, DXGI_FORMAT* fmt) {
+    DXGI_FORMAT orig = DXGI_FORMAT_UNKNOWN;
+    {
+        std::lock_guard<std::mutex> lock(g_masqMutex);
+        auto it = g_masq.find(obj);
+        if (it != g_masq.end()) orig = it->second;
+    }
+    if (orig != DXGI_FORMAT_UNKNOWN) *fmt = orig;
+}
+
+static void STDMETHODCALLTYPE Hook_Tex2DGetDesc(ID3D11Texture2D* self, D3D11_TEXTURE2D_DESC* d) {
+    using Fn = void (STDMETHODCALLTYPE*)(ID3D11Texture2D*, D3D11_TEXTURE2D_DESC*);
+    reinterpret_cast<Fn>(TexGetDescOrigFor(self))(self, d);
+    if (d) RewriteIfMasqueraded(self, &d->Format);
+}
+static void STDMETHODCALLTYPE Hook_Tex1DGetDesc(ID3D11Texture1D* self, D3D11_TEXTURE1D_DESC* d) {
+    using Fn = void (STDMETHODCALLTYPE*)(ID3D11Texture1D*, D3D11_TEXTURE1D_DESC*);
+    reinterpret_cast<Fn>(TexGetDescOrigFor(self))(self, d);
+    if (d) RewriteIfMasqueraded(self, &d->Format);
+}
+static void STDMETHODCALLTYPE Hook_Tex3DGetDesc(ID3D11Texture3D* self, D3D11_TEXTURE3D_DESC* d) {
+    using Fn = void (STDMETHODCALLTYPE*)(ID3D11Texture3D*, D3D11_TEXTURE3D_DESC*);
+    reinterpret_cast<Fn>(TexGetDescOrigFor(self))(self, d);
+    if (d) RewriteIfMasqueraded(self, &d->Format);
+}
 
 static PFN_CreateBuffer g_origCreateBuffer = nullptr;
 static PFN_CreateTexture1D g_origCreateTexture1D = nullptr;
@@ -526,6 +642,12 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture2D(
 
     HRESULT hr = g_origCreateTexture2D(self, changed ? &d : desc, initialData, outTexture);
     if (FAILED(hr)) TraceCall("CreateTexture2D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+    if (SUCCEEDED(hr)) {
+        TraceCall("CreateTexture2D exit hr=S_OK out=%p fmt=%u->%u",
+                  (void*)(outTexture ? *outTexture : nullptr),
+                  (unsigned)desc->Format, (unsigned)d.Format);
+        if (changed && outTexture && *outTexture) RecordMasquerade(*outTexture, desc->Format, kMasq2D);
+    }
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture2D FAILED hr=0x%08X %ux%u fmt=%u bind=0x%X samples=%u",
             (unsigned)hr, desc->Width, desc->Height, (unsigned)desc->Format,
@@ -555,6 +677,11 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture1D(
     if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture1D")) changed = true;
     HRESULT hr = g_origCreateTexture1D(self, changed ? &d : desc, initialData, outTexture);
     if (FAILED(hr)) TraceCall("CreateTexture1D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+    if (SUCCEEDED(hr) && outTexture && *outTexture) {
+        TraceCall("CreateTexture1D exit hr=S_OK out=%p fmt=%u->%u",
+                  (void*)*outTexture, (unsigned)desc->Format, (unsigned)d.Format);
+        if (changed) RecordMasquerade(*outTexture, desc->Format, kMasq1D);
+    }
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture1D FAILED hr=0x%08X width=%u fmt=%u bind=0x%X",
             (unsigned)hr, desc->Width, (unsigned)desc->Format, desc->BindFlags);
@@ -583,6 +710,11 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture3D(
     if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture3D")) changed = true;
     HRESULT hr = g_origCreateTexture3D(self, changed ? &d : desc, initialData, outTexture);
     if (FAILED(hr)) TraceCall("CreateTexture3D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+    if (SUCCEEDED(hr) && outTexture && *outTexture) {
+        TraceCall("CreateTexture3D exit hr=S_OK out=%p fmt=%u->%u",
+                  (void*)*outTexture, (unsigned)desc->Format, (unsigned)d.Format);
+        if (changed) RecordMasquerade(*outTexture, desc->Format, kMasq3D);
+    }
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture3D FAILED hr=0x%08X %ux%ux%u fmt=%u bind=0x%X",
             (unsigned)hr, desc->Width, desc->Height, desc->Depth,

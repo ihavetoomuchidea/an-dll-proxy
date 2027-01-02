@@ -377,8 +377,13 @@ HRESULT WrappedDevice::CheckFeature(D3D12_FEATURE feature, void* data, UINT size
         return S_OK;
     }
     default:
-        Log("  d3d12on11: CheckFeatureSupport feature=%u -> E_NOTIMPL", (unsigned)feature);
-        return E_NOTIMPL;
+        // "không map được thì cho rỗng": report zeros instead of failing. An unknown
+        // feature with zeroed caps is treated by the engine as "not available", which is
+        // exactly the accepted trade-off; E_NOTIMPL instead made the engine reject the
+        // whole device and fall back to the D3D11 RHI (the UAV path we want to avoid).
+        ZeroMemory(data, size);
+        Log("  d3d12on11: CheckFeatureSupport feature=%u -> zeroed (S_OK)", (unsigned)feature);
+        return S_OK;
     }
 }
 

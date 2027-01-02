@@ -23,14 +23,22 @@ option(BUILD_D3D12ON11 "Build the D3D12On11 wrapper (needs the Windows SDK d3d12
 # and any VS install with the SDK). If missing, the wrapper is compiled out and the proxy
 # keeps its plain D3D12 behaviour.
 if (BUILD_D3D12ON11)
-    # GitHub runners and VS shells set WindowsSdkDir + WindowsSDKVersion; the registry path
-    # is only a fallback for environments where those variables are missing.
+    # The lib lives in every installed Windows SDK under Lib/<ver>/um/x64. find_library
+    # cannot expand wildcards, so glob the known roots directly; the env-var path is used
+    # when set (VS shells, MSVC toolchain env on runners).
     file(TO_CMAKE_PATH "$ENV{WindowsSdkDir}" SDK_DIR_ENV)
     string(REPLACE "\\" "" SDK_VER_ENV "$ENV{WindowsSDKVersion}")
-    find_library(D3D12ON11_LIB d3d12on11
-        PATHS "${SDK_DIR_ENV}Lib/${SDK_VER_ENV}um/x64"
-              "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64")
+    set(_d3d12on11_globs
+        "${SDK_DIR_ENV}Lib/${SDK_VER_ENV}um/x64/d3d12on11.lib"
+        "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64/d3d12on11.lib")
+    file(GLOB D3D12ON11_LIB ${_d3d12on11_globs})
+    if (D3D12ON11_LIB)
+        list(GET D3D12ON11_LIB 0 D3D12ON11_LIB)
+    endif()
     if (NOT D3D12ON11_LIB)
+        # Diagnostics: list what the runner actually has so absence is provable.
+        file(GLOB _kit_libs "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64/d3d12.lib")
+        message(STATUS "d3d12on11 candidates: [${_kit_libs}]")
         message(STATUS "d3d12on11.lib not found - building without the D3D12On11 wrapper")
         set(BUILD_D3D12ON11 OFF)
     else()

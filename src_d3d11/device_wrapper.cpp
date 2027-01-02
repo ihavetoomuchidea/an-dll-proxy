@@ -134,6 +134,16 @@ static ULONG STDMETHODCALLTYPE Hook_Rel(IUnknown* self) {
 }
 
 // Patch a heap object's vtable: GetDesc (slot) + Release (slot 2). Records originals.
+// SEH lives in a helper because __try forbids object-unwinding frames (std::lock_guard).
+static bool PatchHeapObjInner(void** vtable, int getDescSlot, void* getDescHook) {
+    __try {
+        vtable[2] = (void*)&Hook_Rel;
+        vtable[getDescSlot] = getDescHook;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    return true;
+}
 static bool PatchHeapObj(void* obj, int getDescSlot, void* getDescHook) {
     void** vtable = *reinterpret_cast<void***>(obj);
     if (!vtable) return false;
@@ -150,10 +160,7 @@ static bool PatchHeapObj(void* obj, int getDescSlot, void* getDescHook) {
         g_origRelease.erase((void*)vtable);
         return false;
     }
-    __try {
-        vtable[2] = (void*)&Hook_Rel;
-        vtable[getDescSlot] = getDescHook;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    if (!PatchHeapObjInner(vtable, getDescSlot, getDescHook)) {
         std::lock_guard<std::mutex> lock(g_hookMutex);
         g_origGetDesc.erase((void*)vtable);
         g_origRelease.erase((void*)vtable);
@@ -279,7 +286,7 @@ public:
         return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateUnorderedAccessView(ID3D11Resource* res,
-        ID3D11Resource* counter, const D3D11_UNORDERED_ACCESS_VIEW_DESC* d,
+        const D3D11_UNORDERED_ACCESS_VIEW_DESC* d,
         ID3D11UnorderedAccessView** out) override {
         if (!out) return E_POINTER;
         *out = nullptr;
@@ -291,7 +298,7 @@ public:
                 td = *d; td.Format = want; use = &td;
             }
         }
-        HRESULT hr = m_real->CreateUnorderedAccessView(res, counter, use, out);
+        HRESULT hr = m_real->CreateUnorderedAccessView(res, use, out);
         if (SUCCEEDED(hr) && *out && d) {
             TraceCall("CreateUAV fmt=%u->%u hr=S_OK", (unsigned)d->Format, (unsigned)(use ? use->Format : d->Format));
             MasqueradeView(*out, d->Format);
@@ -334,9 +341,9 @@ public:
         return m_real->CreateGeometryShader(bc, len, lk, out);
     }
     HRESULT STDMETHODCALLTYPE CreateGeometryShaderWithStreamOutput(const void* bc, SIZE_T len,
-        ID3D11ClassLinkage* lk, const D3D11_SO_DECLARATION_ENTRY* so, UINT n, const UINT* strides,
-        UINT rast, UINT nz, ID3D11GeometryShader** out) override {
-        return m_real->CreateGeometryShaderWithStreamOutput(bc, len, lk, so, n, strides, rast, nz, out);
+        const D3D11_SO_DECLARATION_ENTRY* so, UINT n, const UINT* strides, UINT rast, UINT nz,
+        ID3D11ClassLinkage* lk, ID3D11GeometryShader** out) override {
+        return m_real->CreateGeometryShaderWithStreamOutput(bc, len, so, n, strides, rast, nz, lk, out);
     }
     HRESULT STDMETHODCALLTYPE CreatePixelShader(const void* bc, SIZE_T len, ID3D11ClassLinkage* lk,
         ID3D11PixelShader** out) override {
@@ -398,9 +405,6 @@ public:
     }
     HRESULT STDMETHODCALLTYPE CheckMultisampleQualityLevels(DXGI_FORMAT f, UINT samples, UINT* out) override {
         return m_real->CheckMultisampleQualityLevels(f, samples, out);
-    }
-    void STDMETHODCALLTYPE GetCounterData(const D3D11_COUNTER_INFO* d) override {
-        m_real->GetCounterData(const_cast<D3D11_COUNTER_INFO*>(d));
     }
     HRESULT STDMETHODCALLTYPE CheckFeatureSupport(D3D11_FEATURE feature, void* data, UINT size) override {
         return m_real->CheckFeatureSupport(feature, data, size);

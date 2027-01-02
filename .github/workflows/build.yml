@@ -102,6 +102,7 @@ jobs:
               'd3d12_spin_cube.exe' = 'd3d12_spin_cube.exe'
               'dx12_probe.exe'      = 'dx12_probe.exe'
               'dx11_sampler.exe'    = 'dx11_sampler.exe'
+              'dx12_stress.exe'     = 'dx12_stress.exe'
             }.GetEnumerator()) {
             $file = Get-Built $item.Key
             if ($file) {

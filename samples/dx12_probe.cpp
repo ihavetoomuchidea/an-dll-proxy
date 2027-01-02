@@ -241,7 +241,7 @@ static void ProbeD3D11BufferCombos() {
         { D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS,                     0, "raw" },
         { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED | D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS, 4, "structured+raw" },
     };
-'    for (size_t ci = 0; ci < _countof(combos); ++ci) {
+    for (size_t ci = 0; ci < _countof(combos); ++ci) {
         const auto& c = combos[ci];
         D3D11_BUFFER_DESC bd = {};
         bd.ByteWidth = 256;

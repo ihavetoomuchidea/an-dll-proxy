@@ -1036,6 +1036,7 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
 // records the HRESULT on failure, so the crash trace names the exact failing call.
 
 static void* g_origGeneric[kVtableSlots] = {};
+static ULONG PatchVtableGuarded(void** vtable);
 typedef void(STDMETHODCALLTYPE* PFN_GetImmediateContext)(ID3D11Device*, ID3D11DeviceContext**);
 static PFN_GetImmediateContext g_origGetImmediateContext = nullptr;
 

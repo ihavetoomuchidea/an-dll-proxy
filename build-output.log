@@ -1,0 +1,88 @@
+MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  ace_babysitter.cpp
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  dx12_rotating.cpp
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  dx11_sampler.cpp
+  launcher.cpp
+  dx12_probe.cpp
+  dx12_stress.cpp
+D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(20,10): warning C4067: unexpected tokens following preprocessor directive - expected a newline [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  Assembling D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\d3d11_thunks.asm...
+D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_rotating.cpp(57,55): warning C4305: 'argument': truncation from 'double' to 'float' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_rotating.vcxproj]
+D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_rotating.cpp(57,51): warning C4305: 'argument': truncation from 'double' to 'float' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_rotating.vcxproj]
+D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_rotating.cpp(57,47): warning C4305: 'argument': truncation from 'double' to 'float' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_rotating.vcxproj]
+D:\a\an-dll-proxy\an-dll-proxy\samples\dx11_sampler.cpp(105,59): warning C4305: 'argument': truncation from 'double' to 'float' [D:\a\an-dll-proxy\an-dll-proxy\build\dx11_sampler.vcxproj]
+D:\a\an-dll-proxy\an-dll-proxy\samples\dx11_sampler.cpp(105,55): warning C4305: 'argument': truncation from 'double' to 'float' [D:\a\an-dll-proxy\an-dll-proxy\build\dx11_sampler.vcxproj]
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  Assembling D:\a\an-dll-proxy\an-dll-proxy\src\extra_thunks.asm...
+  ace_babysitter.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\ace_babysitter.exe
+  dx12_probe.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\dx12_probe.exe
+D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(148,16): warning C4996: 'swscanf': This function or variable may be unsafe. Consider using swscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  Assembling D:\a\an-dll-proxy\an-dll-proxy\src\extra_thunks.asm...
+  dx12_stress.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\dx12_stress.exe
+MASM : warning A4018: invalid command-line option : /permissive- [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+MASM : warning A4018: invalid command-line option : /permissive- [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+MASM : warning A4018: invalid command-line option : /permissive- [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+  dx12_rotating.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\dx12_rotating.exe
+  dllmain.cpp
+  dllmain.cpp
+  proxy_d3d11.cpp
+  Building Custom Rule D:/a/an-dll-proxy/an-dll-proxy/CMakeLists.txt
+  spin_cube.cpp
+  d3d12_launcher.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\d3d12_launcher.exe
+  dx11_sampler.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\dx11_sampler.exe
+  device_hook.cpp
+  device_hook.cpp
+  uav_hook.cpp
+  proxy_config.cpp
+  proxy_config.cpp
+  spin_cube.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\d3d12_spin_cube.exe
+  device_wrapper.cpp
+  wrapper_d3d12on11.cpp
+  wrapper_d3d12on11.cpp
+  call_trace.cpp
+D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(391,31): error C3668: 'd11w::WrappedDevice::CheckCounter': method with override specifier 'override' did not override any base class methods [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(395,31): error C2555: 'd11w::WrappedDevice::CheckCounterInfo': overriding virtual function return type differs and is not covariant from 'ID3D11Device::CheckCounterInfo' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\d3d11.h(14383,40):
+      see declaration of 'ID3D11Device::CheckCounterInfo'
+  
+D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(393,24): error C2660: 'ID3D11Device::CheckCounter': function does not take 7 arguments [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\d3d11.h(14387,43):
+      see declaration of 'ID3D11Device::CheckCounter'
+      D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(393,24):
+      while trying to match the argument list '(const D3D11_COUNTER_DESC *, D3D11_COUNTER_TYPE *, UINT *, UINT *, const char **, const char **, const char **)'
+  
+D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(396,40): error C2440: 'return': cannot convert from 'void' to 'HRESULT' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+      D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(396,40):
+      Expressions of type void cannot be converted to other types
+  
+D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(468,40): error C2259: 'd11w::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+      D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(201,7):
+      see declaration of 'd11w::WrappedDevice'
+      D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(468,40):
+      due to following members:
+      D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\device_wrapper.cpp(468,40):
+      'HRESULT ID3D11Device::CheckCounter(const D3D11_COUNTER_DESC *,D3D11_COUNTER_TYPE *,UINT *,LPSTR,UINT *,LPSTR,UINT *,LPSTR,UINT *)': is abstract
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um\d3d11.h(14387,43):
+      see declaration of 'ID3D11Device::CheckCounter'
+  
+  stealth.cpp
+  Generating Code...
+  Generating Code...
+  crash_recorder.cpp
+     Creating library D:/a/an-dll-proxy/an-dll-proxy/build/Release/D3D12Core.lib and object D:/a/an-dll-proxy/an-dll-proxy/build/Release/D3D12Core.exp
+D:/a/an-dll-proxy/an-dll-proxy/src/d3d12.def(4): warning LNK4017: BASE statement not supported for the target platform; ignored [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+     Creating library D:/a/an-dll-proxy/an-dll-proxy/build/Release/d3d12.lib and object D:/a/an-dll-proxy/an-dll-proxy/build/Release/d3d12.exp
+  proxy_d3d12core.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\D3D12Core.dll
+  proxy_d3d12.vcxproj -> D:\a\an-dll-proxy\an-dll-proxy\build\Release\d3d12.dll
+  proxy_config.cpp
+  Generating Code...

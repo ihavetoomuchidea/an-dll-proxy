@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBA9A2XVMEQMCAPHP9TVNWV5_t5): created=[], updated=["CMakeLists.txt"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'CMakeLists.txt' (no re-read needed)]:
+@@ L22..L30 @@
+22: # Locate d3d12on11.lib in the installed Windows SDK (present on GitHub windows-latest runners
+23: # and any VS install with the SDK). If missing, the wrapper is compiled out and the proxy
+24: # keeps its plain D3D12 behaviour.
+25: if (BUILD_D3D12ON11)
+26:     # GitHub runners and VS shells set WindowsSdkDir + WindowsSDKVersion; the registry path
+27:     # is only a fallback for environments where those variables are missing.
+28:     file(TO_CMAKE_PATH "$ENV{WindowsSdkDir}" SDK_DIR_ENV)
+29:     string(REPLACE "\\" "" SDK_VER_ENV "$ENV{WindowsSDKVersion}")
+30:     find_library(D3D12ON11_LIB d3d12on11

@@ -1,0 +1,9 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+RESULT: fmt87 typedUAV=YES | BGRA UAV ** OK ** | FL=0xB100
+--- log ---
+[22:08:17.062] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=1 LogAllQueries=0
+[22:08:17.076] WARP adapter resolved: "Microsoft Basic Render Driver" VendorId=0x1414 DeviceId=0x008C
+[22:08:17.076]   ForceWARP=1: replacing adapter 0000000000000000 (driverType=HARDWARE) with the WARP adapter
+[22:08:17.082]   created: device=000001EB6593C5B0 context=000001EB659BCD28 featureLevel=11_1 driverType=UNKNOWN

@@ -1,0 +1,14 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `git clone --depth 1 https://github.com/microsoft/D3D12On11.git c:\Users\SnyX\Downloads\dllproxy\agent-workspace\vendor\D3D12On11 2>&1 | Out-String; Get-ChildItem c:\Users\SnyX\Downloads\dllproxy\agent-workspace\vendor\D3D12On11 -Recurse -File -ErrorAction SilentlyContinue | Select FullName,Length | Format-Table -AutoSize` (exit 0, 6128ms) ---
+git : Cloning into 'c:\Users\SnyX\Downloads\dllproxy\agent-workspace\vendor\D3D12On11'...
+At line:1 char:115
++ ... ew($false); git clone --depth 1 https://github.com/microsoft/D3D12On1 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Cloning into 'c...r\D3D12On11'...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+remote: Repository not found.
+fatal: repository 'https://github.com/microsoft/D3D12On11.git/' not found
+
+

@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9YEWBKV46S29FEK13SKTBY_t4): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L506..L514 @@
+506:         }
+507:         DescribeResource(self, resource);
+508:     }
+509: 
+510:     // Actionable verdict. Two independent causes are possible, and only one of them is
+511:     // repairable, so both are checked explicitly.
+512:     if (resource && cfg.logLevel >= 1) {
+513:         const bool viewFormatKnown = haveDesc && snap.Format != DXGI_FORMAT_UNKNOWN;
+514:         UINT viewSupport = 0;

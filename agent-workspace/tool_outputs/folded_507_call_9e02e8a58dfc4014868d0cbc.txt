@@ -1,0 +1,54 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 420..470; 0.03 MB, use start_line/end_line or byte_offset to read more) ---
+420:     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
+421: 
+422:     D3D_FEATURE_LEVEL tryFL = requestedFL;
+423:     if (cfg.forceDeviceCreateLevel && requestedFL > cfg.deviceCreateLevel) {
+424:         tryFL = cfg.deviceCreateLevel;
+425:         Log("  ForceDeviceCreateLevel=1: creating device at %s instead of requested %s",
+426:             FLName(tryFL), FLName(requestedFL));
+427:     }
+428: 
+429:     // WARP path: replace whatever adapter the engine picked with the software rasterizer.
+430:     // This is the only way to satisfy an SM6/FL12 requirement on FL 11_1 hardware.
+431:     if (cfg.forceWarp) {
+432:         IUnknown* warp = ResolveWarpAdapter();
+433:         if (warp) {
+434:             Log("  ForceWARP=1: ignoring engine-selected adapter (%p), creating device on WARP", (void*)pAdapter);
+435:             static const D3D_FEATURE_LEVEL kWarpAttempts[] = {
+436:                 D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
+437:                 D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0,
+438:             };
+439:             D3D_FEATURE_LEVEL warpFL = requestedFL;
+440:             if (warpFL < D3D_FEATURE_LEVEL_11_0) warpFL = D3D_FEATURE_LEVEL_11_0;
+441: 
+442:             HRESULT hrW = g_real_D3D12CreateDevice(warp, warpFL, riid, ppDevice);
+443:             Log("  WARP D3D12CreateDevice(req=%s) -> 0x%08X", FLName(warpFL), (unsigned)hrW);
+444:             if (FAILED(hrW)) {
+445:                 for (D3D_FEATURE_LEVEL lvl : kWarpAttempts) {
+446:                     if (lvl >= warpFL) continue;  // already tried higher/equal
+447:                     hrW = g_real_D3D12CreateDevice(warp, lvl, riid, ppDevice);
+448:                     Log("  WARP retry(req=%s) -> 0x%08X", FLName(lvl), (unsigned)hrW);
+449:                     if (SUCCEEDED(hrW)) break;
+450:                 }
+451:             }
+452:             if (SUCCEEDED(hrW)) {
+453:                 Log("  WARP device created. NOTE: software rasterization - expect very low frame rate.");
+454:                 MaybeHookDevice(riid, ppDevice);
+455:                 return hrW;
+456:             }
+457:             Log("  WARP creation failed for every feature level; falling back to the engine-selected adapter");
+458:         }
+459:     }
+460: 
+461:     HRESULT hr = g_real_D3D12CreateDevice(pAdapter, tryFL, riid, ppDevice);
+462:     Log("  real D3D12CreateDevice(req=%s) -> 0x%08X", FLName(tryFL), (unsigned)hr);
+463: 
+464:     bool downgraded = false;
+465:     if (FAILED(hr) && tryFL > D3D_FEATURE_LEVEL_11_1) {
+466:         Log("  retrying with FL=11_1 fallback...");
+467:         HRESULT hr2 = g_real_D3D12CreateDevice(pAdapter, D3D_FEATURE_LEVEL_11_1, riid, ppDevice);
+468:         Log("  real D3D12CreateDevice(req=11_1) -> 0x%08X", (unsigned)hr2);
+469:         if (SUCCEEDED(hr2)) { hr = hr2; downgraded = true; }
+470:     }

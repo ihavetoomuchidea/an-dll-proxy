@@ -1,0 +1,8 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'; foreach ($f in @("$g\d3d11.dll","$g\d3d11_proxy-crash.log","$g\d3d11_proxy-208.log","$env:TEMP\copylog5.result")) { $i=Get-Item $f; '{0,-50} len={1,8} write={2:HH:mm:ss}' -f (Split-Path $f -Leaf), $i.Length, $i.LastWriteTime }` (exit 0, 3556ms) ---
+d3d11.dll                                          len=  231424 write=16:18:04
+d3d11_proxy-crash.log                              len=     440 write=23:27:42
+d3d11_proxy-208.log                                len=   52134 write=23:27:49
+copylog5.result                                    len=      24 write=23:25:42
+

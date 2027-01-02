@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9Y3P998PYGDKMGP3EDD1FG_t10): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L592..L600 @@
+592:     if (!device) return;
+593:     std::lock_guard<std::mutex> lock(g_hookMutex);
+594: 
+595:     void*** obj = reinterpret_cast<void***>(device);
+596:     void** vtable = *obj;
+597:     if (!vtable) return;
+598: 
+599:     // Only slot pointer writes are needed, so patch the real vtable instead of replacing it
+600:     // with a private copy. A copy requires knowing the vtable length, and ID3D11Device's

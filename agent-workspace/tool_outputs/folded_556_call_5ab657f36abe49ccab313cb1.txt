@@ -1,0 +1,31 @@
+[REQUESTED CONTEXT]
+
+--- WEB_SEARCH 'D3D12On11 library source github d3d12on11.h D3D12On11CreateDevice' ---
+D3D12On11 library source github d3d12on11.h D3D12On11CreateDevice at DuckDuckGo
+GitHub - microsoft/D3D11On12: The Direct3D11-On-12 mapping layer
+The code in this repository is largely a simple adaptor from the D3D11 DDI to the D3D12TranslationLayer
+, where the real heavy lifting of converting to the D3D12 domain is done.
+github.com/microsoft/D3D11On12
+D3D11On12/external/d3dx11on12.h at master - GitHub
+is where people build software. More than 150 million people use
+to discover, fork, and contribute to over 420 million projects.
+github.com/microsoft/D3D11On12/blob/master/external/d3dx11on12.h
+win32/desktop-src/direct3d12/direct3d-11-on-12.md at docs ... - GitHub
+To begin using D3D11On12, the first step is to create a D3D12 device and command queue. These objects are provided as input to the initialization method D3D11On12CreateDevice.
+github.com/MicrosoftDocs/win32/blob/docs/desktop-src/direct3d12/direct3d-11-on-12.md
+Releases · microsoft/D3D11On12 · GitHub
+You can create a release to package software, along with release notes and links to binary files, for other people to use. Learn more about releases in our docs. The Direct3D11-On-12 mapping layer. Contribute to microsoft/D3D11On12 development by creating an account on
+github.com/microsoft/D3D11On12/releases
+11on12 Reference - Win32 apps | Microsoft Learn
+This section covers Direct3D 12 APIs declared in d3d11on12.h. The Direct3D 11on12 APIs help you port code incrementally from D3D11 to D3D12.
+learn.microsoft.com/en-us/windows/win32/direct3d12/direct3d-11on12-reference
+DirectX-Headers/include/directx/d3dx12.h at main - GitHub
+Official DirectX headers available under an open
+license - DirectX-Headers/include/directx/d3dx12.h at main · microsoft/DirectX-Headers
+github.com/microsoft/DirectX-Headers/blob/main/include/directx/d3dx12.h
+D3D11On12/README.md at master · microsoft/D3D11On12 · GitHub
+The code in this repository is largely a simple adaptor from the D3D11 DDI to the D3D12TranslationLayer
+, where the real heavy lifting of converting to the D3D12 domain is done.
+github.com/microsoft/D3D11On12/blob/master/README.md
+D3D11On12CreateDevice function (d3d11on12.h) - Win32 apps
+Specifies a pre-existing Direct3D 12 device to use for Direct3D 11 interop. May not be NULL. Flags. Type: UINT. One or more bitwise OR'd flags from D3D11_CREATE_DEVICE_FLAG. These are the same flags as those used by D3D11CreateDeviceAndSwapChain. Specifies which runtime layers to enable.

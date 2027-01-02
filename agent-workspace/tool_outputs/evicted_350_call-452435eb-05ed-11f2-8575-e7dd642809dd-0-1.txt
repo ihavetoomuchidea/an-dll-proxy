@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t11): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L575..L583 @@
+575:         g_selfModule = hinstDLL;
+576:         ProxyConfigSetModule(hinstDLL);
+577:         DisableThreadLibraryCalls(hinstDLL);
+578: 
+579:         // The Agility SDK version handshake happens immediately after this DLL is loaded,
+580:         // before any exported function is called. It must therefore be resolved here.
+581:         // Reading the host module's export needs no file I/O and no LoadLibrary, so it is
+582:         // safe under the loader lock.
+583:         {

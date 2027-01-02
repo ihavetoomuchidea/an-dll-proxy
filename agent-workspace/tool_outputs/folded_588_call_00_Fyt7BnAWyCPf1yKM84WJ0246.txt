@@ -1,0 +1,79 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== services/drivers matching ACE ==='
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -match 'AntiCheat|ACE' -or $_.Name -match 'ACE|AntiCheat' } | Select Name,DisplayName,State,StartMode,PathName | Format-List
+Get-CimInstance Win32_SystemDriver | Where-Object { $_.PathName -match 'AntiCheat|ACE' -or $_.Name -match 'ACE|AntiCheat' } | Select Name,DisplayName,State,StartMode,PathName | Format-List
+'=== ACE files ==='
+Get-ChildItem 'C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\AntiCheatExpert' | Select Name,Length | Format-Table -AutoSize
+Get-ChildItem 'C:\Program Files\AntiCheatExpert' -Recurse -ErrorAction SilentlyContinue | Select -First 10 FullName
+'=== scheduled tasks ==='
+Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'ACE|AntiCheat' -or $_.Actions.Execute -match 'ACE|AntiCheat' } | Select TaskName,State | Format-Table -AutoSize` (exit 0, 16212ms) ---
+=== services/drivers matching ACE ===
+
+
+Name        : vmicguestinterface
+DisplayName : Hyper-V Guest Service Interface
+State       : Stopped
+StartMode   : Disabled
+PathName    : C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestrictedRedirectionGuard -p
+
+
+
+
+
+Name        : Filetrace
+DisplayName : FileTrace
+State       : Stopped
+StartMode   : Manual
+PathName    : C:\Windows\system32\drivers\filetrace.sys
+
+Name        : Psched
+DisplayName : QoS Packet Scheduler
+State       : Running
+StartMode   : System
+PathName    : C:\Windows\system32\drivers\pacer.sys
+
+Name        : spaceparser
+DisplayName : spaceparser
+State       : Stopped
+StartMode   : Unknown
+PathName    : 
+
+Name        : spaceport
+DisplayName : Storage Spaces Driver
+State       : Running
+StartMode   : Boot
+PathName    : C:\Windows\system32\drivers\spaceport.sys
+
+
+
+=== ACE files ===
+
+Name                Length
+----                ------
+ACE-Base.dat         69348
+ACE-BASE.sys       4230360
+ACE-Base64.dll    63615888
+ACE-CORE.sys       3419752
+ACE-CORE.sys2      2640048
+ACE-CORE.sysa      1704168
+ACE-CORE.sysa2     1596640
+ACE-Service64.exe  3251160
+ACE-Setup64.exe     899984
+
+
+
+FullName                                                                                             
+--------                                                                                             
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\AntiCheatExpert
+=== scheduled tasks ===
+
+
+
+TaskName         State
+--------         -----
+SpaceAgentTask   Ready
+SpaceManagerTask Ready
+
+
+

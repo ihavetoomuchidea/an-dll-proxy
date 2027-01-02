@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t10): created=[], updated=["tools/install-to-game.ps1"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'tools/install-to-game.ps1' (no re-read needed)]:
+@@ L106..L114 @@
+106: 
+107: # ---------------------------------------------------------------------------
+108: # 1. d3d11 proxy
+109: # ---------------------------------------------------------------------------
+110: $dstD3d11 = Join-Path $win64 'd3d11.dll'
+111: $srcD3d11 = Join-Path $src 'd3d11.dll'
+112: $originalD3d11 = Join-Path $win64 'd3d11.dll.original'
+113: 
+114: # Save the pristine file exactly once, under a fixed name. Using a timestamped backup and

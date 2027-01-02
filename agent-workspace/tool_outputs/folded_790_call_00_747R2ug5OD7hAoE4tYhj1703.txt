@@ -1,0 +1,53 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== d3d12 log tail ==='
+Get-Content "$g\d3d12_proxy.log" -ErrorAction SilentlyContinue | Select -Last 30
+'=== localappdata d3d12 log ==='
+Get-ChildItem "$env:LOCALAPPDATA" -Filter 'd3d12_proxy*' -ErrorAction SilentlyContinue | Select Name,Length,LastWriteTime
+'=== newest files in game bin ==='
+Get-ChildItem $g -Filter '*.log' | Sort LastWriteTime -Desc | Select -First 5 Name,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 4290ms) ---
+=== d3d12 log tail ===
+[02:07:17.573][tid 7236] CheckFeatureSupport(ARCHITECTURE, size=16) -> hr=0x00000000
+[02:07:17.573][tid 7236]   out: 00000000 00000000 00000001 00000001 
+[02:07:17.573][tid 7236]   unknown feature 1 (ARCHITECTURE) -> left as-is
+[02:22:10.268][tid 6316] Proxy self path: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d12.dll (isD3D12=1 isCore=0)
+[02:22:10.270][tid 6316] Loaded real DLL: C:\Windows\system32\d3d12.dll
+[02:22:10.270][tid 6316] Exports: CreateDevice=00007FFB2A0C6B50 GetDebugInterface=00007FFB2A0CF370 GetInterface=00007FFB2A0CF3A0 SerializeRS=00007FFB2A0C9410 SerializeVRS=00007FFB2A0CF440 RSDeser=00007FFB2A0CF1C0 VRSDeser=00007FFB2A0CF250 EnableExp=00007FFB2A0CF2E0
+[02:22:10.274][tid 6316] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d12_proxy.ini
+[02:22:10.274][tid 6316] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[02:22:10.290][tid 6316] HARDWARE PROBE: D3D12 FL 12_2 -> hr=0x887A0004 (not supported)
+[02:22:10.298][tid 6316] HARDWARE PROBE: D3D12 FL 12_1 -> hr=0x887A0004 (not supported)
+[02:22:10.307][tid 6316] HARDWARE PROBE: D3D12 FL 12_0 -> hr=0x887A0004 (not supported)
+[02:22:10.316][tid 6316] HARDWARE PROBE: D3D12 FL 11_1 -> hr=0x00000001 (supported)
+[02:22:10.325][tid 6316] HARDWARE PROBE: D3D12 FL 11_0 -> hr=0x00000001 (supported)
+[02:22:10.325][tid 6316] HARDWARE PROBE RESULT: highest D3D12 feature level on this GPU = 11_1 (0xb100)
+[02:22:10.329][tid 6316] WARP adapter resolved: "Microsoft Basic Render Driver" VendorId=0x1414 DeviceId=0x008C DedicatedVideoMemory=0 MB
+[02:22:10.335][tid 6316] WARP PROBE: D3D12 FL 12_2 -> hr=0x887A0004 (not supported)
+[02:22:10.341][tid 6316] WARP PROBE: D3D12 FL 12_1 -> hr=0x00000001 (supported)
+[02:22:10.347][tid 6316] WARP PROBE: D3D12 FL 12_0 -> hr=0x00000001 (supported)
+[02:22:10.354][tid 6316] WARP PROBE: D3D12 FL 11_1 -> hr=0x00000001 (supported)
+[02:22:10.360][tid 6316] WARP PROBE: D3D12 FL 11_0 -> hr=0x00000001 (supported)
+[02:22:10.360][tid 6316] WARP PROBE RESULT: highest D3D12 feature level on WARP = 12_1 (0xc100)
+[02:22:10.360][tid 6316] RECOMMENDATION: hardware tops out at 11_1 but WARP reaches 12_1. If the engine refuses to run due to SM6/FL12 requirements, set ForceWARP=1 in d3d12_proxy.ini.
+[02:22:10.360][tid 6316] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=0000000000F7DD38
+[02:22:10.385][tid 6316]   d3d12on11: backend D3D11 device FL=45312
+[02:22:10.387][tid 6316]   d3d12on11: CheckFeatureSupport feature=8 -> E_NOTIMPL
+[02:22:10.387][tid 6316]   d3d12on11: CheckFeatureSupport feature=37 -> E_NOTIMPL
+[02:22:10.404][tid 6316] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=0000000000F7DD38
+[02:22:10.421][tid 6316]   d3d12on11: backend D3D11 device FL=45312
+[02:22:10.421][tid 6316]   d3d12on11: CheckFeatureSupport feature=8 -> E_NOTIMPL
+[02:22:10.421][tid 6316]   d3d12on11: CheckFeatureSupport feature=37 -> E_NOTIMPL
+=== localappdata d3d12 log ===
+=== newest files in game bin ===
+
+Name                 Length LastWriteTime      
+----                 ------ -------------      
+d3d12_proxy.log       46321 1/2/2027 2:22:10 AM
+d3d11_proxy-3040.log  49691 1/2/2027 2:03:56 AM
+d3d11_proxy-7348.log   1707 1/2/2027 1:59:48 AM
+d3d11_proxy-3812.log   1707 1/2/2027 1:46:45 AM
+d3d11_proxy-2768.log   1281 1/2/2027 1:39:31 AM
+
+
+

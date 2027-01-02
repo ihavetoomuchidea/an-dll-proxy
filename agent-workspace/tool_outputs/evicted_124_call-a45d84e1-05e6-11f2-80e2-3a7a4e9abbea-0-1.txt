@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t2): created=[], updated=["src/proxy_config.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/proxy_config.cpp' (no re-read needed)]:
+@@ L111..L119 @@
+111:     c.zeroUnknownFeatures = getInt(L"ZeroUnknownFeatures", c.zeroUnknownFeatures ? 1 : 0) != 0;
+112:     c.failUnknownFeatures = getInt(L"FailUnknownFeatures", c.failUnknownFeatures ? 1 : 0) != 0;
+113:     c.forceDeviceCreateLevel = getInt(L"ForceDeviceCreateLevel", c.forceDeviceCreateLevel ? 1 : 0) != 0;
+114:     c.downgradeReportSuccess = getInt(L"DowngradeReportSuccess", c.downgradeReportSuccess ? 1 : 0) != 0;
+115:     c.forceWarp = getInt(L"ForceWARP", c.forceWarp ? 1 : 0) != 0;
+116:     c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
+117:     c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
+118: 
+119:     wchar_t buf[MAX_PATH] = {};

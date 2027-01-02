@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t4): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L265..L273 @@
+265:     } else {
+266:         Log("HARDWARE PROBE RESULT: no D3D12 feature level succeeded; GPU is not D3D12 capable");
+267:     }
+268: 
+269:     // The software rasterizer is the fallback when the GPU stops at 11_1 but the engine
+270:     // wants SM6. Probe it unconditionally so the log always says whether WARP is an option.
+271:     IUnknown* warp = ResolveWarpAdapter();
+272:     if (warp) {
+273:         D3D_FEATURE_LEVEL warpBest = (D3D_FEATURE_LEVEL)0;

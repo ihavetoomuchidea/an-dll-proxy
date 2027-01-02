@@ -1,0 +1,24 @@
+Changes applied (dry_run=false, backup_id=job_01MBAAE10EF7GGWR9DHY40ANYD_t4): created=[], updated=["src_d3d11/context_hook.cpp", "CMakeLists.txt", "src_d3d11/proxy_d3d11.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/context_hook.cpp' (no re-read needed)]:
+@@ L27..L35 @@
+27:     kSlotClearRTV = 44,
+28:     kSlotFlush = 67,
+29:     kSlotUpdateSubresource = 72,
+30: };
+31: void* g_orig[kVtableCtxSlots] = {};
+32: 
+33: // --- wrappers --------------------------------------------------------------
+34: 
+35: void STDMETHODCALLTYPE Hook_DrawIndexed(ID3D11DeviceContext* self, UINT count, UINT start, INT base) {
+
+[POST-PATCH DISK CONFIRMATION 'CMakeLists.txt' (no re-read needed)]:
+@@ L101..L109 @@
+101: if (BUILD_D3D11_PROXY)
+102:     add_library(proxy_d3d11 SHARED
+103:         src_d3d11/proxy_d3d11.cpp
+104:         src_d3d11/uav_hook.cpp
+105:         src_d3d11/context_hook.cpp
+106:         src_d3d11/call_trace.cpp
+107:         src_d3d11/stealth.cpp
+108:         src_d3d11/crash_recorder.cpp
+109:         src/proxy_config.cpp

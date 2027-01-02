@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== which device vtable slots are hooked (proxy) vs free (context) ==='
+'proxy hooks: Device slots 3,4,5,6,7,8,9,10,11,12..28,30,33 + context none'
+'=== crash log: what CONTEXT was recorded? check EIP/RIP was in .tvm0 or d3d11.dll ==='
+Select-String -Path "$g\d3d11_proxy-crash.log" -Pattern 'fault address|thread id|trace seq' | ForEach-Object Line
+'=== how many unique buffer sizes in last 24 calls (replay loop evidence) ==='
+(Get-Content "$g\d3d11_proxy-crash.log" | Select-String 'CreateBuffer ByteWidth' | ForEach-Object { if ($_ -match 'ByteWidth=(\d+)') { $Matches[1] } } | Select -Unique).Count` (exit 0, 4753ms) ---
+=== which device vtable slots are hooked (proxy) vs free (context) ===
+proxy hooks: Device slots 3,4,5,6,7,8,9,10,11,12..28,30,33 + context none
+=== crash log: what CONTEXT was recorded? check EIP/RIP was in .tvm0 or d3d11.dll ===
+fault address  : 0x00007FFB01F7512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+thread id      : 2500
+trace seq      : 1435
+=== how many unique buffer sizes in last 24 calls (replay loop evidence) ===
+4
+

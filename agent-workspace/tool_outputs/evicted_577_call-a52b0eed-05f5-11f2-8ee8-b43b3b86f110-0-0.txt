@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== process still alive? ===
+
+  Id ProcessName                WS_MB         CPU StartTime          
+  -- -----------                -----         --- ---------          
+5864 SilverPalaceLauncherGlobal   260 12211.84375 1/1/2027 4:32:16 PM
+2412 SilverPalaceMonitorGlobal     16    0.109375 1/1/2027 4:32:16 PM
+
+
+=== newest crash folder ===
+UECC-Windows-4843A0C34621B8FD0CD0EA818BA250D0_0000 @ 01/01/2027 22:02:40
+=== files changed in last 20 min ===
+
+P                                                                            Length LastWriteTime       
+-                                                                            ------ -------------       
+\Saved\HeSDKCrashDir\CrashReportLogs                                           9449 1/1/2027 10:10:37 PM
+\Binaries\Win64\d3d11_proxy.log                                               65702 1/1/2027 10:10:33 PM
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798852233.log                   224 1/1/2027 10:10:33 PM
+\Saved\Logs\Automation.log                                                        3 1/1/2027 10:10:33 PM
+\Saved\webcache_6613\Default\Local Storage\leveldb\LOG                          405 1/1/2027 10:10:33 PM
+\Saved\Logs\cef3.log                                                           2998 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\Site Characteristics Database\LOG                  421 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\Extension Rules\000003.log                         228 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\Extension Scripts\000003.log                       114 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\Extension Scripts\LOG                              397 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\commerce_subscription_db\LOG                         0 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\Segmentation Platform\SignalStorageConfigDB\LOG      0 1/1/2027 10:10:32 PM

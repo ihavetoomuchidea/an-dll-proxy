@@ -1,0 +1,77 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$test = "$env:USERPROFILE\Desktop\dllproxy-test"
+Remove-Item "$test\dx12_probe.log" -ErrorAction SilentlyContinue
+& "$test\dx12_probe.exe"
+'=== exit: ', $LASTEXITCODE
+Get-Content "$test\dx12_probe.log"` (exit 0, 3872ms) ---
+PASS d3d11.device.hardware hr=0x00000000 
+PASS d3d11.fmt.uav hr=0x00000000 
+PASS d3d11.fmt.uav hr=0x00000000 
+PASS d3d11.fmt.uav hr=0x00000000 
+PASS d3d11.fmt.uav hr=0x00000000 
+PASS d3d11.fmt.uav hr=0x00000000 
+PASS d3d11.buf.noUav hr=0x00000000 
+FAIL d3d11.buf.noUav.view hr=0x80070057 
+PASS d3d11.buf.uav hr=0x00000000 
+PASS d3d11.buf.uav.view hr=0x00000000 
+FAIL d3d11.tex.bgra.uav hr=0x80070057 
+PASS d3d11.tex.rgba.typeless hr=0x00000000 
+PASS d3d11.tex.rgba.uav.view hr=0x00000000 
+PASS d3d11.device.warp hr=0x00000000 
+PASS d3d11.warp.bgra.uav hr=0x00000000 
+PASS d3d12.device.create hr=0x00000000 
+PASS d3d12.feat.shadermodel hr=0x00000000 
+PASS d3d12.feat.rootsig hr=0x00000000 
+PASS d3d12.feat.options hr=0x00000000 
+PASS d3d12.cmdqueue.create hr=0x00000000 
+PASS d3d12.cmdalloc.create hr=0x00000000 
+PASS d3d12.cmdlist.create hr=0x00000000 
+PASS d3d12.cmdlist.close hr=0x00000000 
+PASS d3d12.rootsig.create hr=0x00000000 
+PASS d3d12.res.buffer hr=0x00000000 
+PASS d3d12.res.buffer.uav hr=0x00000000 
+PASS d3d12.res.texture2d.bgra hr=0x00000000 
+FAIL d3d12.device.create hr=0x887A0004 
+FAIL d3d12.device.create hr=0x887A0004 
+PASS dxgi.factory4 hr=0x00000000 
+done: 26 pass, 4 fail
+=== exit: 
+2
+d3d12_probe start
+
+=== D3D11 ===
+PASS d3d11.device.hardware hr=0x00000000 FL=45312
+PASS d3d11.fmt.uav hr=0x00000000 B8G8R8A8_UNORM typedUAV=0
+PASS d3d11.fmt.uav hr=0x00000000 B8G8R8A8_TYPELESS typedUAV=0
+PASS d3d11.fmt.uav hr=0x00000000 R8G8B8A8_UNORM typedUAV=1
+PASS d3d11.fmt.uav hr=0x00000000 R8G8B8A8_TYPELESS typedUAV=0
+PASS d3d11.fmt.uav hr=0x00000000 R32G32B32A32_FLOAT typedUAV=1
+PASS d3d11.buf.noUav hr=0x00000000
+FAIL d3d11.buf.noUav.view hr=0x80070057 (repro: E_INVALIDARG expected on stock driver)
+PASS d3d11.buf.uav hr=0x00000000
+PASS d3d11.buf.uav.view hr=0x00000000
+FAIL d3d11.tex.bgra.uav hr=0x80070057
+PASS d3d11.tex.rgba.typeless hr=0x00000000
+PASS d3d11.tex.rgba.uav.view hr=0x00000000 (the proxy's translate target)
+PASS d3d11.device.warp hr=0x00000000 FL=45312
+PASS d3d11.warp.bgra.uav hr=0x00000000 typedUAV=1
+
+=== D3D12 ===
+PASS d3d12.device.create hr=0x00000000 requested=45312
+PASS d3d12.feat.shadermodel hr=0x00000000 highest=81
+PASS d3d12.feat.rootsig hr=0x00000000 highest=2
+PASS d3d12.feat.options hr=0x00000000 bindingTier=1
+PASS d3d12.cmdqueue.create hr=0x00000000
+PASS d3d12.cmdalloc.create hr=0x00000000
+PASS d3d12.cmdlist.create hr=0x00000000
+PASS d3d12.cmdlist.close hr=0x00000000
+PASS d3d12.rootsig.create hr=0x00000000
+PASS d3d12.res.buffer hr=0x00000000
+PASS d3d12.res.buffer.uav hr=0x00000000 (skipped - needs descriptor heap)
+PASS d3d12.res.texture2d.bgra hr=0x00000000
+FAIL d3d12.device.create hr=0x887A0004 requested=49152
+FAIL d3d12.device.create hr=0x887A0004 requested=49408
+PASS dxgi.factory4 hr=0x00000000
+done: 26 pass, 4 fail
+

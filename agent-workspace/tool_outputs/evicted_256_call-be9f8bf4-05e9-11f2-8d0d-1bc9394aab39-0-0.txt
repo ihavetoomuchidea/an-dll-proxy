@@ -1,0 +1,7 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+[warning]  :: Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+[failure]  :: Process completed with exit code 1.
+[failure] compiler :: D:\a\an-dll-proxy\an-dll-proxy\build\Release\d3d11.dll : fatal error LNK1120: 1 unresolved externals [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+[failure] compiler :: proxy_config.obj : error LNK2019: unresolved external symbol "char const * __cdecl FLName(enum D3D_FEATURE_LEVEL)" (?FLName@@YAPEBDW4D3D_FEATURE_LEVEL@@@Z) referenced in function "void __cdecl LoadLocked(void)" (?LoadLocked@@YAXXZ) [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]

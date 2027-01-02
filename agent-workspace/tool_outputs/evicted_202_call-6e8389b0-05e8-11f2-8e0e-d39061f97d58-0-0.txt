@@ -1,0 +1,17 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'D3D11_DRIVER_TYPE' (4 match(es) in 2 file(s)) ---
+src_d3d11/uav_hook.cpp (2 match(es)):
+    67: // ---------------------------------------------------------------------------
+  68: const char* DriverTypeName(D3D11_DRIVER_TYPE t) {
+    69: switch (t) {
+    98: IDXGIAdapter* adapter,
+  99: D3D11_DRIVER_TYPE driverType,
+    100: UINT flags,
+src_d3d11/uav_hook.h (2 match(es)):
+    20: const char* D3D11FeatureName(D3D11_FEATURE f);
+  21: const char* DriverTypeName(D3D11_DRIVER_TYPE t);
+    22: const char* FLNameD3D11(D3D_FEATURE_LEVEL fl);
+    24: IDXGIAdapter* adapter,
+  25: D3D11_DRIVER_TYPE driverType,
+    26: UINT flags,

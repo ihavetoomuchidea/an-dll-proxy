@@ -1,0 +1,30 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src_d3d11/uav_hook.cpp': expected lines not found:
+    g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
+    vtable[33] = (void*)&Hook_GetImmediateContext;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        // fall through: g_patchedVtable not set
+    }
+    g_patchedVtable = vtable;
+--- ACTUAL DISK LINES AROUND L1193 (use these exact lines to retry apply_patch without extra read_file) ---
+1181:         vtable[kSlotCheckFeatureSupport] = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
+1182:     }
+1183: 
+1184:     DWORD ignored = 0;
+1185:     VirtualProtect(vtable, bytes, oldProtect, &ignored);
+1186:     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+1187: 
+1188:     PatchFailLogSlots(vtable);
+1189: 
+1190:     // Hook GetImmediateContext (slot 33): UE RHI init obtains its render context through
+1191:     // this call AFTER device creation, and the context it returns was never hooked. Route
+1192:     // it through a wrapper that installs the context hook on every returned context.
+1193:     g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
+1194:     vtable[33] = (void*)&Hook_GetImmediateContext;
+1195: 
+1196:     g_patchedVtable = vtable;
+1197:     Log("hook: patched real ID3D11Device vtable in place at %p "
+1198:         "(CreateBuffer %p, CreateUnorderedAccessView %p)",
+1199:         (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
+1200:     Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
+1201:         "CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport");
+1202: }

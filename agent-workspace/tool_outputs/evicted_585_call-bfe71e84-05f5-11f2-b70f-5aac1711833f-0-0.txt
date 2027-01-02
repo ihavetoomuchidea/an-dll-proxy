@@ -1,0 +1,63 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== ALL files in Saved\Logs ===
+
+P                                                                      Length LastWriteTime       
+-                                                                      ------ -------------       
+\Saved\Logs\Automation-backup-2027.01.02-00.57.35.log                       3 1/1/2027 9:57:35 PM 
+\Saved\Logs\Automation-backup-2027.01.02-01.02.34.log                       3 1/1/2027 10:02:34 PM
+\Saved\Logs\Automation.log                                                  3 1/1/2027 10:10:33 PM
+\Saved\Logs\cef3-backup-2027.01.02-00.57.35.log                           304 1/1/2027 9:57:35 PM 
+\Saved\Logs\cef3-backup-2027.01.02-01.02.33.log                           304 1/1/2027 10:02:33 PM
+\Saved\Logs\cef3.log                                                     2998 1/1/2027 10:10:32 PM
+\Saved\Logs\netsilver_20270101.log                                          0 1/1/2027 9:57:35 PM 
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798851456.log             224 1/1/2027 9:57:36 PM 
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798851754.log             224 1/1/2027 10:02:34 PM
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798852233.log             224 1/1/2027 10:10:33 PM
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&PC_CPP_1798851456.crash   2179 1/1/2027 9:57:36 PM 
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&PC_CPP_1798851754.crash   2179 1/1/2027 10:02:34 PM
+\Saved\Logs\com.happyelemets.sdk.logs\CrashTimestamp.ini                   10 1/1/2027 10:02:40 PM
+
+
+
+=== search whole game tree for UE-style logs created today ===
+
+P                                                                     Length LastWriteTime       
+-                                                                     ------ -------------       
+\Binaries\Win64\appsflyer_info.txt                                        41 1/1/2027 9:57:35 PM 
+\Binaries\Win64\d3d11_proxy.log                                        65702 1/1/2027 10:10:33 PM
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798851456.log            224 1/1/2027 9:57:36 PM 
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798851754.log            224 1/1/2027 10:02:34 PM
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798852233.log            224 1/1/2027 10:10:33 PM
+\Saved\Logs\Automation-backup-2027.01.02-00.57.35.log                      3 1/1/2027 9:57:35 PM 
+\Saved\Logs\Automation-backup-2027.01.02-01.02.34.log                      3 1/1/2027 10:02:34 PM
+\Saved\Logs\Automation.log                                                 3 1/1/2027 10:10:33 PM
+\Saved\Logs\cef3-backup-2027.01.02-00.57.35.log                          304 1/1/2027 9:57:35 PM 
+\Saved\Logs\cef3-backup-2027.01.02-01.02.33.log                          304 1/1/2027 10:02:33 PM
+\Saved\Logs\cef3.log                                                    2998 1/1/2027 10:10:32 PM
+\Saved\Logs\netsilver_20270101.log                                         0 1/1/2027 9:57:35 PM 
+\Saved\webcache_6613\Default\Extension Rules\000003.log                  228 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\Extension Scripts\000003.log                114 1/1/2027 10:10:32 PM
+\Saved\webcache_6613\Default\Local Storage\leveldb\000003.log              0 1/1/2027 9:57:35 PM 
+\Saved\webcache_6613\Default\Site Characteristics Database\000003.log     40 1/1/2027 9:57:35 PM 
+\Saved\webcache_6613\Default\Sync Data\LevelDB\000003.log                 46 1/1/2027 9:57:35 PM 
+
+
+
+=== cef3.log tail (last writer before death) ===
+[7848:4280:0101/221032.918:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_surface
+[7848:4280:0101/221032.918:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_win32_surface
+[7848:4280:0101/221032.918:ERROR:angle_platform_impl.cc(44)] Display.cpp:1083 (egl::Display::initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.920:ERROR:gl_display.cc(497)] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.920:ERROR:gl_display.cc(767)] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED
+[7848:4280:0101/221032.920:ERROR:gl_display.cc(801)] Initialization of all EGL display types failed.
+[7848:4280:0101/221032.920:ERROR:gl_initializer_win.cc(135)] GLDisplayEGL::Initialize failed.
+[7848:4280:0101/221032.949:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_surface
+[7848:4280:0101/221032.949:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_win32_surface
+[7848:4280:0101/221032.951:ERROR:angle_platform_impl.cc(44)] Display.cpp:1083 (egl::Display::initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.951:ERROR:gl_display.cc(497)] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.951:ERROR:gl_display.cc(767)] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED
+[7848:4280:0101/221032.951:ERROR:gl_display.cc(801)] Initialization of all EGL display types failed.
+[7848:4280:0101/221032.951:ERROR:gl_initializer_win.cc(135)] GLDisplayEGL::Initialize failed.
+[7848:4280:0101/221032.953:ERROR:viz_main_impl.cc(166)] Exiting GPU process due to errors during initialization

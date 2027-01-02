@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBA431YWH16EKKETN82RN3HC_t10): created=[], updated=["src_d3d11/crash_recorder.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/crash_recorder.cpp' (no re-read needed)]:
+@@ L91..L99 @@
+91:         ULONG64 establisher = 0;
+92:         const ULONG64 oldRip = c.Rip;
+93:         const ULONG64 oldRsp = c.Rsp;
+94:         // UNW_FLAG_NHANDLER (0): just unwind, do not run any language handler.
+95:         // VM-packed code can carry junk unwind metadata; a fault inside RtlVirtualUnwind
+96:         // would kill this handler process-wide and truncate the crash log. Degrade to the
+97:         // leaf-frame pop instead, which still yields a usable (if shorter) chain.
+98:         __try {
+99:             unwind(0 /*HandlerType*/, imageBase, pc, fn, &c, &handlerData, &establisher, nullptr);

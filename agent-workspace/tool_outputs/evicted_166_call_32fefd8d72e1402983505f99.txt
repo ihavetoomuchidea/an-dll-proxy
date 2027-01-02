@@ -1,0 +1,20 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+--- crash log (SEH self-test) ---
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB17C7D5A1 mscorlib.ni.dll+0x55D5A1
+access         : write at 0x0000000000000000
+thread id      : 4844
+trace seq      : 2
+recent proxy calls (newest last, seq up to 2):
+  1 D3D11CreateDevice enter adapter=0000000000000000 dt=1 flags=0x20
+  2 D3D11CreateDevice exit hr=0x00000000
+stack (unwound from faulting context):
+  [00] 0x00007FFB17C7D5A1 mscorlib.ni.dll+0x55D5A1
+  [01] 0x00007FFAC9EFD0CA (unresolved)
+  [02] 0x00007FFAC99F0FF0 (unresolved)
+--- has END marker? ---
+True

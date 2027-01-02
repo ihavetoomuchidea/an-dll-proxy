@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBA431YWH16EKKETN82RN3HC_t11): created=[], updated=["src_d3d11/crash_recorder.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/crash_recorder.cpp' (no re-read needed)]:
+@@ L79..L87 @@
+79:         PRUNTIME_FUNCTION fn = lookup(pc, &imageBase, nullptr);
+80:         if (!fn) {
+81:             // Leaf function: the return address sits at the top of the stack.
+82:             if (!c.Rsp) break;
+83:             ULONG64 ret = 0;
+84:             // RSP can point into a guard/decommitted page inside VM-packed code.
+85:             __try { ret = *(volatile ULONG64*)c.Rsp; } __except (EXCEPTION_EXECUTE_HANDLER) { break; }
+86:             if (ret <= pc || ret == 0) break;
+87:             c.Rip = ret;

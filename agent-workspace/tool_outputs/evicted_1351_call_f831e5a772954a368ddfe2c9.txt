@@ -1,0 +1,13 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+NO-PROXY FL11_0 hardware alive after 25s: True
+cpu: 0.8s mem: 22MB
+[stderr]
+Get-Content : The process cannot access the file 'C:\Users\SnyX\Desktop\dllproxy-test\dx12_stress.log' because it is 
+being used by another process.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798905020173_395.ps1:10 char:1
++ Get-Content "$test\dx12_stress.log"
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ReadError: (C:\Users\SnyX\D...dx12_stress.log:String) [Get-Content], IOException
+    + FullyQualifiedErrorId : GetContentReaderIOError,Microsoft.PowerShell.Commands.GetContentCommand

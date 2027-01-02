@@ -1,0 +1,38 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== any .crash / .xml / .dmp newer than 22:20 ===
+
+P                                                                                          Length LastWriteTime       
+-                                                                                          ------ -------------       
+\Saved\Crashes\UECC-Windows-4843A0C34621B8FD0CD0EA818BA250D0_0000\CrashContext.runtime-xml  31362 1/1/2027 10:02:34 PM
+\Saved\Crashes\UECC-Windows-4843A0C34621B8FD0CD0EA818BA250D0_0000\UEMinidump.dmp           639543 1/1/2027 10:02:35 PM
+\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&PC_CPP_1798851754.crash                       2179 1/1/2027 10:02:34 PM
+
+
+
+=== newest .crash content (any age) ===
+FILE: 1.0.1.0&&PC_CPP_1798851754.crash @ 01/01/2027 22:02:34
+Fatal error: [File:E:\PC_1.0_official_Weekly_Global_Game\Engine\Engine\Source\Runtime\Windows\D3D11RHI\Private\D3D11Util.cpp] [Line: 209] 
+Device->CreateUnorderedAccessView(D3DResource, &UAVDesc, View.GetInitReference()) failed with error E_INVALIDARG
+ at E:\PC_1.0_official_Weekly_Global_Game\Engine\Engine\Source\Runtime\Windows\D3D11RHI\Private\D3D11UAV.cpp:112
+
+"stack traceback:"0x0000000142f5e729 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000142f5db69 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430f381f SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430dd305 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430e30c1 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141ebedab SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141286e3e SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014128d9c0 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000142df61cd SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430f26ed SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430ea41e SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+
+=== UECC dirs content ===
+
+Name                     Length
+----                     ------
+CrashContext.runtime-xml  31362
+CrashReportClient.ini       188
+UEMinidump.dmp           639543

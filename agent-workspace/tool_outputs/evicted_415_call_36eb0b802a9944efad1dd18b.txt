@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBA7BFN03X54V97EHC7E07YW_t5): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L1104..L1112 @@
+1104:     vtable[28] = (void*)&Hook_FailLog<28>;
+1105:     vtable[30] = (void*)&Hook_FailLog<30>;
+1106:     VirtualProtect(vtable, bytes, oldProtect, &oldProtect);
+1107:     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+1108:     Log("hook: fail-log wrappers installed on device slots 10..33 (excl. 14)");
+1109: }
+1110: 
+1111: void InstallD3D11DeviceHook(ID3D11Device* device) {
+1112:     if (!device) return;

@@ -1,0 +1,64 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$test="$env:USERPROFILE\Desktop\dllproxy-test"
+'=== babysitter log ==='
+Get-Content "$test\ace_babysitter.log" -ErrorAction SilentlyContinue | Select -Last 12
+$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== last 40 non-query lines of d3d12 log ==='
+$lines = Get-Content "$g\d3d12_proxy.log"
+$m=@(); for($i=0;$i -lt $lines.Count;$i++){ if($lines[$i] -match 'vtable slots 14/15'){ $m+=$i } }
+$from = if($m.Count){ $m[-1] } else { 0 }
+($lines[$from..($lines.Count-1)] | Where-Object { $_ -notmatch 'CheckFeatureSupport|^\s+in :' } | Select -Last 30)
+'=== dxcompiler / dxil present? ==='
+Get-ChildItem $g -Filter 'dx*.dll' | Select Name,Length | Format-Table -AutoSize
+Get-ChildItem 'C:\Windows\System32' -Filter 'dxcompiler.dll' -ErrorAction SilentlyContinue | Select FullName,Length
+Get-ChildItem 'C:\Windows\System32' -Filter 'dxil.dll' -ErrorAction SilentlyContinue | Select FullName,Length
+'=== any new error/log files ==='
+Get-ChildItem $g -Filter '*.log' | Sort LastWriteTime -Desc | Select -First 4 Name,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 5737ms) ---
+=== babysitter log ===
+=== ace_babysitter start (delay=8) ===
+waiting for ACE-Service64.exe to appear ...
+ACE service never appeared within 60s - nothing to do
+=== last 40 non-query lines of d3d12 log ===
+[14:01:49.164][tid 6976]   in : 0000000A 00000000 00000000 
+[14:01:49.167][tid 6976]   in : 0000000A 00000000 00000000 
+[14:01:49.168][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.169][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.170][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.172][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.173][tid 6976]   in : 0000000A 00000000 00000000 
+[14:01:49.174][tid 6976]   in : 0000000A 00000000 00000000 
+[14:01:49.175][tid 6976]   in : 0000000A 00000000 00000000 
+[14:01:49.176][tid 6976]   in : 0000000A 00000000 00000000 
+[14:01:49.178][tid 6976]   in : 00000002 00000000 00000000 
+[14:01:49.180][tid 6976]   in : 00000002 00000000 00000000 
+[14:01:49.183][tid 6976]   in : 00000002 00000000 00000000 
+[14:01:49.185][tid 6976]   in : 00000002 00000000 00000000 
+[14:01:49.186][tid 6976]   in : 00000002 00000000 00000000 
+[14:01:49.188][tid 6976]   in : 0000001B 00000000 00000000 
+[14:01:49.190][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.191][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.193][tid 6976]   in : 00000032 00000000 00000000 
+[14:01:49.194][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.195][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.196][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.198][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.200][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.201][tid 6976]   in : 0000001A 00000000 00000000 
+[14:01:49.224][tid 4952]   in : 00000029 00000000 00000000 
+[14:01:49.225][tid 4952]   in : 00000029 00000000 00000000 
+[14:01:49.226][tid 4952]   in : 00000029 00000000 00000000 
+[14:01:49.227][tid 4952]   in : 00000029 00000000 00000000 
+[14:01:49.228][tid 4952]   in : 00000029 00000000 00000000 
+=== dxcompiler / dxil present? ===
+=== any new error/log files ===
+
+Name                   Length LastWriteTime       
+----                   ------ -------------       
+d3d12_proxy.log       2043780 1/2/2027 2:01:49 PM 
+d3d11_proxy-7036.log    52137 1/2/2027 1:12:24 PM 
+d3d11_proxy-crash.log    4186 1/2/2027 1:12:18 PM 
+d3d11_proxy-7648.log    52137 1/2/2027 12:24:27 PM
+
+
+

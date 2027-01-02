@@ -1,0 +1,41 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+--- exact combo the proxy produced: bind=SRV|UAV, misc=STRUCTURED|RAW, stride=4 ---
+
+--- isolate: is STRUCTED|RAW alone with UAV bind valid? ---
+[stderr]
+Unable to find type [D].
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850422010_81.ps1:2 char:8
++ $dev = [D]::Device()
++        ~~~
+    + CategoryInfo          : InvalidOperation: (D:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound
+ 
+Unable to find type [D].
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850422010_81.ps1:4 char:70
++ ... RAW stride=4 SRV|UAV + UAV(Format=UNKNOWN,Flags=0) -> " + [D]::Case($ ...
++                                                               ~~~
+    + CategoryInfo          : InvalidOperation: (D:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound
+ 
+Unable to find type [D].
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850422010_81.ps1:5 char:67
++ ... CT|RAW stride=4 SRV|UAV + no UAV create            -> " + [D]::Case($ ...
++                                                               ~~~
+    + CategoryInfo          : InvalidOperation: (D:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound
+ 
+Unable to find type [D].
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850422010_81.ps1:6 char:67
++ ... CT   stride=4 SRV|UAV + UAV Flags=RAW(4)           -> " + [D]::Case($ ...
++                                                               ~~~
+    + CategoryInfo          : InvalidOperation: (D:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound
+ 
+Unable to find type [D].
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850422010_81.ps1:9 char:67
++ ... CT|RAW stride=4 SRV     (no UAV bind)              -> " + [D]::Case($ ...
++                                                               ~~~
+    + CategoryInfo          : InvalidOperation: (D:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound

@@ -1,0 +1,16 @@
+[REQUESTED CONTEXT]
+
+--- FILE: samples/dx12_stress.cpp (lines 138..150; 0.01 MB, use start_line/end_line or byte_offset to read more) ---
+138:         Logf("device (WARP adapter, FL12_1): hr=0x%08X %s", (unsigned)hr, g_dev ? "OK" : "FAIL");
+139:         if (!g_dev) return 1;
+140:     }
+141: 
+142: '    D3D12_COMMAND_QUEUE_DESC qd = { D3D12_COMMAND_LIST_TYPE_DIRECT };
+143:     #define STEP(expr, name) { HRESULT _h = (expr); if (FAILED(_h)) { Logf("FAIL %s hr=0x%08X", name, (unsigned)_h); return 2; } }
+144: '    STEP(g_dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&g_q)), "CreateCommandQueue")
+145:     STEP(g_dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&g_alloc)), "CreateAllocator")
+146:     STEP(g_dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_alloc, nullptr, IID_PPV_ARGS(&g_cl)), "CreateCommandList")
+147:     STEP(g_cl->Close(), "Close(initial)")
+148: 
+149:     // fence
+150:     STEP(g_dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&g_fence)), "CreateFence")

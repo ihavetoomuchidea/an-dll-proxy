@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t20): created=[], updated=["README.md"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'README.md' (no re-read needed)]:
+@@ L100..L108 @@
+100: and never touches `d3d12.dll`. The D3D11 proxy is the one that can affect it.
+101: 
+102: ### Install
+103: 
+104: #### Agility SDK games (Silver Palace, most current UE5 titles)
+105: 
+106: These games ship a `D3D12\` subfolder next to the executable containing the SDK payload:
+107: 
+108: ```
+@@ L41..L49 @@
+41: 
+42: ```bat
+43: cmake -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
+44: cmake --build build --config Release
+45: ```
+46: 
+47: The output will be `build\d3d12.dll`.
+48: 
+49: ## Install / use

@@ -1,0 +1,13 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+RESULT: CreateBuffer 0x80070057
+--- log ---
+[21:41:06.974] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[21:41:07.000] hook: replacement ID3D11Device vtable built (orig=00007FFB3C039148 ours=00000258B6577DC0)
+[21:41:07.000] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CheckFormatSupport, CheckFeatureSupport
+[21:41:07.000] hook: device 00000258B668AE00 switched to intercepting vtable
+[21:41:07.000] CreateBuffer FIX: StructureByteStride 0 -> 4, added ALLOW_RAW_VIEWS (ByteWidth=4096)
+[21:41:07.002] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4096 stride=4)
+[21:41:07.002]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x60(ALLOW_RAW_VIEWS|STRUCTURED) stride=4
+[21:41:07.002] CreateBuffer FAILED hr=0x80070057 ByteWidth=4096 Usage=DEFAULT BindFlags=0x8(SRV) MiscFlags=0x40(STRUCTURED) stride=0

@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBAB4GAREYM43XG3R8VR1ZZ5_t3): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L1144..L1152 @@
+1144:     if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) {
+1145:         Log("hook: VirtualProtect failed (%lu) - device left unhooked", GetLastError());
+1146:         return;
+1147:     }
+1148:     // A security product can restore the read-only protection on the real d3d11.dll's
+1149:     // data section between our VirtualProtect and our writes; that killed the process with
+1150:     // an AV while writing slot 33. Every vtable write is guarded: if one faults, the patch
+1151:     // is abandoned for that slot and the process survives with the hook partially (or not)
+1152:     // installed, which is strictly better than dying before any evidence exists.

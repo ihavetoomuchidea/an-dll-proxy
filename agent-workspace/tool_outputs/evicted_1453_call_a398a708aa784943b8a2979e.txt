@@ -1,0 +1,22 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798907343511_413.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   f74f853..b589451  main -> main
+
+head=b589451
+BUILD: completed/failure run=53260301364
+2027-01-02T06:29:44.9279597Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,43): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:29:44.9359226Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,53): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:29:47.1076018Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,43): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T06:29:47.5126001Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,53): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T06:29:50.5248822Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,43): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:29:50.5255794Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,53): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:29:50.5257758Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,43): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T06:29:50.5259562Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(539,53): error C2259: 'WarpAdapterWrapper': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]

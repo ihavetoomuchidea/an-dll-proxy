@@ -1,0 +1,27 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content "$env:LOCALAPPDATA\d3d11_proxy.log" -Tail 80; '=== crash dump dir ==='; Get-ChildItem "$env:LOCALAPPDATA" -Filter '*d3d11*' -ErrorAction SilentlyContinue | Select Name,Length,LastWriteTime; Get-ChildItem "$env:LOCALAPPDATA\d3d11_proxy_crash" -ErrorAction SilentlyContinue | Select Name,Length,LastWriteTime` (exit 1, 4830ms) ---
+[22:17:36.188] === d3d11 proxy loaded; log file: C:\Users\SnyX\AppData\Local\d3d11_proxy.log ===
+[22:17:36.190] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+[22:17:36.190] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[22:17:36.192] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.ini
+[22:17:36.192] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=1 LogAllQueries=0
+[22:17:36.192] === D3D11CreateDevice ===
+[22:17:36.192]   args: adapter=0000000000000000 driverType=HARDWARE(0x1) flags=0x20
+[22:17:36.194]     flag: BGRA_SUPPORT
+[22:17:36.194]     requested feature levels: [11_1,11_0]
+[22:17:36.194] WARP adapter resolved: "Microsoft Basic Render Driver" VendorId=0x1414 DeviceId=0x008C
+[22:17:36.194]   ForceWARP=1: replacing adapter 0000000000000000 (driverType=HARDWARE) with the WARP adapter
+[22:17:36.204]   D3D11CreateDevice -> hr=0x00000000
+[22:17:36.204]   created: device=000001A7DD566EC0 context=000001A7DD5DCD58 featureLevel=11_1 driverType=UNKNOWN
+[22:17:36.204] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+[22:17:36.204] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CheckFormatSupport, CheckFeatureSupport
+=== crash dump dir ===
+
+Name                 Length LastWriteTime       
+----                 ------ -------------       
+d3d11_proxy-7968.log   1980 1/1/2027 10:25:06 PM
+d3d11_proxy.log        1605 1/1/2027 10:17:36 PM
+
+
+

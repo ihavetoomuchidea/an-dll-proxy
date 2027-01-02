@@ -1,0 +1,50 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== newest run section in d3d12_proxy.log: everything after the reservation patch ==='
+$lines = Get-Content "$g\d3d12_proxy.log"
+# find the last 'vtable slots 14/15 patched' marker (this run's start)
+$startIdx = @() 
+for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match 'vtable slots 14/15') { $startIdx += $i } }
+$from = if ($startIdx.Count -gt 0) { $startIdx[-1] } else { 0 }
+$lines[$from..($from+30)]
+'=== non-query lines in this run ==='
+$lines[$from..($lines.Count-1)] | Where-Object { $_ -notmatch 'CheckFeatureSupport' } | Select -Last 40` (exit 0, 4776ms) ---
+=== newest run section in d3d12_proxy.log: everything after the reservation patch ===
+[13:51:23.583][tid 7476]   adapter: vtable slots 14/15 patched (QueryVideoMemoryInfo/SetVideoMemoryReservation)
+[13:51:23.583][tid 7476]   adapter wrapped for memory-reservation clamping
+[13:51:23.610][tid 7476]   WARP D3D12CreateDevice(req=11_0) -> 0x00000000
+[13:51:23.610][tid 7476]   WARP device created. NOTE: software rasterization - expect very low frame rate.
+[13:51:23.610][tid 7476] Hooked ID3D12Device::CheckFeatureSupport at slot 00007FFB05C270E0 (orig=00007FFB05A0CE80)
+[13:51:23.611][tid 7476] CheckFeatureSupport(FEATURE_LEVELS, size=24) -> hr=0x00000000
+[13:51:23.611][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:23.613][tid 7476] CheckFeatureSupport(D3D12_OPTIONS, size=60) -> hr=0x00000000
+[13:51:23.613][tid 7476] CheckFeatureSupport(D3D12_OPTIONS1, size=24) -> hr=0x00000000
+[13:51:23.613][tid 7476] CheckFeatureSupport(D3D12_OPTIONS9, size=24) -> hr=0x00000000
+[13:51:23.615][tid 7476] CheckFeatureSupport(ARCHITECTURE, size=16) -> hr=0x00000000
+[13:51:23.621][tid 7476] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=0000000000F7DD38
+[13:51:23.621][tid 7476]   ForceWARP=1: ignoring engine-selected adapter (0000000012EDEA40), creating device on WARP
+[13:51:23.622][tid 7476]   adapter wrapped for memory-reservation clamping
+[13:51:23.644][tid 7476]   WARP D3D12CreateDevice(req=11_0) -> 
+
+... [TRUNCATED run_cmd: total 6070 bytes saved to `agent-workspace/tool_outputs/call_4753c90edd154b728dd1114e.txt`. Inspect sections with read_file if needed] ...
+
+:36.671][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.672][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.674][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.676][tid 6680]   in : 0000001B 00000000 00000000 
+[13:51:36.677][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.679][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.681][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.681][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.683][tid 6680]   in : 00000032 00000000 00000000 
+[13:51:36.683][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.685][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.686][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.687][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.688][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.689][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.691][tid 7548]   in : 0000001A 00000000 00000000 
+[13:51:36.693][tid 7548]   in : 0000001A 00000000 00000000 
+[13:51:36.694][tid 7548]   in : 0000001A 00000000 00000000 
+

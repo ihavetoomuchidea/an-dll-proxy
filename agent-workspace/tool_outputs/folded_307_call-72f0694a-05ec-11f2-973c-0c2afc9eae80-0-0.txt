@@ -1,0 +1,24 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 475..495; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+475: }
+476: 
+477: extern "C" HRESULT WINAPI Proxy_D3D12SerializeVersionedRootSignature(
+478:     const D3D12_VERSIONED_ROOT_SIGNATURE_DESC* pRootSignature, ID3DBlob** ppBlob, ID3DBlob** ppErrorBlob) {
+479:     EnsureInit(); if (!g_real_D3D12SerializeVersionedRootSignature) return E_NOINTERFACE;
+480:     return g_real_D3D12SerializeVersionedRootSignature(pRootSignature, ppBlob, ppErrorBlob);
+481: }
+482: 
+483: extern "C" HRESULT WINAPI Proxy_D3D12GetInterface(REFCLSID rclsid, REFIID riid, void** ppvDebug) {
+484:     EnsureInit(); Log("D3D12GetInterface called");
+485:     if (!g_real_D3D12GetInterface) return E_NOINTERFACE;
+486:     HRESULT hr = g_real_D3D12GetInterface(rclsid, riid, ppvDebug);
+487:     Log("  -> 0x%08X", (unsigned)hr);
+488:     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppvDebug);
+489:     return hr;
+490: }
+491: 
+492: extern "C" HRESULT WINAPI Proxy_D3D12EnableExperimentalFeatures(
+493:     UINT NumFeatures, const IID* pIIDs, void* pConfigurationStructs, UINT* pConfigurationStructSizes) {
+494:     EnsureInit(); Log("D3D12EnableExperimentalFeatures called (NumFeatures=%u)", NumFeatures);
+495:     if (!g_real_D3D12EnableExperimentalFeatures) return E_NOINTERFACE;

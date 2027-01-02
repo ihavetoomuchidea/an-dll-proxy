@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== does engine QI for Device5? check whole log for QI ==='
+Select-String -Path "$g\d3d12_proxy.log" -Pattern 'QI|QueryInterface|DeviceN' | Select -First 5 | ForEach-Object Line
+'=== the two create attempts are 17ms apart — same ppDevice — engine init retry. Between them: no other d3d12 calls. So engine rejected before any QI log. Does wrapper log QI at all? Check dllmain MaybeHookDevice path and whether QI logging happens ==='
+'=== Look at what UE does: it calls D3D12CreateDevice twice (once for each RHI try) then falls back. The missing piece: engine likely calls D3D12SerializeRootSignature / D3D12GetDebugInterface / D3D12EnableExperimentalFeatures BEFORE creating device. Check earlier in log ==='
+Select-String -Path "$g\d3d12_proxy.log" -Pattern 'Serialize|GetDebug|GetInterface|EnableExp|GetInterface' | Select -First 8 | ForEach-Object Line
+'=== count CreateDevice calls total across the log run ==='
+(Select-String -Path "$g\d3d12_proxy.log" -Pattern 'D3D12CreateDevice called').Count` (exit 0, 3612ms) ---
+=== does engine QI for Device5? check whole log for QI ===
+=== the two create attempts are 17ms apart — same ppDevice — engine init retry. Between them: no other d3d12 calls. So engine rejected before any QI log. Does wrapper log QI at all? Check dllmain MaybeHookDevice path and whether QI logging happens ===
+=== Look at what UE does: it calls D3D12CreateDevice twice (once for each RHI try) then falls back. The missing piece: engine likely calls D3D12SerializeRootSignature / D3D12GetDebugInterface / D3D12EnableExperimentalFeatures BEFORE creating device. Check earlier in log ===
+[02:29:49.382][tid 8124] Exports: CreateDevice=00007FFB2A0C6B50 GetDebugInterface=00007FFB2A0CF370 GetInterface=00007FFB2A0CF3A0 SerializeRS=00007FFB2A0C9410 SerializeVRS=00007FFB2A0CF440 RSDeser=00007FFB2A0CF1C0 VRSDeser=00007FFB2A0CF250 EnableExp=00007FFB2A0CF2E0
+[02:30:18.853][tid 7112] Exports: CreateDevice=00007FFB2A0C6B50 GetDebugInterface=00007FFB2A0CF370 GetInterface=00007FFB2A0CF3A0 SerializeRS=00007FFB2A0C9410 SerializeVRS=00007FFB2A0CF440 RSDeser=00007FFB2A0CF1C0 VRSDeser=00007FFB2A0CF250 EnableExp=00007FFB2A0CF2E0
+=== count CreateDevice calls total across the log run ===
+4
+

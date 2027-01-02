@@ -1,0 +1,22 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== am I elevated? ===
+user = SNYX-PC\SnyX
+elevated = False
+=== can I write to Win64? ===
+WRITE FAILED: Access to the path 'C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\_writetest.txt' is denied.
+=== ACL ===
+NT SERVICE\TrustedInstaller                   Allow      FullControl
+NT SERVICE\TrustedInstaller                   Allow      268435456
+AUTORIDADE NT\SISTEMA                         Allow      FullControl
+AUTORIDADE NT\SISTEMA                         Allow      268435456
+BUILTIN\Administradores                       Allow      FullControl
+BUILTIN\Administradores                       Allow      268435456
+BUILTIN\Usu�rios                              Allow      ReadAndExecute, Synchronize
+BUILTIN\Usu�rios                              Allow      -1610612736
+PROPRIET�RIO CRIADOR                          Allow      268435456
+AUTORIDADE DE PACOTES DE APLICATIVOS\TODOS OS PACOTES DE APLICATIVOS Allow      ReadAndExecute, Synchronize
+AUTORIDADE DE PACOTES DE APLICATIVOS\TODOS OS PACOTES DE APLICATIVOS Allow      -1610612736
+AUTORIDADE DE PACOTES DE APLICATIVOS\TODOS OS PACOTES DE APLICATIVOS RESTRITOS Allow      ReadAndExecute, Synchronize
+AUTORIDADE DE PACOTES DE APLICATIVOS\TODOS OS PACOTES DE APLICATIVOS RESTRITOS Allow      -1610612736

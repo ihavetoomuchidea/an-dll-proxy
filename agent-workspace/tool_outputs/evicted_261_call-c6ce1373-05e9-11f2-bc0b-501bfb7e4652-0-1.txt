@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t47): created=[], updated=["src/proxy_config.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/proxy_config.cpp' (no re-read needed)]:
+@@ L201..L209 @@
+201:     Log("CONFIG: LogLevel=%d ClampFeatureLevel=%d ClampShaderModel=%d ClampOptions=%d MaxFL=%s MaxSM=0x%X "
+202:         "ZeroUnknown=%d FailUnknown=%d ForceDeviceFL=%d DeviceFL=%s DowngradeOK=%d ForceWARP=%d LogFormatSupport=%d LogAllQueries=%d",
+203:         g_cfg.logLevel,
+204:         (int)g_cfg.clampFeatureLevel, (int)g_cfg.clampShaderModel, (int)g_cfg.clampOptions,
+205:         ConfigFLName(g_cfg.maxFeatureLevel), (unsigned)g_cfg.maxShaderModel,
+206:         (int)g_cfg.zeroUnknownFeatures, (int)g_cfg.failUnknownFeatures,
+207:         (int)g_cfg.forceDeviceCreateLevel, ConfigFLName(g_cfg.deviceCreateLevel),
+208:         (int)g_cfg.downgradeReportSuccess, (int)g_cfg.forceWarp,
+209:         (int)g_cfg.logFormatSupport, (int)g_cfg.logAllQueries);

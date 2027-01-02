@@ -1,0 +1,17 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+copied proxy to C:\Users\SnyX\AppData\Local\Temp\uavtest
+=== REAL System32 d3d11.dll (no proxy) ===
+CreateBuffer failed 0x80070057
+=== PROXY d3d11.dll ===
+CreateBuffer failed 0x80070057
+=== proxy log ===
+[stderr]
+Get-Content : The process cannot access the file 'C:\Users\SnyX\AppData\Local\Temp\uavtest\d3d11_proxy.log' because it 
+is being used by another process.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850379626_78.ps1:81 char:41
++ ...  "$tmp\d3d11_proxy.log") { Get-Content "$tmp\d3d11_proxy.log" | Selec ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ReadError: (C:\Users\SnyX\A...d3d11_proxy.log:String) [Get-Content], IOException
+    + FullyQualifiedErrorId : GetContentReaderIOError,Microsoft.PowerShell.Commands.GetContentCommand

@@ -1,0 +1,26 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `git remote -v; git log --oneline -5; Get-Content .gitignore; gh auth status 2>&1` (exit 1, 6186ms) ---
+origin	https://github.com/ihavetoomuchidea/an-dll-proxy.git (fetch)
+origin	https://github.com/ihavetoomuchidea/an-dll-proxy.git (push)
+83e8ec3 Capture remote LoadLibraryW error in launcher
+f83f8dc Fix launcher remote stub RIP displacements and stack alignment
+b098f91 Match system d3d12 ordinals and fix launcher injection status check
+2bfeea1 Add GUI launcher with bundled d3d12 proxy and full export forwarding
+c76c25f Fix spin cube logging/static CRT and workflow packaging
+build/
+dist/
+*.log
+*.obj
+*.lib
+*.exp
+*.pdb
+gh : The term 'gh' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:176
++ ... t remote -v; git log --oneline -5; Get-Content .gitignore; gh auth st ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (gh:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+

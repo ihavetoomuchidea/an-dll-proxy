@@ -1,0 +1,51 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'L"DisableDebugLayer"' (2 match(es) in 1 file(s)) ---
+src/proxy_config.cpp (2 match(es)):
+    112: { L"FailUnknownFeatures",    L"0"    },
+    113: { L"ForceDeviceCreateLevel", L"0"    },
+    114: { L"DeviceCreateLevel",      L"11_1" },
+    115: { L"DowngradeReportSuccess", L"1"    },
+    116: { L"ForceWARP",              L"0"    },
+  117: { L"DisableDebugLayer",      L"0"    },
+    118: { L"LogFormatSupport",       L"0"    },
+    119: { L"LogAllQueries",          L"0"    },
+    120: { L"D3D11InjectUavOnStructuredBuffers", L"1" },
+    121: { L"D3D11FixRawViewStride",             L"1" },
+    122: { L"D3D11InjectUavOnTextures",          L"0" },
+    144: c.zeroUnknownFeatures = getInt(L"ZeroUnknownFeatures", c.zeroUnknownFeatures ? 1 : 0) != 0;
+    145: c.failUnknownFeatures = getInt(L"FailUnknownFeatures", c.failUnknownFeatures ? 1 : 0) != 0;
+    146: c.forceDeviceCreateLevel = getInt(L"ForceDeviceCreateLevel", c.forceDeviceCreateLevel ? 1 : 0) != 0;
+    147: c.downgradeReportSuccess = getInt(L"DowngradeReportSuccess", c.downgradeReportSuccess ? 1 : 0) != 0;
+    148: c.forceWarp = getInt(L"ForceWARP", c.forceWarp ? 1 : 0) != 0;
+  149: c.disableDebugLayer = getInt(L"DisableDebugLayer", c.disableDebugLayer ? 1 : 0) != 0;
+    150: c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
+    151: c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
+    152: 
+    153: c.d3d11InjectUavOnStructuredBuffers =
+    154: getInt(L"D3D11InjectUavOnStructuredBuffers", c.d3d11InjectUavOnStructuredBuffers ? 1 : 0) != 0;
+
+--- GREP 'L"logAllQueries"' (2 match(es) in 1 file(s)) ---
+src/proxy_config.cpp (2 match(es)):
+    114: { L"DeviceCreateLevel",      L"11_1" },
+    115: { L"DowngradeReportSuccess", L"1"    },
+    116: { L"ForceWARP",              L"0"    },
+    117: { L"DisableDebugLayer",      L"0"    },
+    118: { L"LogFormatSupport",       L"0"    },
+  119: { L"LogAllQueries",          L"0"    },
+    120: { L"D3D11InjectUavOnStructuredBuffers", L"1" },
+    121: { L"D3D11FixRawViewStride",             L"1" },
+    122: { L"D3D11InjectUavOnTextures",          L"0" },
+    123: { L"D3D11TranslateBgraUav",             L"1" },
+    124: { L"D3D11DisableVtableHook",            L"0" },
+    146: c.forceDeviceCreateLevel = getInt(L"ForceDeviceCreateLevel", c.forceDeviceCreateLevel ? 1 : 0) != 0;
+    147: c.downgradeReportSuccess = getInt(L"DowngradeReportSuccess", c.downgradeReportSuccess ? 1 : 0) != 0;
+    148: c.forceWarp = getInt(L"ForceWARP", c.forceWarp ? 1 : 0) != 0;
+    149: c.disableDebugLayer = getInt(L"DisableDebugLayer", c.disableDebugLayer ? 1 : 0) != 0;
+    150: c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
+  151: c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
+    152: 
+    153: c.d3d11InjectUavOnStructuredBuffers =
+    154: getInt(L"D3D11InjectUavOnStructuredBuffers", c.d3d11InjectUavOnStructuredBuffers ? 1 : 0) != 0;
+    155: c.d3d11FixRawViewStride =
+    156: getInt(L"D3D11FixRawViewStride", c.d3d11FixRawViewStride ? 1 : 0) != 0;

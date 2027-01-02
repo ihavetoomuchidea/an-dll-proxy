@@ -97,6 +97,13 @@ bool d3d11DisableVtableHook = false;
     // Caveat: sRGB variants lose their sRGB behaviour, since only the UNORM RGBA format
     // supports typed UAVs on such hardware.
     bool d3d11TranslateBgraUav = true;
+
+// aceQuiet: strip every observable side effect that is not strictly required for the
+// UAV repair. When 1: no crash recorder (no first-in-line VEH), no log file on disk
+// (Log() only reaches OutputDebugStringA), nothing written next to the game exe.
+// Purpose: discriminate whether the embedded anti-cheat reacts to the proxy's
+// instrumentation (VEH hook / log files) rather than to the wrapper objects themselves.
+    int aceQuiet = 0;
 };
 
 // Set once in DllMain so the config loader can locate the ini next to the proxy DLL.

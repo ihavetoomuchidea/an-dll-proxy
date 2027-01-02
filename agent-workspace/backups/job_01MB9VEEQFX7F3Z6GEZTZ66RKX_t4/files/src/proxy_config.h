@@ -1,0 +1,75 @@
+#pragma once
+#include <windows.h>
+#include <d3d12.h>
+#include <d3dcommon.h>
+
+// Runtime configuration loaded from d3d12_proxy.ini (next to the proxy DLL).
+// Goals:
+//   1. Let the user bisect which clamp breaks a specific game WITHOUT rebuilding.
+//   2. Make every decision the proxy takes observable in d3d12_proxy.log.
+struct ProxyConfig {
+    // 0 = errors only, 1 = normal (default), 2 = verbose (every query + raw struct dumps)
+    int logLevel = 1;
+
+    // ---- capability clamps (CheckFeatureSupport) ----
+    bool clampFeatureLevel = true;
+    bool clampShaderModel = true;
+    bool clampOptions = true;
+
+    D3D_FEATURE_LEVEL maxFeatureLevel = D3D_FEATURE_LEVEL_11_1;
+    D3D_SHADER_MODEL maxShaderModel = D3D_SHADER_MODEL_5_1;
+
+    // ---- unsupported feature policy ----
+    // zeroUnknownFeatures: feature the real driver rejects gets a zeroed struct + S_OK
+    //                      (keeps old behaviour: game sees "capability = none").
+    // failUnknownFeatures: same case returns the real failure HRESULT instead.
+    // Exactly one of these should be true; if both false the real hr passes through.
+    bool zeroUnknownFeatures = true;
+    bool failUnknownFeatures = false;
+
+    // ---- device creation ----
+    // forceDeviceCreateLevel: ignore what the game asked for and create at deviceCreateLevel.
+    // downgradeReportSuccess: when the real device could only be created at a lower level,
+    //                         still return S_OK (old behaviour) instead of E_INVALIDARG.
+    bool forceDeviceCreateLevel = false;
+    D3D_FEATURE_LEVEL deviceCreateLevel = D3D_FEATURE_LEVEL_11_1;
+    bool downgradeReportSuccess = true;
+
+    // ---- software rasterizer (WARP) ----
+    // forceWarp: create the device on the Windows Advanced Rasterization Platform.
+    // WARP is a CPU renderer that implements D3D12 FL 12_1 / SM 6.x, so an engine that
+    // requires SM6 can start on hardware that only has FL 11_1. Frame rate will be low.
+    // When enabled, capability clamps are skipped (WARP genuinely supports the higher levels).
+    bool forceWarp = false;
+
+    // ---- extra diagnostics ----
+    bool logFormatSupport = false;  // log every FORMAT_SUPPORT probe (noisy, useful for UAV issues)
+    bool logAllQueries = false;     // log queries that are handled by passthrough
+
+    // Path the config was loaded from (empty if defaults are in use).
+    wchar_t sourcePath[MAX_PATH] = {};
+    bool loadedFromFile = false;
+
+    // ---------------------------------------------------------------------
+    // d3d11 proxy only (no effect on the d3d12 proxy)
+    // ---------------------------------------------------------------------
+    // Each repair targets one specific, provable cause of
+    // "CreateUnorderedAccessView failed with E_INVALIDARG".
+    bool d3d11InjectUavOnStructuredBuffers = true;  // add BIND_UNORDERED_ACCESS to structured buffers
+    bool d3d11FixRawViewStride = true;              // stride 0 -> 4 + ALLOW_RAW_VIEWS for structured buffers
+    bool d3d11InjectUavOnTextures = false;          // add BIND_UNORDERED_ACCESS to UAV-capable textures
+};
+
+// Set once in DllMain so the config loader can locate the ini next to the proxy DLL.
+void ProxyConfigSetModule(HMODULE self);
+
+// Overrides the ini file name (default "d3d12_proxy.ini"). Must be called before the
+// first Cfg() call, i.e. from DllMain of each proxy flavour.
+void ProxyConfigSetIniName(const wchar_t* iniName);
+
+// Loads (or reloads) the config. Safe to call multiple times; the file is cached.
+const ProxyConfig& Cfg();
+
+// Parses "11_1" / "12_0" style strings; returns fallback when unparsable.
+D3D_FEATURE_LEVEL ParseFeatureLevel(const wchar_t* s, D3D_FEATURE_LEVEL fallback);
+D3D_SHADER_MODEL ParseShaderModel(const wchar_t* s, D3D_SHADER_MODEL fallback);

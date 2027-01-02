@@ -1,0 +1,40 @@
+[REQUESTED CONTEXT]
+
+--- FILE: samples/dx12_probe.cpp (lines 234..270; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+234: // ---------------------------------------------------------------------------
+235: static void ProbeD3D11BufferCombos() {
+236:     fprintf(g_log, "\n=== D3D11 buffer misc-flag combos (Broadwell rejection hunt) ===\n");
+237:     if (!g_d3d11) return;
+238: 
+239:     struct { UINT misc; UINT stride; const char* name; } combos[] = {
+240:         { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED,                          4, "structured" },
+241:         { D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS,                     0, "raw" },
+242:         { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED | D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS, 4, "structured+raw" },
+243:     };
+244: '    for (size_t ci = 0; ci < _countof(combos); ++ci) {
+245:         const auto& c = combos[ci];
+246:         D3D11_BUFFER_DESC bd = {};
+247:         bd.ByteWidth = 256;
+248:         bd.Usage = D3D11_USAGE_DEFAULT;
+249:         bd.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
+250:         bd.MiscFlags = c.misc;
+251:         bd.StructureByteStride = c.stride;
+252:         ID3D11Buffer* buf = nullptr;
+253:         HRESULT hr = g_d3d11->CreateBuffer(&bd, nullptr, &buf);
+254:         Step(hr, c.name, nullptr);
+255:         if (SUCCEEDED(hr)) {
+256:             D3D11_UNORDERED_ACCESS_VIEW_DESC uav = {};
+257:             uav.Format = DXGI_FORMAT_UNKNOWN;
+258:             uav.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
+259:             uav.Buffer.NumElements = 64;
+260:             if (c.misc & D3D11_RESOURCE_MISC_BUFFER_STRUCTURED) uav.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_APPEND;
+261:             ID3D11UnorderedAccessView* view = nullptr;
+262:             hr = g_d3d11->CreateUnorderedAccessView(buf, &uav, &view);
+263:             char uavName[64]; sprintf_s(uavName, "%s.uav", c.name); Step(hr, uavName, nullptr);
+264:             if (view) view->Release();
+265:             buf->Release();
+266:         }
+267:     }
+268: }
+269: 
+270: // ---------------------------------------------------------------------------

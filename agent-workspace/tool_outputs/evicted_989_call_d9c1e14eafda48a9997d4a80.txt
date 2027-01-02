@@ -1,0 +1,21 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+--- all clean if no output above ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897363038_320.ps1:13 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   b5a882a..a415aa5  main -> main
+
+head=a415aa5
+BUILD: completed/failure run=53243624552
+2027-01-02T03:43:23.3547045Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(300,31): error C2017: unknown escape sequence [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:43:23.3649286Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(300,32): error C2065: 'n': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:43:23.3771151Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(300,41): error C2146: syntax error: missing ';' before identifier 'IDXGIFactory' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:43:31.4850689Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(300,31): error C2017: unknown escape sequence [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:43:31.4859753Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(300,32): error C2065: 'n': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:43:31.4862361Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(300,41): error C2146: syntax error: missing ';' before identifier 'IDXGIFactory' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]

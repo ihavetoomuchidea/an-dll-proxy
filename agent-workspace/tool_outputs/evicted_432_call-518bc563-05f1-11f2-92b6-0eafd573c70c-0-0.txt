@@ -1,0 +1,40 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+RESULT: CreateBuffer 0x80070057
+[stderr]
+Exception calling "Open" with "4" argument(s): "The process cannot access the file 
+'C:\Users\SnyX\AppData\Local\Temp\uavtest2\d3d11_proxy.log' because it is being used by another process."
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850447250_83.ps1:57 char:1
++ $fs = [IO.File]::Open("$tmp\d3d11_proxy.log", 'Open','Read','ReadWrit ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : IOException
+ 
+New-Object : A constructor was not found. Cannot find an appropriate constructor for type IO.StreamReader.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850447250_83.ps1:58 char:7
++ $sr = New-Object IO.StreamReader($fs); $t = $sr.ReadToEnd(); $sr.Clos ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (:) [New-Object], PSArgumentException
+    + FullyQualifiedErrorId : CannotFindAppropriateCtor,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+You cannot call a method on a null-valued expression.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850447250_83.ps1:58 char:40
++ $sr = New-Object IO.StreamReader($fs); $t = $sr.ReadToEnd(); $sr.Clos ...
++                                        ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+You cannot call a method on a null-valued expression.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850447250_83.ps1:58 char:62
++ ... bject IO.StreamReader($fs); $t = $sr.ReadToEnd(); $sr.Close(); $fs.Cl ...
++                                                       ~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+You cannot call a method on a null-valued expression.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850447250_83.ps1:58 char:75
++ ...  IO.StreamReader($fs); $t = $sr.ReadToEnd(); $sr.Close(); $fs.Close()
++                                                               ~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull

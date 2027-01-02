@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== is d3d11.dll present in exe dir? (crash 13:12 is OLD - predates this run) ==='
+Get-Item "$g\d3d11.dll" -ErrorAction SilentlyContinue | Select Name,Length,LastWriteTime
+'=== how many log lines total this run (13:44) ==='
+(Get-Content "$g\d3d12_proxy.log" | Where-Object { $_ -match '^\[13:4[45]' } | Measure-Object).Count
+'=== final timestamp of run ==='
+Get-Content "$g\d3d12_proxy.log" | ForEach-Object { if ($_ -match '^\[(13:4[45]:[\d.]+)\]') { $Matches[1] } } | Select -Last 1
+'=== what was the last COMMAND beyond CheckFeatureSupport? search for CreateCommandQueue/CreateSwapChain/PSO in 13:44 run ==='
+Select-String -Path "$g\d3d12_proxy.log" -Pattern '^\[13:44:[\d.]+\].*(CreateCommandQueue|CreateSwapChain|CreateCommandList|CreatePSO|PipelineState|RootSignature|CreateCommandAllocator|CreateFence|CreateDescriptorHeap)' | Select -Last 10 | ForEach-Object Line` (exit 0, 5211ms) ---
+=== is d3d11.dll present in exe dir? (crash 13:12 is OLD - predates this run) ===
+=== how many log lines total this run (13:44) ===
+4176
+=== final timestamp of run ===
+13:44:40.877
+=== what was the last COMMAND beyond CheckFeatureSupport? search for CreateCommandQueue/CreateSwapChain/PSO in 13:44 run ===
+

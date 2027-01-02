@@ -1,0 +1,15 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$test='C:\Users\SnyX\Desktop\dllproxy-test'
+Get-Content "$test\d3d12_proxy.log" | Select -Skip 30 -First 40` (exit 0, 3780ms) ---
+[11:59:36.996][tid 7096] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[11:59:36.998][tid 7096] CheckFeatureSupport(D3D12_OPTIONS, size=60) -> hr=0x00000000
+[11:59:37.002][tid 7096]   in : 0000001C 00000000 00000000 
+[11:59:37.002][tid 7096] CheckFeatureSupport(FORMAT_SUPPORT, fmt=28, size=12) -> hr=0x00000000 support1=0x03FCD3F3 support2=0x000002C0
+[11:59:37.005][tid 7096]   in : 0000001C 00000000 00000000 
+[11:59:37.005][tid 7096] CheckFeatureSupport(FORMAT_SUPPORT, fmt=28, size=12) -> hr=0x00000000 support1=0x03FCD3F3 support2=0x000002C0
+[11:59:37.007][tid 7096]   in : 0000001C 00000000 00000000 
+[11:59:37.007][tid 7096] CheckFeatureSupport(FORMAT_SUPPORT, fmt=28, size=12) -> hr=0x00000000 support1=0x03FCD3F3 support2=0x000002C0
+[11:59:37.007][tid 7096]   in : 0000001C 00000000 00000000 
+[11:59:37.009][tid 7096] CheckFeatureSupport(FORMAT_SUPPORT, fmt=28, size=12) -> hr=0x00000000 support1=0x03FCD3F3 support2=0x000002C0
+

@@ -1,0 +1,29 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src_d3d11/uav_hook.cpp': expected lines not found:
+    HRESULT hr = g_origCreateRTV(self, resource, useDesc, outView);
+    if (SUCCEEDED(hr)) return hr;
+--- ACTUAL DISK LINES AROUND L652 (use these exact lines to retry apply_patch without extra read_file) ---
+640:                     Log("CreateUnorderedAccessView FIX: null desc on a translated texture -> explicit "
+641:                         "RGBA (format %u) descriptor", (unsigned)translatedDesc.Format);
+642:                 }
+643:             }
+644:         }
+645:     }
+646: 
+647:     // Snapshot the desc: it is caller-owned and the failure path needs it.
+648:     D3D11_UNORDERED_ACCESS_VIEW_DESC snap{};
+649:     const bool haveDesc = (useDesc != nullptr);
+650:     if (haveDesc) snap = *useDesc;
+651: 
+652:     HRESULT hr = g_origCreateUAV(self, resource, useDesc, outView);
+653:     const ProxyConfig& cfg = Cfg();
+654:     if (FAILED(hr)) TraceCall("CreateUAV FAILED hr=0x%08X fmt=%u dim=%u",
+655:                               (unsigned)hr,
+656:                               haveDesc ? (unsigned)snap.Format : 0u,
+657:                               haveDesc ? (unsigned)snap.ViewDimension : 0u);
+658:     if (SUCCEEDED(hr)) return hr;
+659: 
+660:     if (cfg.logLevel >= 1) {
+661:         Log("CreateUnorderedAccessView FAILED hr=0x%08X", (unsigned)hr);
+662:         if (!haveDesc) {
+663:             Log("    view desc: <null> (view over the resource's default format/dimension)");
+664:         } else {

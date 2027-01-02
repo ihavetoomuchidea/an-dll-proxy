@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t3): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L181..L189 @@
+181:     RESOLVE_THUNK(GetBehaviorValue);
+182:     RESOLVE_THUNK(SetAppCompatStringPointer);
+183: }
+184: 
+185: // WARP (Windows Advanced Rasterization Platform) is the D3D12 software rasterizer.
+186: // It implements FL 12_1 / SM 6.x in software, which is the only way an SM6 engine can
+187: // run on a GPU that tops out at 11_1. Resolved once per process.
+188: static IUnknown* ResolveWarpAdapter() {
+189:     static IUnknown* s_warp = nullptr;

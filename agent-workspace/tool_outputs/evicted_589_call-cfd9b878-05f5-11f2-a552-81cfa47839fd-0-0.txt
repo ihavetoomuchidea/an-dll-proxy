@@ -1,0 +1,62 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== cef3.log FULL (2998 bytes) ===
+[5748:3964:0101/221032.231:WARNING:chrome_main_delegate.cc(745)] This is Chrome version 128.0.6613.138 (not a warning)
+[5748:3964:0101/221032.757:WARNING:account_consistency_mode_manager.cc(77)] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[7848:4280:0101/221032.918:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_surface
+[7848:4280:0101/221032.918:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_win32_surface
+[7848:4280:0101/221032.918:ERROR:angle_platform_impl.cc(44)] Display.cpp:1083 (egl::Display::initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.920:ERROR:gl_display.cc(497)] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.920:ERROR:gl_display.cc(767)] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED
+[7848:4280:0101/221032.920:ERROR:gl_display.cc(801)] Initialization of all EGL display types failed.
+[7848:4280:0101/221032.920:ERROR:gl_initializer_win.cc(135)] GLDisplayEGL::Initialize failed.
+[7848:4280:0101/221032.949:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_surface
+[7848:4280:0101/221032.949:ERROR:angle_platform_impl.cc(44)] vk_renderer.cpp:180 (rx::vk::(anonymous namespace)::VerifyExtensionsPresent): Extension not supported: VK_KHR_win32_surface
+[7848:4280:0101/221032.951:ERROR:angle_platform_impl.cc(44)] Display.cpp:1083 (egl::Display::initialize): ANGLE Display::initialize error 0: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.951:ERROR:gl_display.cc(497)] EGL Driver message (Critical) eglInitialize: Internal Vulkan error (-7): A requested extension is not supported, in ..\..\third_party\angle\src\libANGLE\renderer\vulkan\vk_renderer.cpp, rx::vk::Renderer::enableInstanceExtensions:1780.
+[7848:4280:0101/221032.951:ERROR:gl_display.cc(767)] eglInitialize SwANGLE failed with error EGL_NOT_INITIALIZED
+[7848:4280:0101/221032.951:ERROR:gl_display.cc(801)] Initialization of all EGL display types failed.
+[7848:4280:0101/221032.951:ERROR:gl_initializer_win.cc(135)] GLDisplayEGL::Initialize failed.
+[7848:4280:0101/221032.953:ERROR:viz_main_impl.cc(166)] Exiting GPU process due to errors during initialization
+
+=== launcher logs ===
+
+P                                                                                                Length LastWriteTime  
+-                                                                                                ------ -------------  
+\Silver Palace\SilverPalace\Binaries\Win64\appsflyer_info.txt                                        41 1/1/2027       
+                                                                                                        9:57:35 PM     
+\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.log                                        65702 1/1/2027       
+                                                                                                        10:10:33 PM    
+\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798851456.log            224 1/1/2027       
+                                                                                                        9:57:36 PM     
+\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798851754.log            224 1/1/2027       
+                                                                                                        10:02:34 PM    
+\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798852233.log            224 1/1/2027       
+                                                                                                        10:10:33 PM    
+\Silver Palace\SilverPalace\Saved\Logs\Automation-backup-2027.01.02-00.57.35.log                      3 1/1/2027       
+                                                                                                        9:57:35 PM     
+\Silver Palace\SilverPalace\Saved\Logs\Automation-backup-2027.01.02-01.02.34.log                      3 1/1/2027       
+                                                                                                        10:02:34 PM    
+\Silver Palace\SilverPalace\Saved\Logs\Automation.log                                                 3 1/1/2027       
+                                                                                                        10:10:33 PM    
+\Silver Palace\SilverPalace\Saved\Logs\cef3-backup-2027.01.02-00.57.35.log                          304 1/1/2027       
+                                                                                                        9:57:35 PM     
+\Silver Palace\SilverPalace\Saved\Logs\cef3-backup-2027.01.02-01.02.33.log                          304 1/1/2027       
+                                                                                                        10:02:33 PM    
+\Silver Palace\SilverPalace\Saved\Logs\cef3.log                                                    2998 1/1/2027       
+                                                                                                        10:10:32 PM    
+\Silver Palace\SilverPalace\Saved\Logs\netsilver_20270101.log                                         0 1/1/2027       
+                                                                                                        9:57:35 PM     
+\Silver Palace\SilverPalace\Saved\webcache_6613\Default\Extension Rules\000003.log                  228 1/1/2027       
+                                                                                                        10:10:32 PM    
+\Silver Palace\SilverPalace\Saved\webcache_6613\Default\Extension Scripts\000003.log                114 1/1/2027       
+                                                                                                        10:10:32 PM    
+\Silver Palace\SilverPalace\Saved\webcache_6613\Default\Local Storage\leveldb\000003.log              0 1/1/2027       
+                                                                                                        9:57:35 PM     
+\Silver Palace\SilverPalace\Saved\webcache_6613\Default\Site Characteristics Database\000003.log     40 1/1/2027       
+                                                                                                        9:57:35 PM     
+\Silver Palace\SilverPalace\Saved\webcache_6613\Default\Sync Data\LevelDB\000003.log                 46 1/1/2027       
+                                                                                                        9:57:35 PM     
+\Silver Palace\ReadMe.txt                                                                           253 1/1/2027       
+                                                                                                        9:51:11 PM

@@ -1,0 +1,55 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/d3d11_pfn.inc (lines 1..52; 52 lines) ---
+1: // Storage for the resolved System32\d3d11.dll export pointers. The MASM thunks in
+2: // d3d11_thunks.asm reference these symbols directly, one indirect jump each.
+3: #pragma once
+4: 
+5: extern "C" PVOID g_pfnCreateDirect3D11DeviceFromDXGIDevice = nullptr;
+6: extern "C" PVOID g_pfnCreateDirect3D11SurfaceFromDXGISurface = nullptr;
+7: extern "C" PVOID g_pfnD3D11CoreCreateDevice = nullptr;
+8: extern "C" PVOID g_pfnD3D11CoreCreateLayeredDevice = nullptr;
+9: extern "C" PVOID g_pfnD3D11CoreGetLayeredDeviceSize = nullptr;
+10: extern "C" PVOID g_pfnD3D11CoreRegisterLayers = nullptr;
+11: extern "C" PVOID g_pfnD3D11CreateDeviceForD3D12 = nullptr;
+12: extern "C" PVOID g_pfnD3D11On12CreateDevice = nullptr;
+13: extern "C" PVOID g_pfnD3DKMTCloseAdapter = nullptr;
+14: extern "C" PVOID g_pfnD3DKMTCreateAllocation = nullptr;
+15: extern "C" PVOID g_pfnD3DKMTCreateContext = nullptr;
+16: extern "C" PVOID g_pfnD3DKMTCreateDevice = nullptr;
+17: extern "C" PVOID g_pfnD3DKMTCreateSynchronizationObject = nullptr;
+18: extern "C" PVOID g_pfnD3DKMTDestroyAllocation = nullptr;
+19: extern "C" PVOID g_pfnD3DKMTDestroyContext = nullptr;
+20: extern "C" PVOID g_pfnD3DKMTDestroyDevice = nullptr;
+21: extern "C" PVOID g_pfnD3DKMTDestroySynchronizationObject = nullptr;
+22: extern "C" PVOID g_pfnD3DKMTEscape = nullptr;
+23: extern "C" PVOID g_pfnD3DKMTGetContextSchedulingPriority = nullptr;
+24: extern "C" PVOID g_pfnD3DKMTGetDeviceState = nullptr;
+25: extern "C" PVOID g_pfnD3DKMTGetDisplayModeList = nullptr;
+26: extern "C" PVOID g_pfnD3DKMTGetMultisampleMethodList = nullptr;
+27: extern "C" PVOID g_pfnD3DKMTGetRuntimeData = nullptr;
+28: extern "C" PVOID g_pfnD3DKMTGetSharedPrimaryHandle = nullptr;
+29: extern "C" PVOID g_pfnD3DKMTLock = nullptr;
+30: extern "C" PVOID g_pfnD3DKMTOpenAdapterFromHdc = nullptr;
+31: extern "C" PVOID g_pfnD3DKMTOpenResource = nullptr;
+32: extern "C" PVOID g_pfnD3DKMTPresent = nullptr;
+33: extern "C" PVOID g_pfnD3DKMTQueryAdapterInfo = nullptr;
+34: extern "C" PVOID g_pfnD3DKMTQueryAllocationResidency = nullptr;
+35: extern "C" PVOID g_pfnD3DKMTQueryResourceInfo = nullptr;
+36: extern "C" PVOID g_pfnD3DKMTRender = nullptr;
+37: extern "C" PVOID g_pfnD3DKMTSetAllocationPriority = nullptr;
+38: extern "C" PVOID g_pfnD3DKMTSetContextSchedulingPriority = nullptr;
+39: extern "C" PVOID g_pfnD3DKMTSetDisplayMode = nullptr;
+40: extern "C" PVOID g_pfnD3DKMTSetDisplayPrivateDriverFormat = nullptr;
+41: extern "C" PVOID g_pfnD3DKMTSetGammaRamp = nullptr;
+42: extern "C" PVOID g_pfnD3DKMTSetVidPnSourceOwner = nullptr;
+43: extern "C" PVOID g_pfnD3DKMTUnlock = nullptr;
+44: extern "C" PVOID g_pfnD3DKMTWaitForSynchronizationObject = nullptr;
+45: extern "C" PVOID g_pfnD3DKMTWaitForVerticalBlankEvent = nullptr;
+46: extern "C" PVOID g_pfnD3DPerformance_BeginEvent = nullptr;
+47: extern "C" PVOID g_pfnD3DPerformance_EndEvent = nullptr;
+48: extern "C" PVOID g_pfnD3DPerformance_GetStatus = nullptr;
+49: extern "C" PVOID g_pfnD3DPerformance_SetMarker = nullptr;
+50: extern "C" PVOID g_pfnEnableFeatureLevelUpgrade = nullptr;
+51: extern "C" PVOID g_pfnOpenAdapter10 = nullptr;
+52: extern "C" PVOID g_pfnOpenAdapter10_2 = nullptr;

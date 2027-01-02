@@ -1,0 +1,44 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 500..540; 0.03 MB, use start_line/end_line or byte_offset to read more) ---
+500: 
+501: extern "C" HRESULT WINAPI Proxy_D3D12GetInterface(REFCLSID rclsid, REFIID riid, void** ppvDebug) {
+502:     EnsureInit(); Log("D3D12GetInterface called");
+503:     if (!g_real_D3D12GetInterface) return E_NOINTERFACE;
+504:     HRESULT hr = g_real_D3D12GetInterface(rclsid, riid, ppvDebug);
+505:     Log("  -> 0x%08X", (unsigned)hr);
+506:     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppvDebug);
+507:     return hr;
+508: }
+509: 
+510: extern "C" HRESULT WINAPI Proxy_D3D12EnableExperimentalFeatures(
+511:     UINT NumFeatures, const IID* pIIDs, void* pConfigurationStructs, UINT* pConfigurationStructSizes) {
+512:     EnsureInit(); Log("D3D12EnableExperimentalFeatures called (NumFeatures=%u)", NumFeatures);
+513:     if (!g_real_D3D12EnableExperimentalFeatures) return E_NOINTERFACE;
+514:     HRESULT hr = g_real_D3D12EnableExperimentalFeatures(NumFeatures, pIIDs, pConfigurationStructs, pConfigurationStructSizes);
+515:     Log("  -> 0x%08X", (unsigned)hr); return hr;
+516: }
+517: 
+518: extern "C" HRESULT WINAPI Proxy_D3D12CreateVersionedRootSignatureDeserializer(
+519:     LPCVOID pSrcData, SIZE_T SrcDataSizeInBytes, REFIID pRootSignatureDeserializerInterface, void** ppRootSignatureDeserializer) {
+520:     EnsureInit();
+521:     if (!g_real_D3D12CreateVersionedRootSignatureDeserializer) return E_NOINTERFACE;
+522:     return g_real_D3D12CreateVersionedRootSignatureDeserializer(pSrcData, SrcDataSizeInBytes, pRootSignatureDeserializerInterface, ppRootSignatureDeserializer);
+523: }
+524: 
+525: // Agility SDK (D3D12Core.dll) exports this. When used as D3D12Core proxy, we must forward it.
+526: extern "C" UINT WINAPI Proxy_D3D12SDKVersion() {
+527:     EnsureInit();
+528:     if (!g_realD3D12) return 0;
+529:     typedef UINT(WINAPI* PFN)();
+530:     auto fn = (PFN)GetProcAddress(g_realD3D12, "D3D12SDKVersion");
+531:     if (!fn) {
+532:         Log("D3D12SDKVersion not found in real dll");
+533:         return 0;
+534:     }
+535:     UINT v = fn();
+536:     Log("D3D12SDKVersion -> %u", v);
+537:     return v;
+538: }
+539: 
+540: // Marker export so the launcher can verify it picked up our proxy DLL.

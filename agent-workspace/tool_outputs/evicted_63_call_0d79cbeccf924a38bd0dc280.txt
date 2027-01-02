@@ -1,0 +1,20 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'crash_recorder.cpp' (1 match(es) in 1 file(s)) ---
+CMakeLists.txt (1 match(es)):
+    68: src_d3d11/uav_hook.cpp
+  69: src_d3d11/crash_recorder.cpp
+    70: src/proxy_config.cpp
+
+--- GREP 'src_d3d11' (5 match(es) in 1 file(s)) ---
+CMakeLists.txt (5 match(es)):
+    12: set(EXTRA_THUNKS src/extra_thunks.asm)
+  13: set(D3D11_THUNKS src_d3d11/d3d11_thunks.asm)
+    14: else()
+    66: add_library(proxy_d3d11 SHARED
+  67: src_d3d11/proxy_d3d11.cpp
+  68: src_d3d11/uav_hook.cpp
+  69: src_d3d11/crash_recorder.cpp
+    70: src/proxy_config.cpp
+  71: src_d3d11/d3d11.def
+    72: ${D3D11_THUNKS}

@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBAFDQ9EE6GN3XAHPPEPAA77_t3): created=[], updated=["src_d3d11/proxy_d3d11.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/proxy_d3d11.cpp' (no re-read needed)]:
+@@ L450..L458 @@
+450: 
+451:     HRESULT hr = g_realD3D11CreateDeviceAndSwapChain(
+452:         useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags, requestLevels, requestCount, SDKVersion,
+453:         pSwapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppImmediateContext);
+454:     TraceCall("D3D11CreateDeviceAndSwapChain exit hr=0x%08X sc=%p dev=%p ctx=%p",
+455:               (unsigned)hr,
+456:               (ppSwapChain && *ppSwapChain) ? (void*)*ppSwapChain : nullptr,
+457:               (ppDevice && *ppDevice) ? (void*)*ppDevice : nullptr,
+458:               (ppImmediateContext && *ppImmediateContext) ? (void*)*ppImmediateContext : nullptr);

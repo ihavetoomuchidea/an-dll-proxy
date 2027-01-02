@@ -1,0 +1,24 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798899104236_348.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   dbe6806..8e9fa2a  main -> main
+
+head=8e9fa2a
+BUILD: completed/failure run=53246541486
+2027-01-02T04:12:38.0379275Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(478,31): error C3668: 'w12::WrappedDevice::GetDevice': method with override specifier 'override' did not override any base class methods [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:12:38.0415356Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(474,9): error C3861: 'SetOwner': identifier not found [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:12:38.0854099Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(478,31): error C3668: 'w12::WrappedDevice::GetDevice': method with override specifier 'override' did not override any base class methods [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T04:12:38.0857699Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(474,9): error C3861: 'SetOwner': identifier not found [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T04:12:39.4904961Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(478,31): error C3668: 'w12::WrappedDevice::GetDevice': method with override specifier 'override' did not override any base class methods [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:12:39.4911034Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(474,9): error C3861: 'SetOwner': identifier not found [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:12:39.4912598Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(478,31): error C3668: 'w12::WrappedDevice::GetDevice': method with override specifier 'override' did not override any base class methods [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T04:12:39.4913902Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(474,9): error C3861: 'SetOwner': identifier not found [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+[stderr]
+warning: in the working copy of 'src/wrapper_d3d12on11.cpp', LF will be replaced by CRLF the next time Git touches it

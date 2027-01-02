@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBBF2SZ0KWKYVJGWYW3GCW6B_t12): created=[], updated=["samples/dx12_stress.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L261..L269 @@
+261: 
+262:         ID3D12CommandList* lists[] = { g_cl };
+263:         g_q->ExecuteCommandLists(1, lists);
+264:         {
+265:             const HRESULT phr = g_sc->Present(1, 0);
+266:             if (phr == DXGI_ERROR_DEVICE_REMOVED || phr == DXGI_ERROR_DEVICE_RESET) {
+267:                 Logf("WARP device removed/reset at frame %u (hr=0x%08X) - aborting burn",
+268:                      frames, (unsigned)phr);
+269:                 running = false;

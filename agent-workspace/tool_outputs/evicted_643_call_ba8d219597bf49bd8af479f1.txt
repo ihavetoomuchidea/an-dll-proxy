@@ -1,0 +1,36 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 1108..1140; 0.05 MB, use start_line/end_line or byte_offset to read more) ---
+1108:     Log("hook: fail-log wrappers installed on device slots 10..33 (excl. 14)");
+1109: }
+1110: 
+1111: void InstallD3D11DeviceHook(ID3D11Device* device) {
+1112:     if (!device) return;
+1113:     std::lock_guard<std::mutex> lock(g_hookMutex);
+1114: 
+1115:     if (Cfg().d3d11DisableVtableHook) {
+1116:         Log("hook: vtable patching disabled by config (pure forwarder mode); "
+1117:             "UAV repairs are inactive");
+1118:         return;
+1119:     }
+1120: 
+1121:     void*** obj = reinterpret_cast<void***>(device);
+1122:     void** vtable = *obj;
+1123:     if (!vtable) return;
+1124: 
+1125:     // Only slot pointer writes are needed, so patch the real vtable instead of replacing it
+1126:     // with a private copy. A copy requires knowing the vtable length, and ID3D11Device's
+1127:     // vtable is far longer than the 43 entries its C++ interface declares: it also carries
+1128:     // ID3D11Device1..5 plus internal entries (measured: >= 90 contiguous slots on
+1129:     // Windows 11 26100). A short copy leaves the tail holding heap garbage, so any call to
+1130:     // a slot past the copy jumps to an invalid address - an EXCEPTION_ACCESS_VIOLATION far
+1131:     // from the real cause. Patching in place has no length assumption at all.
+1132:     if (g_patchedVtable == vtable) return;
+1133: 
+1134:     const SIZE_T bytes = sizeof(void*) * kVtableSlots;
+1135:     DWORD oldProtect = 0;
+1136:     if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) {
+1137:         Log("hook: VirtualProtect failed (%lu) - device left unhooked", GetLastError());
+1138:         return;
+1139:     }
+1140: 

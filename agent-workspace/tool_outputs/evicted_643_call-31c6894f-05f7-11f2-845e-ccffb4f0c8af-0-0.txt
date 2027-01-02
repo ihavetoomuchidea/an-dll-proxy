@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t9): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L316..L324 @@
+316:     if (!desc) return g_origCreateBuffer(self, desc, initialData, outBuffer);
+317: 
+318:     const ProxyConfig& cfg = Cfg();
+319:     D3D11_BUFFER_DESC d = *desc;
+320:     bool changed = false;
+321:     char binds[192], misc[192];
+322: 
+323:     // Repair 1: a structured buffer with StructureByteStride == 0 is rejected by D3D11 at
+324:     // creation time, so no UAV of any kind could ever be created on it. Give it a legal
+@@ L502..L510 @@
+502: 
+503:     D3D11_TEXTURE2D_DESC d = *desc;
+504:     bool changed = false;
+505: 
+506:     if (ShouldTranslateResourceFormat(d.BindFlags, d.Format) && d.SampleDesc.Count <= 1) {
+507:         Log("CreateTexture2D FIX: format %u (BGRA) -> %u (RGBA) so a typed UAV is possible "
+508:             "(%ux%u, UAV bind present)", (unsigned)d.Format, (unsigned)TranslatedResourceFormat(),
+509:             d.Width, d.Height);
+510:         d.Format = TranslatedResourceFormat();

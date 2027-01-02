@@ -1,0 +1,79 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 860..935; 0.05 MB, use start_line/end_line or byte_offset to read more) ---
+860:                     "(d3d11InjectUavOnStructuredBuffers only covers structured buffers)");
+861:             }
+862:             buffer->Release();
+863:         } else {
+864:             ID3D11Texture2D* tex = nullptr;
+865:             if (SUCCEEDED(resource->QueryInterface(IID_PPV_ARGS(&tex))) && tex) {
+866:                 D3D11_TEXTURE2D_DESC td{};
+867:                 tex->GetDesc(&td);
+868:                 if ((td.BindFlags & D3D11_BIND_UNORDERED_ACCESS) == 0) {
+869:                     Log("    VERDICT: texture was created without D3D11_BIND_UNORDERED_ACCESS. "
+870:                         "Enable d3d11InjectUavOnTextures to add it at creation time.");
+871:                 } else if (viewSupportKnown &&
+872:                            (viewSupport & D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW) == 0) {
+873:                     // The resource is UAV-capable, so the only remaining cause is the format.
+874:                     Log("    VERDICT: the resource has UAV bind permission, but the driver does not "
+875:                         "support typed UAV views for the VIEW format %u. "
+876:                         "CheckFormatSupport(%u) = 0x%X, typedUAV=NO.",
+877:                         (unsigned)snap.Format, (unsigned)snap.Format, viewSupport);
+878:                     Log("    This is a driver capability limit, not a descriptor mistake: no proxy can "
+879:                         "add typed UAV support for a format the driver rejects. Options, in order:");
+880:                     Log("      1. ForceWARP=1 in d3d11_proxy.ini - the software rasterizer does "
+881:                         "support typed UAVs for this format (verified on this machine), at heavy "
+882:                         "CPU cost.");
+883:                     Log("      2. Update the GPU driver; older drivers lack BGRA typed UAV support "
+884:                         "that newer ones expose.");
+885:                 }
+886:                 tex->Release();
+887:             }
+888:         }
+889:     }
+890:     return hr;
+891: }
+892: 
+893: // Views other than UAVs must also follow the translation, otherwise the engine would ask
+894: // for a BGRA view on an RGBA texture and get E_INVALIDARG.
+895: static HRESULT STDMETHODCALLTYPE Hook_CreateShaderResourceView(
+896:     ID3D11Device* self, ID3D11Resource* resource,
+897:     const D3D11_SHADER_RESOURCE_VIEW_DESC* desc, ID3D11ShaderResourceView** outView)
+898: {
+899:     if (!g_origCreateSRV) return E_FAIL;
+900:     D3D11_SHADER_RESOURCE_VIEW_DESC translated{};
+901:     const D3D11_SHADER_RESOURCE_VIEW_DESC* useDesc = desc;
+902:     TraceCall("CreateSRV res=%p desc=%s fmt=%u",
+903:               (void*)resource, desc ? "given" : "null",
+904:               desc ? (unsigned)desc->Format : 0u);
+905:     if (desc && resource) {
+906:         const DXGI_FORMAT fmt = TranslateViewFormatForResource(self, resource, desc->Format, "ShaderResource");
+907:         if (fmt != desc->Format) {
+908:             translated = *desc;
+909:             translated.Format = fmt;
+910:             useDesc = &translated;
+911:         }
+912:     }
+913:     const HRESULT hr = g_origCreateSRV(self, resource, useDesc, outView);
+914:     TraceCall("CreateSRV exit hr=0x%08X out=%p", (unsigned)hr,
+915:               outView ? (void*)*outView : nullptr);
+916:     return hr;
+917: }
+918: 
+919: static HRESULT STDMETHODCALLTYPE Hook_CreateRenderTargetView(
+920:     ID3D11Device* self, ID3D11Resource* resource,
+921:     const D3D11_RENDER_TARGET_VIEW_DESC* desc, ID3D11RenderTargetView** outView)
+922: {
+923:     if (!g_origCreateRTV) return E_FAIL;
+924:     D3D11_RENDER_TARGET_VIEW_DESC translated{};
+925:     const D3D11_RENDER_TARGET_VIEW_DESC* useDesc = desc;
+926:     TraceCall("CreateRTV res=%p desc=%s fmt=%u",
+927:               (void*)resource, desc ? "given" : "null",
+928:               desc ? (unsigned)desc->Format : 0u);
+929:     if (desc && resource) {
+930:         const DXGI_FORMAT fmt = TranslateViewFormatForResource(self, resource, desc->Format, "RenderTarget");
+931:         if (fmt != desc->Format) {
+932:             translated = *desc;
+933:             translated.Format = fmt;
+934:             useDesc = &translated;
+935:         }

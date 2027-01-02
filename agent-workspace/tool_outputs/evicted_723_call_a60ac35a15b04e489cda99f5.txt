@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+CLEAN
+=== exe dir d3d11 files now ===
+
+Name                 Length
+----                 ------
+d3d11_proxy-208.log   52134
+d3d11_proxy-2344.log  52137
+d3d11_proxy-2768.log   1281
+d3d11_proxy-3040.log  49691
+d3d11_proxy-3204.log  65734
+d3d11_proxy-3224.log  52221
+d3d11_proxy-3812.log   1707
+d3d11_proxy-3880.log  52137
+d3d11_proxy-4036.log  52137
+d3d11_proxy-4596.log  52221
+d3d11_proxy-5456.log  52137
+d3d11_proxy-5704.log  48795
+d3d11_proxy-6224.log  52221
+d3d11_proxy-6600.log   2648
+d3d11_proxy-6988.log  52137
+d3d11_proxy-7040.log  52221
+d3d11_proxy-7044.log  52221
+d3d11_proxy-7348.log   1707
+d3d11_proxy-7840.log  52221
+d3d11_proxy-7880.log  52221
+d3d11_proxy.log       65702

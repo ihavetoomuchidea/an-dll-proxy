@@ -1,0 +1,35 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== log file state ===
+size=1724  lastWrite=01/01/2027 21:50:40
+first line: [21:50:40.427] === d3d11 proxy loaded; log file: C:\Users\SnyX\AppData\Local\d3d11_proxy.log ===
+line count: 17
+=== has the GAME actually run since install? ===
+
+P                                                                                                   Length LastWriteTim
+                                                                                                           e           
+-                                                                                                   ------ ------------
+\Binaries\Win64\d3d11_proxy.ini                                                                        241 1/1/2027    
+                                                                                                           9:50:22 PM  
+\Binaries\Win64\d3d11_proxy.log                                                                      47733 1/1/2027    
+                                                                                                           9:51:34 PM  
+\Saved\Config\CrashReportClient\UECC-Windows-2E50208342051EFB46F58FBE62D2423F\CrashReportClient.ini    188 1/1/2027    
+                                                                                                           9:44:56 PM  
+\Saved\Config\CrashReportClient\UECC-Windows-B0B67B0249320286371E15AF42D9EFE1\CrashReportClient.ini    188 1/1/2027    
+                                                                                                           9:51:33 PM  
+\Saved\Config\Windows\Engine.ini                                                                       728 1/1/2027    
+                                                                                                           9:50:23 PM  
+\Saved\Crashes\UECC-Windows-2E50208342051EFB46F58FBE62D2423F_0000\CrashReportClient.ini                188 1/1/2027    
+                                                                                                           9:44:58 PM  
+\Saved\Crashes\UECC-Windows-B0B67B0249320286371E15AF42D9EFE1_0000\CrashReportClient.ini                188 1/1/2027    
+                                                                                                           9:51:34 PM  
+
+
+=== was the game exe launched recently? ===
+exe LastAccess=01/01/2027 19:28:19
+
+  Id ProcessName                StartTime          
+  -- -----------                ---------          
+5864 SilverPalaceLauncherGlobal 1/1/2027 4:32:16 PM
+2412 SilverPalaceMonitorGlobal  1/1/2027 4:32:16 PM

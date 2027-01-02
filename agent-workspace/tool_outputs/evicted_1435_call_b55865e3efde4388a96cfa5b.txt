@@ -1,0 +1,61 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== device_hook.cpp structure ===
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <d3d12.h>
+#include <d3dcommon.h>
+#include <mutex>
+#include <cstring>
+#include <cstdint>
+#include <cstddef>
+#include <cstdio>
+
+#include "device_hook.h"
+#include "proxy_config.h"
+
+// logging from dllmain.cpp
+void Log(const char* fmt, ...);
+const char* FeatureName(D3D12_FEATURE f);
+const char* FLName(D3D_FEATURE_LEVEL fl);
+
+// Typedef for ID3D12Device::CheckFeatureSupport
+// (thiscall-like on MSVC x64 is just normal calling convention; first arg is this)
+typedef HRESULT(STDMETHODCALLTYPE* PFN_CheckFeatureSupport)(ID3D12Device* self, D3D12_FEATURE Feature, void* pFeatureSupportData, UINT FeatureSupportDataSize);
+
+static std::mutex g_hookMutex;
+static PFN_CheckFeatureSupport g_originalCheckFeatureSupport = nullptr;
+static void** g_patchedSlot = nullptr;
+static void* g_patchedOriginalValue = nullptr;
+
+static D3D_FEATURE_LEVEL ClampFeatureLevel(D3D_FEATURE_LEVEL fl) {
+    // Anything above the configured max (default 11_1) is clamped down to it.
+    // Numeric values: 11_0=0xb000, 11_1=0xb100, 12_0=0xc000, 12_1=0xc100, 12_2=0xc200
+    // WARP genuinely provides 12_1 in software, so clamping there would only hurt.
+    if (Cfg().forceWarp) return fl;
+    const D3D_FEATURE_LEVEL maxFL = Cfg().maxFeatureLevel;
+    if (fl > maxFL) return maxFL;
+    return fl;
+}
+
+static D3D_SHADER_MODEL ClampShaderModel(D3D_SHADER_MODEL sm) {
+    const D3D_SHADER_MODEL maxSM = Cfg().maxShaderModel;
+    if (sm > maxSM) return maxSM;
+    return sm;
+}
+
+// Verbose diagnostics: log a raw buffer as 32-bit words so a single run is enough
+// to reconstruct exactly what the driver reported before/after clamping.
+static void DumpWords(const char* tag, const void* p, UINT sz) {
+    if (Cfg().logLevel < 2 || !p || sz == 0) return;
+    const unsigned* w = reinterpret_cast<const unsigned*>(p);
+    const UINT count = sz / 4;
+    char line[512] = {};
+=== Does dllmain have an adapter hook? ===
+244: IDXGIAdapter* warp = nullptr;
+245: hr = factory4->EnumWarpAdapter(__uuidof(IDXGIAdapter), (void**)&warp);
+400: static void MaybeHookDevice(REFIID /*riid*/, void** ppDevice) {
+463: MaybeHookDevice(riid, ppDevice);
+497: if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppDevice);
+549: if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppvDebug);

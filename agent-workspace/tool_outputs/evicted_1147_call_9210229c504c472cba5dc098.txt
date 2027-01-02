@@ -1,0 +1,19 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== check engine actually has Vulkan device creation: search exe for vkCreateInstance / vulkan-1.dll (ASCII+UTF16) ==='
+$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+$fs=[IO.File]::OpenRead("$g\SilverPalaceClient-Win64-Shipping.exe")
+$buf=New-Object byte[] (4MB); $hits=@{}
+$needles=@{ 'vkCreateInstance_a'='vkCreateInstance'; 'vulkan1dll_a'='vulkan-1.dll' }
+while (($n=$fs.Read($buf,0,$buf.Length)) -gt 0) {
+  $s=[Text.Encoding]::ASCII.GetString($buf,0,$n)
+  $u=[Text.Encoding]::Unicode.GetString($buf,0,$n)
+  if (-not $hits['vkCreateInstance'] -and ($s.Contains('vkCreateInstance') -or $u.Contains('vkCreateInstance'))) { $hits['vkCreateInstance']=$true }
+  if (-not $hits['vulkan1dll'] -and ($s.Contains('vulkan-1.dll') -or $u.Contains('vulkan-1.dll'))) { $hits['vulkan1dll']=$true }
+}
+$fs.Close()
+$hits.Keys | ForEach-Object { "$_ : $($hits[$_])" }` (exit 0, 11952ms) ---
+=== check engine actually has Vulkan device creation: search exe for vkCreateInstance / vulkan-1.dll (ASCII+UTF16) ===
+vulkan1dll : True
+vkCreateInstance : True
+

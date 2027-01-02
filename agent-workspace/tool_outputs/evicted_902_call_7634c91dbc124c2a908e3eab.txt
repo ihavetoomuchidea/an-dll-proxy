@@ -1,0 +1,21 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'void Log(' (1 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (1 match(es)):
+    27: static bool g_logInit = false;
+    28: static wchar_t g_logPathUsed[MAX_PATH] = {};
+    29: static HMODULE g_selfModule = nullptr;
+    30: static bool g_realLoaded = false;
+    31: 
+  32: void Log(const char* fmt, ...) {
+    33: std::lock_guard<std::mutex> lock(g_logMutex);
+    34: 
+    35: SYSTEMTIME st;
+    36: GetLocalTime(&st);
+    37: char line[2048];
+
+--- GREP 'd3d11_proxy-crash.log': 0 matches ---
+
+--- GREP 'proxy-.*log': 0 matches ---
+
+--- GREP 'CreateFileW': 0 matches ---

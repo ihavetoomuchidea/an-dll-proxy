@@ -1,0 +1,58 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+$lines = Get-Content "$g\d3d12_proxy.log"
+'=== run markers (last 3) ==='
+($lines | Select-String 'vtable slots 14/15').Line | Select -Last 3
+'=== last timestamp ==='
+$lines | ForEach-Object { if ($_ -match '^\[(\d+:\d+:\d+\.\d+)\]') { $Matches[1] } } | Select -Last 1
+'=== non-query lines after last vtable marker ==='
+$m = @(); for ($i=0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match 'vtable slots 14/15') { $m += $i } }
+$from = if ($m.Count) { $m[-1] } else { 0 }
+$lines[$from..($lines.Count-1)] | Where-Object { $_ -notmatch 'CheckFeatureSupport|^\s+in :' } | Select -Last 25
+'=== any new crash/log files ==='
+Get-ChildItem $g,'C:\Users\SnyX\AppData\Local\SilverPalace' -Recurse -Include '*.log','*.dmp' -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 4 FullName,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 6044ms) ---
+=== run markers (last 3) ===
+[13:44:28.073][tid 3640]   adapter: vtable slots 14/15 patched (QueryVideoMemoryInfo/SetVideoMemoryReservation)
+[13:51:23.583][tid 7476]   adapter: vtable slots 14/15 patched (QueryVideoMemoryInfo/SetVideoMemoryReservation)
+[13:56:15.275][tid 7920]   adapter: vtable slots 14/15 patched (QueryVideoMemoryInfo/SetVideoMemoryReservation)
+=== last timestamp ===
+13:56:27.764
+=== non-query lines after last vtable marker ===
+[13:56:27.731][tid 6928]   in : 0000001A 00000000 00000000 
+[13:56:27.732][tid 6928]   in : 0000000A 00000000 00000000 
+[13:56:27.733][tid 6928]   in : 0000000A 00000000 00000000 
+[13:56:27.735][tid 6928]   in : 0000000A 00000000 00000000 
+[13:56:27.736][tid 6928]   in : 0000000A 00000000 00000000 
+[13:56:27.738][tid 6928]   in : 00000002 00000000 00000000 
+[13:56:27.739][tid 6928]   in : 00000002 00000000 00000000 
+[13:56:27.740][tid 6928]   in : 00000002 00000000 00000000 
+[13:56:27.742][tid 6928]   in : 00000002 00000000 00000000 
+[13:56:27.743][tid 6928]   in : 00000002 00000000 00000000 
+[13:56:27.744][tid 6928]   in : 0000001B 00000000 00000000 
+[13:56:27.745][tid 6928]   in : 0000001A 00000000 00000000 
+[13:56:27.747][tid 7368]   in : 00000029 00000000 00000000 
+[13:56:27.749][tid 7368]   in : 00000029 00000000 00000000 
+[13:56:27.749][tid 6928]   in : 0000001A 00000000 00000000 
+[13:56:27.752][tid 7368]   in : 00000029 00000000 00000000 
+[13:56:27.753][tid 6928]   in : 00000032 00000000 00000000 
+[13:56:27.755][tid 6928]   in : 0000001A 00000000 00000000 
+[13:56:27.756][tid 7368]   in : 00000029 00000000 00000000 
+[13:56:27.758][tid 6928]   in : 0000001A 00000000 00000000 
+[13:56:27.758][tid 7368]   in : 00000029 00000000 00000000 
+[13:56:27.760][tid 6928]   in : 0000001A 00000000 00000000 
+[13:56:27.761][tid 7368]   in : 0000001A 00000000 00000000 
+[13:56:27.762][tid 7368]   in : 0000001A 00000000 00000000 
+[13:56:27.764][tid 7368]   in : 0000001A 00000000 00000000 
+=== any new crash/log files ===
+
+FullName                                                                                               Length LastWrite
+                                                                                                              Time     
+--------                                                                                               ------ ---------
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_1708_20270102.log            7594 1/2/20...
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d12_proxy.log 1226268 1/2/20...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7404_20270102.log            7594 1/2/20...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7264_20270102.log            8126 1/2/20...
+
+
+

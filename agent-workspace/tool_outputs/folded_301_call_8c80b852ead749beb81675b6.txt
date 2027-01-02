@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-ChildItem "$env:TEMP\uwmasq" | Select Name,Length,LastWriteTime | Format-Table -AutoSize; Get-Content "$env:TEMP\uwmasq\d3d11_proxy-*.log" -ErrorAction SilentlyContinue | Select -First 12` (exit 0, 4453ms) ---
+
+Name                  Length LastWriteTime       
+----                  ------ -------------       
+boom.ps1                2031 1/2/2027 12:10:28 AM
+d3d11.dll             240640 1/1/2027 5:08:38 PM 
+d3d11_proxy-2768.log    1494 1/2/2027 12:10:13 AM
+d3d11_proxy-4828.log    1495 1/2/2027 12:10:32 AM
+d3d11_proxy-7448.log    1495 1/2/2027 12:09:34 AM
+d3d11_proxy-crash.log      0 1/2/2027 12:10:32 AM
+d3d11_proxy.ini          162 1/2/2027 12:09:30 AM
+loadtest.ps1             715 1/2/2027 12:11:04 AM
+
+
+[00:10:13.716] === d3d11 proxy loaded; log file: C:\Users\SnyX\AppData\Local\Temp\uwmasq\d3d11_proxy-2768.log ===
+[00:10:13.718] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+[00:10:13.718] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[00:10:13.722] CONFIG loaded from: C:\Users\SnyX\AppData\Local\Temp\uwmasq\d3d11_proxy.ini
+[00:10:13.722] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[00:10:13.722] === D3D11CreateDevice ===
+[00:10:13.722]   args: adapter=0000000000000000 driverType=HARDWARE(0x1) flags=0x20
+[00:10:13.722]     flag: BGRA_SUPPORT
+[00:10:13.722]     requested feature levels: [11_1]
+[00:10:13.750]   D3D11CreateDevice -> hr=0x00000000
+[00:10:13.750]   created: device=0000023B69D54CB0 context=0000023B69D8BDE8 featureLevel=11_1 driverType=HARDWARE
+[00:10:13.750] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+

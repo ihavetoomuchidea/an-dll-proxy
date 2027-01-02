@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MBA2Q0R526GCJN5ADTPRKTV0_t11): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L14..L22 @@
+14: //   * On any failure, log enough to identify the cause without a debugger.
+15: 
+16: #include "uav_hook.h"
+17: #include "proxy_config.h"
+18: #include "call_trace.h"
+19: 
+20: #include <cstdio>
+21: #include <cstring>
+22: #include <cstdlib>
+@@ L315..L323 @@
+315: {
+316:     if (!g_origCreateBuffer) return E_FAIL;
+317:     if (!desc) return g_origCreateBuffer(self, desc, initialData, outBuffer);
+318: 
+319:     TraceCall("CreateBuffer ByteWidth=%u Usage=%u bind=0x%X misc=0x%X stride=%u",
+320:               desc->ByteWidth, (unsigned)desc->Usage, desc->BindFlags,
+321:               desc->MiscFlags, desc->StructureByteStride);
+322: 
+323:     const ProxyConfig& cfg = Cfg();

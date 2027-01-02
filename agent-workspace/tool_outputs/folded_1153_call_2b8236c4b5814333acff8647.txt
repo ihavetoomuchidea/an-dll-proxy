@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-ChildItem 'C:\Users\SnyX\AppData\Local\SilverPalace' -Recurse -File -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 8 FullName,Length,LastWriteTime | Format-Table -AutoSize
+'=== any log content mentioning Vulkan ==='
+Get-ChildItem 'C:\Users\SnyX\AppData\Local\SilverPalace' -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 2 | ForEach-Object {
+  "== $($_.FullName) =="
+  Select-String -Path $_.FullName -Pattern 'Vulkan|vk[A-Z]|RHI' | Select -First 20 | ForEach-Object { $_.Line.Trim() }
+}` (exit 0, 3930ms) ---
+
+FullName                                                                                      Length LastWriteTime     
+--------                                                                                      ------ -------------     
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7260_20270102.log   8430 1/2/2027 11:35:...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7680_20270102.log   1286 1/2/2027 11:19:...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_5504_20270102.log   1286 1/2/2027 10:27:...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_3452_20270102.log   1286 1/2/2027 10:15:...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_572_20270102.log    1278 1/2/2027 2:57:5...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_5696_20270102.log   1282 1/2/2027 2:54:3...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_1384_20270102.log   1286 1/2/2027 2:46:5...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_6860_20270102.log   1286 1/2/2027 2:43:0...
+
+
+=== any log content mentioning Vulkan ===
+== C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7260_20270102.log ==
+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
+== C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7680_20270102.log ==
+wCU5ke8nnA81e2fZAq7bdmf1wP6BHGlq8aItYXKKaDEZdzaRZ4W4w/DIUN9wfdW63yicVvSR5R00ScuyHiLABkOGI5lOw+Re6ogFFStjksRrRhAWRXcJ3cQqMGhmKGS89pRsAMoEyConVkmjnpTUSqxaD51rdR6Mx9RyDDjqCWWVIKqkHqPae8xpD/IrSSxzeoG1aW0+1061+VUQbX22E8/CJG2522e2e8Q=
+

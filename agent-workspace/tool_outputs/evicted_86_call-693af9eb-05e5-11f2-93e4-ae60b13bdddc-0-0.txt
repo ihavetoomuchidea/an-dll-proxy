@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t14): created=[], updated=[".github/workflows/build.yml"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION '.github/workflows/build.yml' (no re-read needed)]:
+@@ L73..L81 @@
+73:             }
+74:           }
+75: 
+76:           if (Test-Path README.md) { Copy-Item README.md dist\README.md -Force }
+77:           if (Test-Path d3d12_proxy.ini) { Copy-Item d3d12_proxy.ini dist\d3d12_proxy.ini -Force }
+78: 
+79:           Write-Host "`nPackaged files:"
+80:           Get-ChildItem dist | ForEach-Object {
+81:             Write-Host ("  {0,-24} {1,8:N0} bytes" -f $_.Name, $_.Length)

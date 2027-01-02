@@ -1,0 +1,26 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== WHY does WARP remove the device on a simple fullscreen quad? check d3d12 debug layer errors + the actual reason code ==='
+$test = "$env:USERPROFILE\Desktop\dllproxy-test"
+'=== check if the stress fails WITHOUT the proxy (pure WARP) ==='
+Copy-Item "$test\d3d12.dll" "$test\d3d12.dll.proxybak" -Force
+Copy-Item "$test\D3D12Core.dll" "$test\D3D12Core.dll.proxybak" -Force
+Remove-Item "$test\d3d12.dll","$test\D3D12Core.dll" -Force
+Remove-Item "$test\dx12_stress.log" -Force -ErrorAction SilentlyContinue
+$p = Start-Process -FilePath "$test\dx12_stress.exe" -ArgumentList '640 480' -WorkingDirectory $test -PassThru
+Start-Sleep -Seconds 25
+$p2 = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+"alive after 25s: $($null -ne $p2)"
+if ($p2) { "cpu: $([math]::Round($p2.CPU,1))s"; $p2 | Stop-Process -Force }
+Get-Content "$test\dx12_stress.log"` (exit 0, 28899ms) ---
+=== WHY does WARP remove the device on a simple fullscreen quad? check d3d12 debug layer errors + the actual reason code ===
+=== check if the stress fails WITHOUT the proxy (pure WARP) ===
+alive after 25s: False
+=== dx12_stress (WARP burn-in) ===
+d3d12.dll loaded from: C:\Windows\SYSTEM32\d3d12.dll
+resolution: 640x480
+device (WARP adapter, FL12_1): hr=0x00000000 OK
+--- burning: raymarch Mandelbulb @ 640x480 on WARP ---
+WARP device removed/reset at frame 0 (hr=0x887A0005) - aborting burn
+=== done: ran 0.0s at 640x480 â€” that is the WARP throughput ceiling of this CPU ===
+

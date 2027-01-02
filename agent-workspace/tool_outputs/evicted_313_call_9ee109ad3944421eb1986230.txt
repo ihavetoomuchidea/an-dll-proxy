@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t32): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L624..L632 @@
+624: 
+625:     TraceCall("CreateTexture2D %ux%u fmt=%u bind=0x%X samples=%u",
+626:               desc->Width, desc->Height, (unsigned)desc->Format,
+627:               desc->BindFlags, desc->SampleDesc.Count);
+628:     Log("CreateTexture2D enter fmt=%u bind=0x%X translate=%d injectTex=%d",
+629:         (unsigned)desc->Format, desc->BindFlags,
+630:         Cfg().d3d11TranslateBgraUav ? 1 : 0,
+631:         Cfg().d3d11InjectUavOnTextures ? 1 : 0);
+632: 

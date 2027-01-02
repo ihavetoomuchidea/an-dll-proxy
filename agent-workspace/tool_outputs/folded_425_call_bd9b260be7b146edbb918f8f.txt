@@ -1,0 +1,49 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 1135..1180; 1180 lines) ---
+1135:     DWORD oldProtect = 0;
+1136:     if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) {
+1137:         Log("hook: VirtualProtect failed (%lu) - device left unhooked", GetLastError());
+1138:         return;
+1139:     }
+1140: 
+1141:     g_origCreateBuffer = reinterpret_cast<PFN_CreateBuffer>(vtable[kSlotCreateBuffer]);
+1142:     g_origCreateTexture1D = reinterpret_cast<PFN_CreateTexture1D>(vtable[kSlotCreateTexture1D]);
+1143:     g_origCreateTexture2D = reinterpret_cast<PFN_CreateTexture2D>(vtable[kSlotCreateTexture2D]);
+1144:     g_origCreateTexture3D = reinterpret_cast<PFN_CreateTexture3D>(vtable[kSlotCreateTexture3D]);
+1145:     g_origCreateSRV = reinterpret_cast<PFN_CreateShaderResourceView>(vtable[kSlotCreateShaderResourceView]);
+1146:     g_origCreateUAV = reinterpret_cast<PFN_CreateUnorderedAccessView>(vtable[kSlotCreateUnorderedAccessView]);
+1147:     g_origCreateRTV = reinterpret_cast<PFN_CreateRenderTargetView>(vtable[kSlotCreateRenderTargetView]);
+1148:     g_origCheckFormatSupport = reinterpret_cast<PFN_CheckFormatSupport>(vtable[kSlotCheckFormatSupport]);
+1149:     g_origCheckFeatureSupport = reinterpret_cast<PFN_CheckFeatureSupport>(vtable[kSlotCheckFeatureSupport]);
+1150: 
+1151:     // Guard against a vtable that was already patched by the same values (double install).
+1152:     const bool alreadyOurs =
+1153:         g_origCreateBuffer == &Hook_CreateBuffer &&
+1154:         g_origCreateUAV == &Hook_CreateUnorderedAccessView;
+1155: 
+1156:     if (!alreadyOurs) {
+1157:         vtable[kSlotCreateBuffer] = reinterpret_cast<void*>(&Hook_CreateBuffer);
+1158:         vtable[kSlotCreateTexture1D] = reinterpret_cast<void*>(&Hook_CreateTexture1D);
+1159:         vtable[kSlotCreateTexture2D] = reinterpret_cast<void*>(&Hook_CreateTexture2D);
+1160:         vtable[kSlotCreateTexture3D] = reinterpret_cast<void*>(&Hook_CreateTexture3D);
+1161:         vtable[kSlotCreateShaderResourceView] = reinterpret_cast<void*>(&Hook_CreateShaderResourceView);
+1162:         vtable[kSlotCreateUnorderedAccessView] = reinterpret_cast<void*>(&Hook_CreateUnorderedAccessView);
+1163:         vtable[kSlotCreateRenderTargetView] = reinterpret_cast<void*>(&Hook_CreateRenderTargetView);
+1164:         vtable[kSlotCheckFormatSupport] = reinterpret_cast<void*>(&Hook_CheckFormatSupport);
+1165:         vtable[kSlotCheckFeatureSupport] = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
+1166:     }
+1167: 
+1168:     DWORD ignored = 0;
+1169:     VirtualProtect(vtable, bytes, oldProtect, &ignored);
+1170:     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+1171: 
+1172:     PatchFailLogSlots(vtable);
+1173: 
+1174:     g_patchedVtable = vtable;
+1175:     Log("hook: patched real ID3D11Device vtable in place at %p "
+1176:         "(CreateBuffer %p, CreateUnorderedAccessView %p)",
+1177:         (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
+1178:     Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
+1179:         "CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport");
+1180: }

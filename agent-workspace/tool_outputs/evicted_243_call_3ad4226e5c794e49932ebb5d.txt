@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBA5BZ2PG72BMA6K0JMDPQRV_t9): created=[], updated=["src/proxy_config.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/proxy_config.cpp' (no re-read needed)]:
+@@ L156..L164 @@
+156:         getInt(L"D3D11FixRawViewStride", c.d3d11FixRawViewStride ? 1 : 0) != 0;
+157:     c.d3d11InjectUavOnTextures =
+158:         getInt(L"D3D11InjectUavOnTextures", c.d3d11InjectUavOnTextures ? 1 : 0) != 0;
+159:     c.d3d11DisableVtableHook =
+160:         getInt(L"D3D11DisableVtableHook", c.d3d11DisableVtableHook ? 1 : 0) != 0;
+161:     c.d3d11TranslateBgraUav =
+162:         getInt(L"D3D11TranslateBgraUav", c.d3d11TranslateBgraUav ? 1 : 0) != 0;
+163: 
+164:     wchar_t buf[MAX_PATH] = {};

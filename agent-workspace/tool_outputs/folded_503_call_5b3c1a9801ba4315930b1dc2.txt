@@ -1,0 +1,206 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 1..200 of 628; 29.2 KB — auto-skeleton attached for lines 201..628) ---
+1: #define WIN32_LEAN_AND_MEAN
+2: #include <windows.h>
+3: #include <d3d12.h>
+4: #include <dxgi1_6.h>
+5: #include <cstdio>
+6: #include <cstdarg>
+7: #include <mutex>
+8: #include <cstring>
+9: 
+10: #include "device_hook.h"
+11: #include "proxy_config.h"
+12: 
+13: #pragma comment(lib, "dxguid.lib")
+14: 
+15: // Agility SDK handshake (defined further down; used by LoadRealD3D12 and DllMain).
+16: extern "C" UINT D3D12SDKVersion;
+17: static UINT ReadHostSdkVersion();
+18: static void VerifySdkVersionAgainstRealCore(UINT reported);
+19: 
+20: static std::mutex g_logMutex;
+21: static wchar_t g_logPath[MAX_PATH] = {};
+22: static bool g_logReady = false;
+23: static HMODULE g_selfModule = nullptr;
+24: 
+25: static void InitLog() {
+26:     if (g_logReady) return;
+27:     // If module handle not known yet, try to get it.
+28:     if (!g_selfModule) return;
+29: 
+30:     wchar_t moduleDir[MAX_PATH] = {};
+31:     DWORD n = GetModuleFileNameW(g_selfModule, moduleDir, MAX_PATH);
+32:     if (n != 0 && n < MAX_PATH) {
+33:         for (DWORD i = n; i > 0; --i) {
+34:             if (moduleDir[i - 1] == L'\\' || moduleDir[i - 1] == L'/') { moduleDir[i] = L'\0'; break; }
+35:             if (i == 1) moduleDir[0] = L'\0';
+36:         }
+37:     }
+38: 
+39:     // Preferred: next to the proxy DLL, where a user looks first.
+40:     if (moduleDir[0]) {
+41:         wchar_t path[MAX_PATH] = {};
+42:         wcsncpy_s(path, moduleDir, _TRUNCATE);
+43:         wcsncat_s(path, L"d3d12_proxy.log", _TRUNCATE);
+44:         FILE* probe = nullptr;
+45:         if (_wfopen_s(&probe, path, L"a") == 0 && probe) {
+46:             fclose(probe);
+47:             wcsncpy_s(g_logPath, path, _TRUNCATE);
+48:             g_logReady = true;
+49:             return;
+50:         }
+51:     }
+52: 
+53:     // Games under Program Files are not writable for a non-elevated process. Losing the log
+54:     // there means losing every diagnostic, so fall back to a per-user location.
+55:     wchar_t fallback[MAX_PATH] = {};
+56:     n = GetEnvironmentVariableW(L"LOCALAPPDATA", fallback, MAX_PATH);
+57:     if (n > 0 && n < MAX_PATH) {
+58:         wcsncat_s(fallback, L"\\", _TRUNCATE);
+59:         wcsncat_s(fallback, L"d3d12_proxy.log", _TRUNCATE);
+60:         FILE* probe = nullptr;
+61:         if (_wfopen_s(&probe, fallback, L"a") == 0 && probe) {
+62:             fclose(probe);
+63:             wcsncpy_s(g_logPath, fallback, _TRUNCATE);
+64:             g_logReady = true;
+65:         }
+66:     }
+67: }
+68: 
+69: void Log(const char* fmt, ...) {
+70:     if (!g_logReady) InitLog();
+71:     if (!g_logReady) return;
+72:     std::lock_guard<std::mutex> lock(g_logMutex);
+73:     FILE* f = nullptr;
+74:     _wfopen_s(&f, g_logPath, L"a");
+75:     if (!f) return;
+76:     SYSTEMTIME st{};
+77:     GetLocalTime(&st);
+78:     fprintf(f, "[%02u:%02u:%02u.%03u][tid %lu] ", st.wHour, st.wMinute, st.wSecond, st.wMilliseconds, GetCurrentThreadId());
+79:     va_list ap; va_start(ap, fmt); vfprintf(f, fmt, ap); va_end(ap);
+80:     fprintf(f, "\n");
+81:     fclose(f);
+82: }
+83: 
+84: static HMODULE g_realD3D12 = nullptr;
+85: 
+86: // Forwarding slots for extra system d3d12.dll exports (see extra_thunks.asm).
+87: extern "C" {
+88:     FARPROC g_pfnD3D12CoreCreateLayeredDevice = nullptr;
+89:     FARPROC g_pfnD3D12CoreGetLayeredDeviceSize = nullptr;
+90:     FARPROC g_pfnD3D12CoreRegisterLayers = nullptr;
+91:     FARPROC g_pfnD3D12DeviceRemovedExtendedData = nullptr;
+92:     FARPROC g_pfnD3D12PIXEventsReplaceBlock = nullptr;
+93:     FARPROC g_pfnD3D12PIXGetThreadInfo = nullptr;
+94:     FARPROC g_pfnD3D12PIXNotifyWakeFromFenceSignal = nullptr;
+95:     FARPROC g_pfnD3D12PIXReportCounter = nullptr;
+96:     FARPROC g_pfnGetBehaviorValue = nullptr;
+97:     FARPROC g_pfnSetAppCompatStringPointer = nullptr;
+98:     void NullStub();
+99: }
+100: 
+101: #define RESOLVE_THUNK(name) do { \
+102:     FARPROC p = GetProcAddress(g_realD3D12, #name); \
+103:     g_pfn##name = p ? p : reinterpret_cast<FARPROC>(&NullStub); \
+104: } while (0)
+105: 
+106: typedef HRESULT(WINAPI* PFN_D3D12CreateDevice)(IUnknown*, D3D_FEATURE_LEVEL, REFIID, void**);
+107: typedef HRESULT(WINAPI* PFN_D3D12GetDebugInterface)(REFIID, void**);
+108: typedef HRESULT(WINAPI* PFN_D3D12CreateRootSignatureDeserializer)(LPCVOID, SIZE_T, REFIID, void**);
+109: typedef HRESULT(WINAPI* PFN_D3D12SerializeRootSignature)(const D3D12_ROOT_SIGNATURE_DESC*, D3D_ROOT_SIGNATURE_VERSION, ID3DBlob**, ID3DBlob**);
+110: typedef HRESULT(WINAPI* PFN_D3D12SerializeVersionedRootSignature)(const D3D12_VERSIONED_ROOT_SIGNATURE_DESC*, ID3DBlob**, ID3DBlob**);
+111: typedef HRESULT(WINAPI* PFN_D3D12GetInterface)(REFCLSID, REFIID, void**);
+112: typedef HRESULT(WINAPI* PFN_D3D12EnableExperimentalFeatures)(UINT, const IID*, void*, UINT*);
+113: typedef HRESULT(WINAPI* PFN_D3D12CreateVersionedRootSignatureDeserializer)(LPCVOID, SIZE_T, REFIID, void**);
+114: 
+115: static PFN_D3D12CreateDevice g_real_D3D12CreateDevice = nullptr;
+116: static PFN_D3D12GetDebugInterface g_real_D3D12GetDebugInterface = nullptr;
+117: static PFN_D3D12CreateRootSignatureDeserializer g_real_D3D12CreateRootSignatureDeserializer = nullptr;
+118: static PFN_D3D12SerializeRootSignature g_real_D3D12SerializeRootSignature = nullptr;
+119: static PFN_D3D12SerializeVersionedRootSignature g_real_D3D12SerializeVersionedRootSignature = nullptr;
+120: static PFN_D3D12GetInterface g_real_D3D12GetInterface = nullptr;
+121: static PFN_D3D12EnableExperimentalFeatures g_real_D3D12EnableExperimentalFeatures = nullptr;
+122: static PFN_D3D12CreateVersionedRootSignatureDeserializer g_real_D3D12CreateVersionedRootSignatureDeserializer = nullptr;
+123: 
+124: static bool EndsWithI(const wchar_t* s, const wchar_t* suffix) {
+125:     if (!s || !suffix) return false;
+126:     size_t ls = wcslen(s);
+127:     size_t lt = wcslen(suffix);
+128:     if (lt > ls) return false;
+129:     return _wcsicmp(s + (ls - lt), suffix) == 0;
+130: }
+131: 
+132: static void GetSelfDir(wchar_t* out, size_t outCount) {
+133:     out[0] = L'\0';
+134:     if (!g_selfModule || outCount == 0) return;
+135:     DWORD n = GetModuleFileNameW(g_selfModule, out, (DWORD)outCount);
+136:     if (n == 0 || n >= outCount) { out[0] = L'\0'; return; }
+137:     for (DWORD i = n; i > 0; --i) {
+138:         if (out[i - 1] == L'\\' || out[i - 1] == L'/') { out[i] = L'\0'; return; }
+139:     }
+140:     out[0] = L'\0';
+141: }
+142: 
+143: static HMODULE TryLoad(const wchar_t* path) {
+144:     if (!path || !path[0]) return nullptr;
+145:     HMODULE m = LoadLibraryW(path);
+146:     if (m) Log("Loaded real DLL: %ls", path);
+147:     else Log("LoadLibrary failed: %ls (err=%lu)", path, GetLastError());
+148:     return m;
+149: }
+150: 
+151: static void LoadRealD3D12() {
+152:     if (g_realD3D12) return;
+153: 
+154:     wchar_t selfPath[MAX_PATH] = {};
+155:     GetModuleFileNameW(g_selfModule, selfPath, MAX_PATH);
+156:     wchar_t selfDir[MAX_PATH] = {};
+157:     GetSelfDir(selfDir, MAX_PATH);
+158: 
+159:     const bool isCore = EndsWithI(selfPath, L"\\D3D12Core.dll") || EndsWithI(selfPath, L"D3D12Core.dll");
+160:     const bool isD3D12 = EndsWithI(selfPath, L"\\d3d12.dll") || EndsWithI(selfPath, L"d3d12.dll");
+161: 
+162:     Log("Proxy self path: %ls (isD3D12=%d isCore=%d)", selfPath, (int)isD3D12, (int)isCore);
+163: 
+164:     if (isCore) {
+165:         // Agility SDK case: user should rename original D3D12Core.dll -> D3D12Core_real.dll
+166:         // and place this proxy as D3D12Core.dll next to it.
+167:         wchar_t cand[MAX_PATH] = {};
+168:         const wchar_t* names[] = { L"D3D12Core_real.dll", L"D3D12Core_original.dll", L"D3D12Core.orig.dll" };
+169:         for (int i = 0; i < 3 && !g_realD3D12; ++i) {
+170:             cand[0] = L'\0';
+171:             wcsncat_s(cand, selfDir, _TRUNCATE);
+172:             wcsncat_s(cand, names[i], _TRUNCATE);
+173:             g_realD3D12 = TryLoad(cand);
+174:         }
+175:         if (!g_realD3D12) {
+176:             Log("ERROR: Could not find real D3D12Core.dll. Rename the original to D3D12Core_real.dll next to the proxy.");
+177:             return;
+178:         }
+179:         VerifySdkVersionAgainstRealCore(D3D12SDKVersion);
+180:     } else {
+181:         // Default d3d12.dll proxy: load system d3d12.dll
+182:         wchar_t sysDir[MAX_PATH] = {};
+183:         UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
+184:         if (n == 0 || n >= MAX_PATH) { Log("GetSystemDirectoryW failed"); return; }
+185:         wchar_t realPath[MAX_PATH] = {};
+186:         wcsncat_s(realPath, sysDir, _TRUNCATE);
+187:         wcsncat_s(realPath, L"\\d3d12.dll", _TRUNCATE);
+188:         g_realD3D12 = TryLoad(realPath);
+189:         if (!g_realD3D12) return;
+190:     }
+191: 
+192:     g_real_D3D12CreateDevice = (PFN_D3D12CreateDevice)GetProcAddress(g_realD3D12, "D3D12CreateDevice");
+193:     g_real_D3D12GetDebugInterface = (PFN_D3D12GetDebugInterface)GetProcAddress(g_realD3D12, "D3D12GetDebugInterface");
+194:     g_real_D3D12CreateRootSignatureDeserializer = (PFN_D3D12CreateRootSignatureDeserializer)GetProcAddress(g_realD3D12, "D3D12CreateRootSignatureDeserializer");
+195:     g_real_D3D12SerializeRootSignature = (PFN_D3D12SerializeRootSignature)GetProcAddress(g_realD3D12, "D3D12SerializeRootSignature");
+196:     g_real_D3D12SerializeVersionedRootSignature = (PFN_D3D12SerializeVersionedRootSignature)GetProcAddress(g_realD3D12, "D3D12SerializeVersionedRootSignature");
+197:     g_real_D3D12GetInterface = (PFN_D3D12GetInterface)GetProcAddress(g_realD3D12, "D3D12GetInterface");
+198:     g_real_D3D12EnableExperimentalFeatures = (PFN_D3D12EnableExperimentalFeatures)GetProcAddress(g_realD3D12, "D3D12EnableExperimentalFeatures");
+199:     g_real_D3D12CreateVersionedRootSignatureDeserializer = (PFN_D3D12CreateVersionedRootSignatureDeserializer)GetProcAddress(g_realD3D12, "D3D12CreateVersionedRootSignatureDeserializer");
+200: 
+
+[STRUCTURAL SKELETON OF LINES 201..628 — call read_file(path="src/dllmain.cpp", start_line=..., end_line=...) or symbol="..."]
+  (no top-level symbols detected in lines 201..EOF)

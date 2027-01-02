@@ -1,0 +1,50 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== crash log ==='
+Get-Content "$g\d3d11_proxy-crash.log" -ErrorAction SilentlyContinue
+'=== newest log: FAILED / slot lines ==='
+$r = Get-ChildItem $g -Filter 'd3d11_proxy-*.log' | Sort LastWriteTime -Desc | Select -First 1
+$r.Name
+Select-String -Path $r.FullName -Pattern 'FAILED|slot \d+|fail-log wrappers' | Select -First 20 | ForEach-Object Line` (exit 0, 4352ms) ---
+=== crash log ===
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB01D4512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+access         : write at 0x0000000000000000
+thread id      : 3040
+trace seq      : 1425
+recent proxy calls (newest last, seq up to 1425):
+  1402 CreateBuffer ByteWidth=12 Usage=0 bind=0xA misc=0x0 stride=0
+  1403 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1404 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1405 CreateBuffer ByteWidth=48 Usage=0 bind=0x9 misc=0x0 stride=0
+  1406 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1407 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1408 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1409 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1410 CreateBuffer ByteWidth=12 Usage=0 bind=0xA misc=0x0 stride=0
+  1411 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1412 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1413 CreateBuffer ByteWidth=48 Usage=0 bind=0x9 misc=0x0 stride=0
+  1414 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1415 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1416 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1417 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1418 CreateTexture2D 2x2 fmt=90 bind=0x28 samples=1
+  1419 CreateTexture2D enter fmt=90 bind=0x28 translate=1
+  1420 CheckFormatSupport fmt=90
+  1421 CreateTexture2D exit hr=S_OK out=000000002AE5FD60 fmt=90->90
+  1422 CreateRTV res=000000002AE5FD60 desc=given fmt=91
+  1423 CreateRTV exit hr=0x00000000 out=000000002ADD9FA0
+  1424 CreateSRV res=000000002AE5FD60 desc=given fmt=91
+  1425 CreateSRV exit hr=0x00000000 out=000000002ADB3828
+stack (unwound from faulting context):
+  [00] 0x00007FFB01D4512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+  [01] 0x00007FFB0205F03E SilverPalaceClient-Win64-ShippingBase.dll+0x207F03E
+=== END CRASH RECORDER ===
+=== newest log: FAILED / slot lines ===
+d3d11_proxy-3224.log
+[00:23:51.119] hook: fail-log wrappers installed on device slots 10..39 (excl. 14)
+

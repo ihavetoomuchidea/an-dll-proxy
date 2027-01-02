@@ -1,0 +1,24 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== how was the context obtained in the log? ==='
+Select-String -Path "$g\d3d11_proxy-7040.log" -Pattern 'created: device' | ForEach-Object Line
+'=== does proxy also forward GetImmediateContext (device vtable slot 33)? ==='
+Select-String -Path 'c:\Users\SnyX\Downloads\dllproxy\src\d3d11_pfn.inc' -Pattern 'GetImmediateContext' | ForEach-Object Line
+'=== check proxy_d3d11.cpp export table for GetImmediateContext ==='
+Select-String -Path 'c:\Users\SnyX\Downloads\dllproxy\src_d3d11\d3d11.def' -Pattern 'GetImmediateContext'` (exit 0, 4035ms) ---
+=== how was the context obtained in the log? ===
+[01:33:15.325]   created: device=0000000014DCBCF0 context=000000002BA8E118 featureLevel=11_1 driverType=UNKNOWN
+[01:33:15.339]   created: device=0000000014DCBCF0 context=000000002B9DA288 featureLevel=11_1 driverType=UNKNOWN
+[01:33:15.720]   created: device=000000002BA4C870 context=000000002B6C6788 featureLevel=11_1 driverType=UNKNOWN
+=== does proxy also forward GetImmediateContext (device vtable slot 33)? ===
+=== check proxy_d3d11.cpp export table for GetImmediateContext ===
+Select-String : Cannot find path 'C:\Users\SnyX\Downloads\dllproxy\src\d3d11_pfn.inc' because it does not exist.
+At line:5 char:1
++ Select-String -Path 'c:\Users\SnyX\Downloads\dllproxy\src\d3d11_pfn.i ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\SnyX\D...c\d3d11_pfn.inc:String) [Select-String], ItemNotFound 
+   Exception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+ 
+

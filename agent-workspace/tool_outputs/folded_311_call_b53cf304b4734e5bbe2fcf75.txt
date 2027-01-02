@@ -1,0 +1,64 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 600..660; 0.05 MB, use start_line/end_line or byte_offset to read more) ---
+600: static bool MaybeAddTextureUav(ID3D11Device* self, DXGI_FORMAT format, UINT miscFlags,
+601:                                UINT sampleCount, UINT* bindFlags, const char* what) {
+602:     const ProxyConfig& cfg = Cfg();
+603:     if (!cfg.d3d11InjectUavOnTextures) return false;
+604:     if ((*bindFlags & D3D11_BIND_UNORDERED_ACCESS) != 0) return false;
+605:     if (sampleCount > 1) return false;                        // no MSAA UAVs in D3D11
+606:     if (miscFlags & D3D11_RESOURCE_MISC_TEXTURECUBE) return false;
+607:     if (!g_origCheckFormatSupport) return false;
+608: 
+609:     UINT support = 0;
+610:     if (FAILED(g_origCheckFormatSupport(self, format, &support))) return false;
+611:     if ((support & D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW) == 0) return false;
+612: 
+613:     *bindFlags |= D3D11_BIND_UNORDERED_ACCESS;
+614:     Log("Create%s FIX: added D3D11_BIND_UNORDERED_ACCESS (format=%u supports typed UAV)", what, (unsigned)format);
+615:     return true;
+616: }
+617: 
+618: static HRESULT STDMETHODCALLTYPE Hook_CreateTexture2D(
+619:     ID3D11Device* self, const D3D11_TEXTURE2D_DESC* desc,
+620:     const D3D11_SUBRESOURCE_DATA* initialData, ID3D11Texture2D** outTexture)
+621: {
+622:     if (!g_origCreateTexture2D) return E_FAIL;
+623:     if (!desc) return g_origCreateTexture2D(self, desc, initialData, outTexture);
+624: 
+625:     TraceCall("CreateTexture2D %ux%u fmt=%u bind=0x%X samples=%u",
+626:               desc->Width, desc->Height, (unsigned)desc->Format,
+627:               desc->BindFlags, desc->SampleDesc.Count);
+628: 
+629:     D3D11_TEXTURE2D_DESC d = *desc;
+630:     bool changed = false;
+631: 
+632:     if (ShouldTranslateResourceFormat(d.BindFlags, d.Format) && d.SampleDesc.Count <= 1) {
+633:         Log("CreateTexture2D FIX: format %u (BGRA) -> %u (RGBA) so a typed UAV is possible "
+634:             "(%ux%u, UAV bind present)", (unsigned)d.Format, (unsigned)TranslatedResourceFormat(),
+635:             d.Width, d.Height);
+636:         d.Format = TranslatedResourceFormat();
+637:         changed = true;
+638:     }
+639: 
+640:     if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, d.SampleDesc.Count,
+641:                            &d.BindFlags, "Texture2D")) changed = true;
+642: 
+643:     HRESULT hr = g_origCreateTexture2D(self, changed ? &d : desc, initialData, outTexture);
+644:     if (FAILED(hr)) TraceCall("CreateTexture2D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+645:     if (SUCCEEDED(hr)) {
+646:         TraceCall("CreateTexture2D exit hr=S_OK out=%p fmt=%u->%u",
+647:                   (void*)(outTexture ? *outTexture : nullptr),
+648:                   (unsigned)desc->Format, (unsigned)d.Format);
+649:         if (changed && outTexture && *outTexture) RecordMasquerade(*outTexture, desc->Format, kMasq2D);
+650:     }
+651:     if (FAILED(hr) && Cfg().logLevel >= 1) {
+652:         Log("CreateTexture2D FAILED hr=0x%08X %ux%u fmt=%u bind=0x%X samples=%u",
+653:             (unsigned)hr, desc->Width, desc->Height, (unsigned)desc->Format,
+654:             desc->BindFlags, desc->SampleDesc.Count);
+655:     }
+656:     return hr;
+657: }
+658: 
+659: static HRESULT STDMETHODCALLTYPE Hook_CreateTexture1D(
+660:     ID3D11Device* self, const D3D11_TEXTURE1D_DESC* desc,

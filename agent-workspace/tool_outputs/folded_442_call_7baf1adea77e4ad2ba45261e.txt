@@ -1,0 +1,57 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/proxy_d3d11.cpp (lines 187..240; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+187:     // Full path is mandatory: a bare "d3d11.dll" would resolve to this proxy again.
+188:     HMODULE real = LoadLibraryExW(realPath, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+189:     if (!real) {
+190:         Log("FATAL: LoadLibraryExW(%ls) failed: %lu", realPath, GetLastError());
+191:         return;
+192:     }
+193:     Log("real d3d11.dll loaded from %ls (hmodule=%p)", realPath, (void*)real);
+194: 
+195:     int missing = 0;
+196:     for (const auto& e : kExports) {
+197:         FARPROC p = GetProcAddress(real, e.name);
+198:         *e.storage = reinterpret_cast<PVOID>(p);
+199:         if (!p) {
+200:             ++missing;
+201:             Log("  missing export: %s", e.name);
+202:         }
+203:     }
+204:     g_realD3D11CreateDevice =
+205:         reinterpret_cast<decltype(g_realD3D11CreateDevice)>(GetProcAddress(real, "D3D11CreateDevice"));
+206:     g_realD3D11CreateDeviceAndSwapChain =
+207:         reinterpret_cast<decltype(g_realD3D11CreateDeviceAndSwapChain)>(
+208:             GetProcAddress(real, "D3D11CreateDeviceAndSwapChain"));
+209: 
+210:     Log("export resolution: %zu slots, %d missing; D3D11CreateDevice=%p D3D11CreateDeviceAndSwapChain=%p",
+211:         sizeof(kExports) / sizeof(kExports[0]), missing,
+212:         (void*)g_realD3D11CreateDevice, (void*)g_realD3D11CreateDeviceAndSwapChain);
+213: }
+214: 
+215: static void EnsureInit() {
+216:     InitLog();
+217:     OpenCrashLog();
+218:     if (g_logPathUsed[0]) {
+219:         Log("=== d3d11 proxy loaded; log file: %ls ===", g_logPathUsed);
+220:     } else {
+221:         Log("=== d3d11 proxy loaded; WARNING log file could not be created (no writable location) ===");
+222:     }
+223:     LoadRealD3D11();
+224:     (void)Cfg();
+225: }
+226: 
+227: // ---------------------------------------------------------------------------
+228: // feature-level clamping
+229: // ---------------------------------------------------------------------------
+230: // WARP adapter, resolved once per process.
+231: //
+232: // Engines commonly enumerate adapters through DXGI themselves and then call
+233: // D3D11CreateDevice with D3D_DRIVER_TYPE_UNKNOWN plus an explicit IDXGIAdapter. Switching
+234: // the driver type to D3D_DRIVER_TYPE_WARP does nothing in that case, because the adapter
+235: // argument wins. To really move to the software rasterizer the adapter itself has to be
+236: // replaced with the WARP adapter, keeping the driver type at UNKNOWN.
+237: static IDXGIAdapter* ResolveWarpAdapterOnce() {
+238:     static IDXGIAdapter* s_warp = nullptr;
+239:     static bool s_tried = false;
+240:     if (s_tried) return s_warp;

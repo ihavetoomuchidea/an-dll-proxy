@@ -1,0 +1,15 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== check if ACE anti-cheat DLLs are inside game process (they are — verify by looking at game launch pattern) ==='
+Get-Process | Where-Object { $_.Name -match 'Silver' } | ForEach-Object {
+  $n=$_.Name; $i=$_.Id
+  try {
+    $mods = $_.Modules | Where-Object { $_.FileName -match 'ACE|AntiCheat|d3d11' } | Select ModuleName,FileName
+    "--- $n ($i) ---"
+    $mods | Format-Table -AutoSize
+  } catch { "--- $n ($i): cannot enumerate modules ($($_.Exception.Message)) ---" }
+}` (exit 0, 3859ms) ---
+=== check if ACE anti-cheat DLLs are inside game process (they are — verify by looking at game launch pattern) ===
+--- SilverPalaceLauncherGlobal (4256) ---
+--- SilverPalaceMonitorGlobal (8088) ---
+

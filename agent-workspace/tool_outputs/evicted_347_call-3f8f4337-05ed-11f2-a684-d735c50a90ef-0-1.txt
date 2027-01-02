@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t10): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L521..L529 @@
+521:     if (!g_real_D3D12CreateVersionedRootSignatureDeserializer) return E_NOINTERFACE;
+522:     return g_real_D3D12CreateVersionedRootSignatureDeserializer(pSrcData, SrcDataSizeInBytes, pRootSignatureDeserializerInterface, ppRootSignatureDeserializer);
+523: }
+524: 
+525: // Agility SDK handshake.
+526: //
+527: // D3D12Core.dll must export D3D12SDKVersion as a *data* UINT, not a function. The D3D12
+528: // loader reads the 32-bit value stored at that export and compares it with the value the
+529: // host executable exports under the same name. A mismatch makes the loader reject this core

@@ -1,0 +1,33 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$root='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'
+$f = Get-ChildItem "$root\Saved\Config" -Recurse -Filter 'Engine.ini' -ErrorAction SilentlyContinue | Select -First 1
+$f.FullName
+Get-Content $f.FullName` (exit 0, 3983ms) ---
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Config\Windows\Engine.ini
+
+
+; --- proxy installer settings ---
+; Feature level 11_1 hardware cannot run the D3D12/SM6 path, so use the DX11 RHI, which
+; needs only SM5. The d3d11.dll proxy repairs the UAV creation that fails in D3D11RHI.
+[/Script/WindowsTargetPlatform.WindowsTargetSettings]
+DefaultGraphicsRHI=DefaultGraphicsRHI_DX11
+
+[SystemSettings]
+; Render fewer pixels: software/weak paths are fill-rate bound.
+r.ScreenPercentage=50
+r.Shadow.Virtual.Enable=0
+r.ShadowQuality=1
+r.DynamicGlobalIlluminationMethod=0
+r.ReflectionMethod=0
+r.DefaultFeature.AntiAliasing=0
+r.PostProcessAAQuality=0
+r.DefaultFeature.MotionBlur=0
+r.DefaultFeature.Bloom=0
+r.VolumetricFog=0
+r.SSR.Quality=0
+r.MaxAnisotropy=1
+r.Streaming.PoolSize=512
+r.VSync=0
+t.MaxFPS=30
+

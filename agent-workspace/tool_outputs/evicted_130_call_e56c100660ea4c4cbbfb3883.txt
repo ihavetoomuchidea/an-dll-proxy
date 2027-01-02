@@ -1,0 +1,49 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+--- crash log (self-test) ---
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB17C7D5A1 mscorlib.ni.dll+0x55D5A1
+access         : write at 0x0000000000000000
+thread id      : 7892
+stack (unwound from faulting context):
+  [00] 0x00007FFB17C7D5A1 mscorlib.ni.dll+0x55D5A1
+  [01] 0x00007FFAC9EED10A (unresolved)
+  [02] 0x00007FFAC99D0FF0 (unresolved)
+  [03] 0x00007FFB2883E44A System.Core.ni.dll+0x5EE44A
+  [04] 0x00007FFAC9EEC888 (unresolved)
+  [05] 0x00007FFAC9E93767 (unresolved)
+  [06] 0x00007FFAC9E93767 (unresolved)
+  [07] 0x00007FFAC9E93AE1 (unresolved)
+  [08] 0x00007FFAC9E94927 (unresolved)
+  [09] 0x00007FFAC9D7A124 (unresolved)
+  [10] 0x00007FFAC9D793AE (unresolved)
+  [11] 0x00007FFAC9D78CA0 (unresolved)
+  [12] 0x00007FFAC9D787AE (unresolved)
+  [13] 0x00007FFAC9D6AEEC (unresolved)
+  [14] 0x00007FFAC9D2E599 (unresolved)
+  [15] 0x00007FFAC9D2BF10 (unresolved)
+  [16] 0x00007FFAC9D2B32D (unresolved)
+  [17] 0x00007FFB17C6E9A8 mscorlib.ni.dll+0x54E9A8
+  [18] 0x00007FFB17C6E895 mscorlib.ni.dll+0x54E895
+  [19] 0x00007FFB17C6E865 mscorlib.ni.dll+0x54E865
+  [20] 0x00007FFB17C931F5 mscorlib.ni.dll+0x5731F5
+  [21] 0x00007FFB28E68883 clr.dll+0x188883
+  [22] 0x00007FFB28D189AF clr.dll+0x389AF
+  [23] 0x00007FFB28D1809E clr.dll+0x3809E
+  [24] 0x00007FFB29082015 clr.dll+0x3A2015
+  [25] 0x00007FFB28D7E387 clr.dll+0x9E387
+  [26] 0x00007FFB28D7E2AB clr.dll+0x9E2AB
+  [27] 0x00007FFB28D7E177 clr.dll+0x9E177
+  [28] 0x00007FFB28D7E0EB clr.dll+0x9E0EB
+  [29] 0x00007FFB28E61381 clr.dll+0x181381
+  [30] 0x00007FFB28E4E43A clr.dll+0x16E43A
+  [31] 0x00007FFB4140DDA7 KERNEL32.DLL+0x2DDA7
+  [32] 0x00007FFB423F9C6C ntdll.dll+0xC9C6C
+trace seq      : 2
+recent proxy calls (newest last, seq up to 2):
+  1 D3D11CreateDevice enter adapter=0000000000000000 dt=1 flags=0x20
+  2 D3D11CreateDevice exit hr=0x00000000
+=== END CRASH RECORDER ===

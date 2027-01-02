@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBAB4GAREYM43XG3R8VR1ZZ5_t6): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L1193..L1201 @@
+1193:     g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
+1194:     vtable[33] = (void*)&Hook_GetImmediateContext;
+1195: 
+1196:     g_patchedVtable = vtable;
+1197:     Log("hook: slot 33 patched");
+1198:     Log("hook: patched real ID3D11Device vtable in place at %p "
+1199:         "(CreateBuffer %p, CreateUnorderedAccessView %p)",
+1200:         (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
+1201:     Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "

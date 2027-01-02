@@ -1,0 +1,46 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== confirm restored warning state: crash log + newest log tail ==='
+if (Test-Path "$g\d3d11_proxy-crash.log") { 'crash log present: ' + (Get-Item "$g\d3d11_proxy-crash.log").Length } else { 'no crash log' }
+$r = Get-ChildItem $g -Filter 'd3d11_proxy-*.log' | Sort LastWriteTime -Desc | Select -First 1
+$r.Name; Get-Content $r.FullName -Tail 4
+'=== source tree layout ==='
+Get-ChildItem 'c:\Users\SnyX\Downloads\dllproxy\src' | Select Name
+Get-ChildItem 'c:\Users\SnyX\Downloads\dllproxy\src_d3d11' | Select Name` (exit 0, 4141ms) ---
+=== confirm restored warning state: crash log + newest log tail ===
+crash log present: 2093
+d3d11_proxy-3040.log
+[02:03:56.978] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[02:03:56.978] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[02:03:56.978] CreateShaderResourceView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[02:03:56.992] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+=== source tree layout ===
+
+Name              
+----              
+d3d12.def         
+d3d12core.def     
+device_hook.cpp   
+device_hook.h     
+dllmain.cpp       
+extra_thunks.asm  
+proxy_config.cpp  
+proxy_config.h    
+call_trace.cpp    
+call_trace.h      
+context_hook.cpp  
+context_hook.h    
+crash_recorder.cpp
+crash_recorder.h  
+d3d11.def         
+d3d11_pfn.inc     
+d3d11_thunks.asm  
+proxy_d3d11.cpp   
+stealth.cpp       
+stealth.h         
+uav_hook.cpp      
+uav_hook.h        
+
+
+

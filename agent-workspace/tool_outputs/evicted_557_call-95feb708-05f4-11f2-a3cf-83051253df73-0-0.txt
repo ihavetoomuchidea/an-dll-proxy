@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t4): created=[], updated=["src_d3d11/proxy_d3d11.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/proxy_d3d11.cpp' (no re-read needed)]:
+@@ L336..L344 @@
+336:         Log("  real D3D11CreateDevice unavailable");
+337:         return E_FAIL;
+338:     }
+339: 
+340:     // ForceWARP: run on the CPU rasterizer, the only renderer that can satisfy capabilities
+341:     // this GPU lacks. Replaces the adapter too, because an explicit adapter overrides the
+342:     // driver type (engines pass D3D_DRIVER_TYPE_UNKNOWN + their own adapter).
+343:     IDXGIAdapter* useAdapter = pAdapter;
+344:     D3D_DRIVER_TYPE useDriverType = DriverType;

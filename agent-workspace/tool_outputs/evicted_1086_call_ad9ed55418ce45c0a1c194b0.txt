@@ -1,0 +1,33 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798899013861_347.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   55a5640..dbe6806  main -> main
+
+head=dbe6806
+BUILD: completed/failure run=53246384918
+2027-01-02T04:10:57.8960040Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(57,31): error C3668: 'w12::ComBase<ID3D12Device>::GetDevice': method with override specifier 'override' did not override any base class methods [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:10:57.8973724Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(474,38): error C2259: 'w12::WrappedCommandQueue': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:10:57.8986240Z       'void ID3D12CommandQueue::UpdateTileMappings(ID3D12Resource *,UINT,const D3D12_TILED_RESOURCE_COORDINATE *,const D3D12_TILE_REGION_SIZE *,ID3D12Heap *,UINT,const D3D12_TILE_RANGE_FLAGS *,const UINT *,const UINT *,D3D12_TILE_MAPPING_FLAGS)': is abstract
+2027-01-02T04:10:57.8995348Z       'void ID3D12CommandQueue::CopyTileMappings(ID3D12Resource *,const D3D12_TILED_RESOURCE_COORDINATE *,ID3D12Resource *,const D3D12_TILED_RESOURCE_COORDINATE *,const D3D12_TILE_REGION_SIZE *,D3D12_TILE_MAPPING_FLAGS)': is abstract
+2027-01-02T04:10:57.9004148Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(474,57): error C2259: 'w12::WrappedCommandQueue': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:10:57.9039140Z       'void ID3D12CommandQueue::UpdateTileMappings(ID3D12Resource *,UINT,const D3D12_TILED_RESOURCE_COORDINATE *,const D3D12_TILE_REGION_SIZE *,ID3D12Heap *,UINT,const D3D12_TILE_RANGE_FLAGS *,const UINT *,const UINT *,D3D12_TILE_MAPPING_FLAGS)': is abstract
+2027-01-02T04:10:57.9048861Z       'void ID3D12CommandQueue::CopyTileMappings(ID3D12Resource *,const D3D12_TILED_RESOURCE_COORDINATE *,ID3D12Resource *,const D3D12_TILED_RESOURCE_COORDINATE *,const D3D12_TILE_REGION_SIZE *,D3D12_TILE_MAPPING_FLAGS)': is abstract
+2027-01-02T04:10:57.9068888Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(497,96): error C2259: 'w12::WrappedCommandList': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:10:57.9079762Z       'void ID3D12GraphicsCommandList::SetPredication(ID3D12Resource *,UINT64,D3D12_PREDICATION_OP)': is abstract
+2027-01-02T04:10:57.9086815Z       'void ID3D12GraphicsCommandList::SetMarker(UINT,const void *,UINT)': is abstract
+2027-01-02T04:10:57.9093525Z       'void ID3D12GraphicsCommandList::BeginEvent(UINT,const void *,UINT)': is abstract
+2027-01-02T04:10:57.9100095Z       'void ID3D12GraphicsCommandList::EndEvent(void)': is abstract
+2027-01-02T04:10:57.9106517Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(497,114): error C2259: 'w12::WrappedCommandList': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T04:10:57.9121558Z       'void ID3D12GraphicsCommandList::SetPredication(ID3D12Resource *,UINT64,D3D12_PREDICATION_OP)': is abstract
+[stderr]
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/wrapper_d3d12on11.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src_d3d11/proxy_d3d11.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src_d3d11/uav_hook.cpp', LF will be replaced by CRLF the next time Git touches it

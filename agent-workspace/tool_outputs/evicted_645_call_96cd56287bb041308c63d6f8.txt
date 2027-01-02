@@ -1,0 +1,19 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src_d3d11/uav_hook.cpp': expected lines not found:
+    // Hook GetImmediateContext (slot 33): UE RHI init obtains its render context through
+    // this call AFTER device creation, and a context from this path was never hooked -
+    // the context hook installed at creation time only covers the ppImmediateContext out-param.
+--- ACTUAL DISK LINES AROUND L2 (use these exact lines to retry apply_patch without extra read_file) ---
+1: ﻿// ID3D11Device interception for the d3d11.dll proxy.
+2: //
+3: // Why a device-level hook and not a full COM wrapper: the whole point is to observe and
+4: // adjust resource descriptors at the moment they reach the real driver. A replacement
+5: // vtable keeps every call going straight to the driver while letting the few interesting
+6: // entry points be inspected first.
+7: //
+8: // Design rules (deliberate, learned from the D3D12 side):
+9: //   * Never invent capabilities. Lying about what the device supports is what makes an
+10: //     engine take a code path the hardware cannot execute, which then fails somewhere
+11: //     unrelated and much later.
+12: //   * Repair only what is provably repairable (missing bind flags / missing raw-view
+13: //     misc flags), and only at resource-creation time, because both are immutable after.
+14: //   * On any failure, log enough to identify the cause without a debugger.

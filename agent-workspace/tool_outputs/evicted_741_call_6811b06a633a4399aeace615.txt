@@ -1,0 +1,64 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 440..500; 0.03 MB, use start_line/end_line or byte_offset to read more) ---
+440: }
+441: 
+442: const char* FLName(D3D_FEATURE_LEVEL fl) {
+443:     switch (fl) {
+444:     case D3D_FEATURE_LEVEL_11_0: return "11_0";
+445:     case D3D_FEATURE_LEVEL_11_1: return "11_1";
+446:     case D3D_FEATURE_LEVEL_12_0: return "12_0";
+447:     case D3D_FEATURE_LEVEL_12_1: return "12_1";
+448:     case D3D_FEATURE_LEVEL_12_2: return "12_2";
+449:     default: return "??";
+450:     }
+451: }
+452: 
+453: static void MaybeHookDevice(REFIID /*riid*/, void** ppDevice) {
+454:     if (!ppDevice || !*ppDevice) return;
+455:     // Always QI for ID3D12Device so we work regardless of which version IID was requested.
+456:     ID3D12Device* dev = nullptr;
+457:     if (SUCCEEDED(reinterpret_cast<IUnknown*>(*ppDevice)->QueryInterface(__uuidof(ID3D12Device), (void**)&dev)) && dev) {
+458:         InstallDeviceHook(dev);
+459:         dev->Release();
+460:     } else {
+461:         // Fallback: treat the returned pointer as a device.
+462:         InstallDeviceHook(reinterpret_cast<ID3D12Device*>(*ppDevice));
+463:     }
+464: }
+465: 
+466: extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
+467:     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
+468: {
+469:     EnsureInit();
+470:     const ProxyConfig& cfg = Cfg();
+471:     const D3D_FEATURE_LEVEL requestedFL = MinimumFeatureLevel;
+472:     Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p",
+473:         FLName(requestedFL), (unsigned)requestedFL, ppDevice);
+474:     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
+475: 
+476: #if USE_D3D12ON11
+477:     if (cfg.useD3D12On11) {
+478:         HRESULT hrW = CreateD3D12On11Device(requestedFL, riid, ppDevice);
+479:         if (SUCCEEDED(hrW)) {
+480:             MaybeHookDevice(riid, ppDevice);
+481:             return hrW;
+482:         }
+483:         Log("  d3d12on11 path failed (hr=0x%08X); falling back to real D3D12", (unsigned)hrW);
+484:     }
+485: #endif
+486: 
+487:     D3D_FEATURE_LEVEL tryFL = requestedFL;
+488:     if (cfg.forceDeviceCreateLevel && requestedFL > cfg.deviceCreateLevel) {
+489:         tryFL = cfg.deviceCreateLevel;
+490:         Log("  ForceDeviceCreateLevel=1: creating device at %s instead of requested %s",
+491:             FLName(tryFL), FLName(requestedFL));
+492:     }
+493: 
+494:     // WARP path: replace whatever adapter the engine picked with the software rasterizer.
+495:     // This is the only way to satisfy an SM6/FL12 requirement on FL 11_1 hardware.
+496:     if (cfg.forceWarp) {
+497:         IUnknown* warp = ResolveWarpAdapter();
+498:         if (warp) {
+499:             Log("  ForceWARP=1: ignoring engine-selected adapter (%p), creating device on WARP", (void*)pAdapter);
+500:             static const D3D_FEATURE_LEVEL kWarpAttempts[] = {

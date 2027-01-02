@@ -1,0 +1,34 @@
+Changes applied (dry_run=false, backup_id=job_01MBBJVWV97JX03Y1NG432QT6J_t2): created=[], updated=["CMakeLists.txt", ".github/workflows/build.yml"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'CMakeLists.txt' (no re-read needed)]:
+@@ L110..L118 @@
+110: if (BUILD_DX12_PROBE)
+111:     add_executable(dx12_probe samples/dx12_probe.cpp)
+112:     add_executable(dx11_sampler WIN32 samples/dx11_sampler.cpp)
+113:     add_executable(dx12_stress WIN32 samples/dx12_stress.cpp)
+114:     add_executable(dx12_rotating WIN32 samples/dx12_rotating.cpp)
+115:     if (MSVC)
+116:         set_property(TARGET dx12_probe PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+117:         target_compile_options(dx12_probe PRIVATE /W3 /permissive-)
+118:         set_property(TARGET dx11_sampler PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+@@ L120..L128 @@
+120:         target_link_libraries(dx11_sampler PRIVATE d3d11 dxgi d3dcompiler)
+121:         set_property(TARGET dx12_stress PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+122:         target_compile_options(dx12_stress PRIVATE /W3 /permissive-)
+123:         target_link_libraries(dx12_stress PRIVATE d3d12 dxgi d3dcompiler)
+124:         set_property(TARGET dx12_rotating PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+125:         target_compile_options(dx12_rotating PRIVATE /W3 /permissive-)
+126:         target_link_libraries(dx12_rotating PRIVATE d3d12 dxgi d3dcompiler)
+127:     endif()
+128: endif()
+
+[POST-PATCH DISK CONFIRMATION '.github/workflows/build.yml' (no re-read needed)]:
+@@ L102..L110 @@
+102:               'd3d12_spin_cube.exe' = 'd3d12_spin_cube.exe'
+103:               'dx12_probe.exe'      = 'dx12_probe.exe'
+104:               'dx11_sampler.exe'    = 'dx11_sampler.exe'
+105:               'dx12_stress.exe'     = 'dx12_stress.exe'
+106:               'dx12_rotating.exe'   = 'dx12_rotating.exe'
+107:             }.GetEnumerator()) {
+108:             $file = Get-Built $item.Key
+109:             if ($file) {
+110:               Copy-Item $file.FullName (Join-Path 'dist' $item.Value) -Force

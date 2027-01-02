@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `cd c:\Users\SnyX\Downloads\dllproxy
+'=== remaining refs ==='
+Select-String -Path src_d3d11\*.cpp,src_d3d11\*.h,CMakeLists.txt -Pattern 'context_hook|InstallContextHook' | ForEach-Object { "$($_.Filename):$($_.LineNumber): $($_.Line.Trim())" }
+'=== ExtraHooks usage ==='
+Select-String -Path src\proxy_config.h,src\proxy_config.cpp,src_d3d11\uav_hook.cpp,src_d3d11\proxy_d3d11.cpp -Pattern 'd3d11ExtraHooks|D3D11ExtraHooks' | ForEach-Object { "$($_.Filename):$($_.LineNumber): $($_.Line.Trim())" }
+'=== wrapper size before/after ==='
+(Get-Item src\wrapper_d3d12on11.cpp).Length` (exit 0, 3517ms) ---
+=== remaining refs ===
+=== ExtraHooks usage ===
+proxy_config.h:65: bool d3d11ExtraHooks = false;
+proxy_config.cpp:126: { L"D3D11ExtraHooks",                   L"0" },
+proxy_config.cpp:153: c.d3d11ExtraHooks = getInt(L"D3D11ExtraHooks", c.d3d11ExtraHooks ? 1 : 0) != 0;
+uav_hook.cpp:1182: if (Cfg().d3d11ExtraHooks) {
+=== wrapper size before/after ===
+40149
+

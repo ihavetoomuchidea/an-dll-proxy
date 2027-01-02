@@ -1,0 +1,16 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'; '=== head of run 6988 (trace seq lines) ==='; Select-String -Path "$g\d3d11_proxy-6988.log" -Pattern 'D3D11CreateDevice' | Select -First 5 | ForEach-Object Line; '=== FAILED lines ==='; Select-String -Path "$g\d3d11_proxy-6988.log" -Pattern 'FAILED|VERDICT' | Select -First 12 | ForEach-Object Line; '=== tail ==='; Get-Content "$g\d3d11_proxy-6988.log" -Tail 4` (exit 0, 4061ms) ---
+=== head of run 6988 (trace seq lines) ===
+[23:35:47.663] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[23:35:47.667] === D3D11CreateDevice ===
+[23:35:47.688]   D3D11CreateDevice -> hr=0x00000000
+[23:35:47.694] === D3D11CreateDevice ===
+[23:35:47.701]   D3D11CreateDevice -> hr=0x00000000
+=== FAILED lines ===
+=== tail ===
+[23:35:58.373] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[23:35:58.373] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[23:35:58.373] CreateShaderResourceView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[23:35:58.383] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+

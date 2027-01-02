@@ -1,0 +1,56 @@
+LIBRARY d3d11
+; GENERATED from the export table of System32\d3d11.dll (51 named exports, ordinals 1..51).
+; Names AND ordinals are preserved: some binaries import these by ordinal.
+BASE = 1
+EXPORTS
+    CreateDirect3D11DeviceFromDXGIDevice=Thunk_CreateDirect3D11DeviceFromDXGIDevice @16
+    CreateDirect3D11SurfaceFromDXGISurface=Thunk_CreateDirect3D11SurfaceFromDXGISurface @17
+    D3D11CoreCreateDevice=Thunk_D3D11CoreCreateDevice @18
+    D3D11CoreCreateLayeredDevice=Thunk_D3D11CoreCreateLayeredDevice @19
+    D3D11CoreGetLayeredDeviceSize=Thunk_D3D11CoreGetLayeredDeviceSize @20
+    D3D11CoreRegisterLayers=Thunk_D3D11CoreRegisterLayers @21
+    D3D11CreateDevice=Proxy_D3D11CreateDevice @22
+    D3D11CreateDeviceAndSwapChain=Proxy_D3D11CreateDeviceAndSwapChain @23
+    D3D11CreateDeviceForD3D12=Thunk_D3D11CreateDeviceForD3D12 @1
+    D3D11On12CreateDevice=Thunk_D3D11On12CreateDevice @24
+    D3DKMTCloseAdapter=Thunk_D3DKMTCloseAdapter @2
+    D3DKMTCreateAllocation=Thunk_D3DKMTCreateAllocation @25
+    D3DKMTCreateContext=Thunk_D3DKMTCreateContext @26
+    D3DKMTCreateDevice=Thunk_D3DKMTCreateDevice @27
+    D3DKMTCreateSynchronizationObject=Thunk_D3DKMTCreateSynchronizationObject @28
+    D3DKMTDestroyAllocation=Thunk_D3DKMTDestroyAllocation @3
+    D3DKMTDestroyContext=Thunk_D3DKMTDestroyContext @4
+    D3DKMTDestroyDevice=Thunk_D3DKMTDestroyDevice @5
+    D3DKMTDestroySynchronizationObject=Thunk_D3DKMTDestroySynchronizationObject @6
+    D3DKMTEscape=Thunk_D3DKMTEscape @29
+    D3DKMTGetContextSchedulingPriority=Thunk_D3DKMTGetContextSchedulingPriority @30
+    D3DKMTGetDeviceState=Thunk_D3DKMTGetDeviceState @31
+    D3DKMTGetDisplayModeList=Thunk_D3DKMTGetDisplayModeList @32
+    D3DKMTGetMultisampleMethodList=Thunk_D3DKMTGetMultisampleMethodList @33
+    D3DKMTGetRuntimeData=Thunk_D3DKMTGetRuntimeData @34
+    D3DKMTGetSharedPrimaryHandle=Thunk_D3DKMTGetSharedPrimaryHandle @35
+    D3DKMTLock=Thunk_D3DKMTLock @36
+    D3DKMTOpenAdapterFromHdc=Thunk_D3DKMTOpenAdapterFromHdc @37
+    D3DKMTOpenResource=Thunk_D3DKMTOpenResource @38
+    D3DKMTPresent=Thunk_D3DKMTPresent @7
+    D3DKMTQueryAdapterInfo=Thunk_D3DKMTQueryAdapterInfo @8
+    D3DKMTQueryAllocationResidency=Thunk_D3DKMTQueryAllocationResidency @39
+    D3DKMTQueryResourceInfo=Thunk_D3DKMTQueryResourceInfo @40
+    D3DKMTRender=Thunk_D3DKMTRender @41
+    D3DKMTSetAllocationPriority=Thunk_D3DKMTSetAllocationPriority @42
+    D3DKMTSetContextSchedulingPriority=Thunk_D3DKMTSetContextSchedulingPriority @43
+    D3DKMTSetDisplayMode=Thunk_D3DKMTSetDisplayMode @44
+    D3DKMTSetDisplayPrivateDriverFormat=Thunk_D3DKMTSetDisplayPrivateDriverFormat @9
+    D3DKMTSetGammaRamp=Thunk_D3DKMTSetGammaRamp @45
+    D3DKMTSetVidPnSourceOwner=Thunk_D3DKMTSetVidPnSourceOwner @46
+    D3DKMTUnlock=Thunk_D3DKMTUnlock @11
+    D3DKMTWaitForSynchronizationObject=Thunk_D3DKMTWaitForSynchronizationObject @12
+    D3DKMTWaitForVerticalBlankEvent=Thunk_D3DKMTWaitForVerticalBlankEvent @47
+    D3DPerformance_BeginEvent=Thunk_D3DPerformance_BeginEvent @48
+    D3DPerformance_EndEvent=Thunk_D3DPerformance_EndEvent @49
+    D3DPerformance_GetStatus=Thunk_D3DPerformance_GetStatus @50
+    D3DPerformance_SetMarker=Thunk_D3DPerformance_SetMarker @51
+    EnableFeatureLevelUpgrade=Thunk_EnableFeatureLevelUpgrade @13
+    OpenAdapter10=Thunk_OpenAdapter10 @14
+    OpenAdapter10_2=Thunk_OpenAdapter10_2 @15
+

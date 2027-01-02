@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 216..235; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+216:         const D3D_FEATURE_LEVEL maxFL = Cfg().maxFeatureLevel;
+217:         if (best < maxFL) {
+218:             Log("HARDWARE PROBE: configured MaxFeatureLevel (%s) is ABOVE hardware (%s); "
+219:                 "clamping cannot unlock capabilities the GPU does not have.",
+220:                 bestName, bestName);
+221:         }
+222:     } else {
+223:         Log("HARDWARE PROBE RESULT: no D3D12 feature level succeeded; GPU is not D3D12 capable");
+224:     }
+225: }
+226: 
+227:     InitLog();
+228:     LoadRealD3D12();
+229:     // Touching Cfg() here loads (or creates) d3d12_proxy.ini next to the proxy DLL
+230:     // and logs the effective settings on the first call into the proxy.
+231:     (void)Cfg();
+232:     LogHardwareFeatureLevelProbe();
+233: }
+234: 
+235: const char* FeatureName(D3D12_FEATURE f) {

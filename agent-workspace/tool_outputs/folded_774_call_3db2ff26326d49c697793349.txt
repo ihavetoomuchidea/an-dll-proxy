@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798867027403_279.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   b59e1fb..5aaeac7  main -> main
+
+head=5aaeac7
+BUILD: completed/failure run=53186595140
+2027-01-01T19:17:54.5948707Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(339,12): error C2039: 'MinMaxFiltering': is not a member of 'D3D12_FEATURE_DATA_D3D12_OPTIONS' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-01T19:17:54.5953229Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(339,12): error C2039: 'MinMaxFiltering': is not a member of 'D3D12_FEATURE_DATA_D3D12_OPTIONS' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-01T19:17:54.5963889Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,36): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-01T19:17:54.5965137Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,36): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-01T19:17:54.6002192Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,49): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-01T19:17:54.6003385Z D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,49): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-01T19:17:56.6631991Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(339,12): error C2039: 'MinMaxFiltering': is not a member of 'D3D12_FEATURE_DATA_D3D12_OPTIONS' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-01T19:17:56.6638214Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(339,12): error C2039: 'MinMaxFiltering': is not a member of 'D3D12_FEATURE_DATA_D3D12_OPTIONS' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-01T19:17:56.6639802Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,36): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-01T19:17:56.6641290Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,36): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-01T19:17:56.6643107Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,49): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-01T19:17:56.6644571Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\wrapper_d3d12on11.cpp(406,49): error C2259: '`anonymous-namespace'::WrappedDevice': cannot instantiate abstract class [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+[stderr]
+warning: in the working copy of 'src/wrapper_d3d12on11.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/wrapper_d3d12on11.h', LF will be replaced by CRLF the next time Git touches it

@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t11): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L267..L275 @@
+267: extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
+268:     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
+269: {
+270:     EnsureInit();
+271:     const ProxyConfig& cfg = Cfg();
+272:     const D3D_FEATURE_LEVEL requestedFL = MinimumFeatureLevel;
+273:     Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p",
+274:         FLName(requestedFL), (unsigned)requestedFL, ppDevice);
+275:     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }

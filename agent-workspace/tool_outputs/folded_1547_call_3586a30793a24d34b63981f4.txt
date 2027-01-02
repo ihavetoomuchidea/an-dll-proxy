@@ -1,0 +1,33 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+[5290] [14:16:04.436][tid 4348] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[5293] [14:16:04.450][tid 4348] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[5296] [14:16:04.510][tid 4348] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[5299] [14:16:04.523][tid 4348] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[5302] [14:16:04.573][tid 4348] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+    [14:16:04.699][tid 2408]   in : 0000005A 00000000 00000000 
+---
+[5389] [14:16:04.770][tid 4348] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[8379] [14:19:31.846][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[8390] [14:19:31.874][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[9466] [14:19:33.154][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[9469] [14:19:33.168][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[9472] [14:19:33.230][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[9475] [14:19:33.243][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---
+[9478] [14:19:33.291][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+    [14:19:33.418][tid 3488]   in : 0000005A 00000000 00000000 
+---
+[9565] [14:19:33.495][tid 7280] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+---

@@ -1,0 +1,83 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'ImmediateContext' (8 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (8 match(es)):
+    344: ID3D11Device** ppDevice,
+    345: D3D_FEATURE_LEVEL* pFeatureLevel,
+  346: ID3D11DeviceContext** ppImmediateContext)
+    347: {
+    348: EnsureInit();
+    380: HRESULT hr = g_realD3D11CreateDevice(useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags,
+    381: requestLevels, requestCount, SDKVersion,
+  382: ppDevice, pFeatureLevel, ppImmediateContext);
+    383: TraceCall("D3D11CreateDevice exit hr=0x%08X", (unsigned)hr);
+    384: Log("  D3D11CreateDevice -> hr=0x%08X", (unsigned)hr);
+    386: Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
+    387: (void*)(ppDevice ? *ppDevice : nullptr),
+  388: (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
+    389: pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+    390: DriverTypeName(useDriverType));
+    391: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+  392: if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+    393: } else {
+    394: Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
+    410: ID3D11Device** ppDevice,
+    411: D3D_FEATURE_LEVEL* pFeatureLevel,
+  412: ID3D11DeviceContext** ppImmediateContext)
+    413: {
+    414: EnsureInit();
+    450: HRESULT hr = g_realD3D11CreateDeviceAndSwapChain(
+    451: useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags, requestLevels, requestCount, SDKVersion,
+  452: pSwapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppImmediateContext);
+    453: Log("  D3D11CreateDeviceAndSwapChain -> hr=0x%08X", (unsigned)hr);
+    454: if (SUCCEEDED(hr)) {
+    455: Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
+    456: (void*)(ppDevice ? *ppDevice : nullptr),
+  457: (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
+    458: pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+    459: DriverTypeName(useDriverType));
+    460: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+  461: if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+    462: }
+    463: return hr;
+
+--- GREP 'ImmediateContext' (8 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (8 match(es)):
+    344: ID3D11Device** ppDevice,
+    345: D3D_FEATURE_LEVEL* pFeatureLevel,
+  346: ID3D11DeviceContext** ppImmediateContext)
+    347: {
+    348: EnsureInit();
+    380: HRESULT hr = g_realD3D11CreateDevice(useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags,
+    381: requestLevels, requestCount, SDKVersion,
+  382: ppDevice, pFeatureLevel, ppImmediateContext);
+    383: TraceCall("D3D11CreateDevice exit hr=0x%08X", (unsigned)hr);
+    384: Log("  D3D11CreateDevice -> hr=0x%08X", (unsigned)hr);
+    386: Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
+    387: (void*)(ppDevice ? *ppDevice : nullptr),
+  388: (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
+    389: pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+    390: DriverTypeName(useDriverType));
+    391: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+  392: if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+    393: } else {
+    394: Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
+    410: ID3D11Device** ppDevice,
+    411: D3D_FEATURE_LEVEL* pFeatureLevel,
+  412: ID3D11DeviceContext** ppImmediateContext)
+    413: {
+    414: EnsureInit();
+    450: HRESULT hr = g_realD3D11CreateDeviceAndSwapChain(
+    451: useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags, requestLevels, requestCount, SDKVersion,
+  452: pSwapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppImmediateContext);
+    453: Log("  D3D11CreateDeviceAndSwapChain -> hr=0x%08X", (unsigned)hr);
+    454: if (SUCCEEDED(hr)) {
+    455: Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
+    456: (void*)(ppDevice ? *ppDevice : nullptr),
+  457: (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
+    458: pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+    459: DriverTypeName(useDriverType));
+    460: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+  461: if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+    462: }
+    463: return hr;

@@ -1,0 +1,20 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== 7040: context hook installed? ==='
+Select-String -Path "$g\d3d11_proxy-7040.log" -Pattern 'context hook' | ForEach-Object Line
+'=== count entries in trace section of crash log ==='
+(Get-Content "$g\d3d11_proxy-crash.log" | Select-String '^\s+\d{3,4} ' | Measure-Object).Count
+'=== unique method names in the trace ==='
+Get-Content "$g\d3d11_proxy-crash.log" | Select-String '^\s+\d{3,4} ' | ForEach-Object { ($_.Line -replace '^\s+\d+ ','') -replace ' .*','' } | Group-Object | Sort Count -Desc | Select Name,Count | Format-Table -AutoSize` (exit 0, 4299ms) ---
+=== 7040: context hook installed? ===
+=== count entries in trace section of crash log ===
+24
+=== unique method names in the trace ===
+
+Name         Count
+----         -----
+CreateBuffer    24
+
+
+

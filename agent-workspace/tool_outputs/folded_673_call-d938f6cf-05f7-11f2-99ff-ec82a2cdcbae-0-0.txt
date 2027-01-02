@@ -1,0 +1,32 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== SDK error log 22:26:10 ===
+^����^�AV��*D�s�|�lYT'��bX�����=��oGݭ��c�#>�-T�A	��?N�?FZ�8<�Ho&�WCFO��,�pR_�CyT�2A�I��X%��?�I�#A�@]�9u?�Ds*	�=?�z�O[�q�x2���`���<w�oT	��o���y�'��rGx-Z*�h��Q$��'��5�n�z�~xO-��?uo���C�SNwl2��}��;
+
+=== HeSDKCrashDir\CrashReportLogs (tail) ===
+UnLua load file LuaCFullPath from :C:/Program Files/SilverPalaceLauncherGlobal/Silver Palace/SilverPalace/Content/ScriptBytecode/PC/StartUpLevelDev.luac
+USPLuaGameInstance::OnWorldChanged
+[UWorldMetricsSubsystem::Initialize]
+Game class is 'LuaGameModeDev_C'
+Bringing World /Game/StartUpDev/StartUpLevelDev.StartUpLevelDev up for play (max tick rate 0) at 2027.01.01-22.26.10
+Bringing up level for play took: 0.001135
+Player bEnableMotionControls has been set to true, but motion controls are disabled in the input settings! See UInputSettings::bEnableMotionControls
+ASPPlayerController::OnConstruction Get USPWorldRegionSystem failed.
+FindPlayerStart: PATHS NOT DEFINED or NO PLAYERSTART with positive rating
+Match State Changed from EnteringMap to WaitingToStart
+Match State Changed from EnteringMap to WaitingToStart
+Match State Changed from WaitingToStart to InProgress
+Match State Changed from WaitingToStart to InProgress
+Took 0.102447 seconds to LoadMap(/Game/StartUpDev/StartUpLevelDev)
+UEngine::LoadMap Load map complete /Game/StartUpDev/StartUpLevelDev
+ShaderPipelineCache: Paused Batching. 1
+ShaderPipelineCache: Resumed Batching. 0
+ShaderPipelineCache: Batching Resumed.
+Engine is initialized. Leaving FEngineLoop::Init()
+(Engine Initialization) Total time: 13.32 seconds
+HTTP request timed out after 1.00 seconds URL=https://pd-release-os-globalurlsvr.silverpalacegame.com/1.0/Release/query_client_url?branch=1.0&tag=Release&plat=Win64&env=Release&ver=1.0.1.0&region=glb_release&platform=windows_oversea_release
+PCBridge Listener Crash message: EXCEPTION_ACCESS_VIOLATION
+PCBridge Listener Crash message: EXCEPTION_ACCESS_VIOLATION
+EXCEPTION_ACCESS_VIOLATION
+[2027-01-01 22:26:13] HESDK_META_INFO<com.elementagames.silverpalace.pc||1.0.1.0>

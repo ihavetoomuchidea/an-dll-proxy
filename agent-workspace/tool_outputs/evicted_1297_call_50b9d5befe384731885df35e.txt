@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t2): created=[], updated=["samples/dx12_stress.cpp", "samples/dx12_stress.cpp", "samples/dx12_stress.cpp", "samples/dx12_stress.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L1..L8 @@
+1: // dx12_stress: WARP burn-in sampler — measures real D3D12-on-WARP throughput on this
+2: // machine, the same software path the game would use.
+3: //
+4: // Render: fullscreen raymarched Mandelbulb (heavy per-pixel loop), runtime-configurable
+5: // resolution. Two stages: stage 1 = solid-color triangle (proves WARP can present at
+6: // all); stage 2 = the heavy shader. Reports FPS / frametime every second. ESC to quit.
+7: //
+8: // Usage:  dx12_stress.exe [width height]
+
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L1..L8 @@
+1: // dx12_stress: WARP burn-in sampler — measures real D3D12-on-WARP throughput on this
+2: // machine, the same software path the game would use.
+3: //
+4: // Render: fullscreen raymarched Mandelbulb (heavy per-pixel loop), runtime-configurable
+5: // resolution. Two stages: stage 1 = solid-color triangle (proves WARP can present at
+6: // all); stage 2 = the heavy shader. Reports FPS / frametime every second. ESC to quit.
+7: //
+8: // Usage:  dx12_stress.exe [width height]

@@ -1,0 +1,26 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'kVtableSlots' (4 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (4 match(es)):
+    41: // Only the highest slot actually written matters. Slots 0..33 are used above; the range
+    42: // below covers exactly what we touch. No assumption is made about the real vtable length.
+  43: kVtableSlots = 34,
+    44: };
+    45: 
+    1035: // records the HRESULT on failure, so the crash trace names the exact failing call.
+    1036: 
+  1037: static void* g_origGeneric[kVtableSlots] = {};
+    1038: 
+    1039: template <int Slot>
+    1083: 
+    1084: DWORD oldProtect = 0;
+  1085: SIZE_T bytes = sizeof(void*) * kVtableSlots;
+    1086: if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) return;
+    1087: vtable[11] = (void*)&Hook_CreateInputLayout;
+    1133: if (g_patchedVtable == vtable) return;
+    1134: 
+  1135: const SIZE_T bytes = sizeof(void*) * kVtableSlots;
+    1136: DWORD oldProtect = 0;
+    1137: if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) {
+
+--- GREP 'vtable\[39\]': 0 matches ---

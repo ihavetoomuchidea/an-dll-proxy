@@ -1,0 +1,16 @@
+{
+  "backup_id": "job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t37",
+  "created_paths": [],
+  "entries": [
+    {
+      "rel_path": "src_d3d11/d3d11.def",
+      "existed": true,
+      "backup_rel": "src_d3d11/d3d11.def"
+    },
+    {
+      "rel_path": "src_d3d11/d3d11_pfn.inc",
+      "existed": true,
+      "backup_rel": "src_d3d11/d3d11_pfn.inc"
+    }
+  ]
+}

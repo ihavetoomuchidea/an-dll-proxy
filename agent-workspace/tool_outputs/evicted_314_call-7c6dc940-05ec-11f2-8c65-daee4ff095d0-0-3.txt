@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L377..L385 @@
+377: 
+378: extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
+379:     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
+380: {
+381:     EnsureInit();
+382:     const ProxyConfig& cfg = Cfg();
+383:     const D3D_FEATURE_LEVEL requestedFL = MinimumFeatureLevel;
+384:     Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p",
+385:         FLName(requestedFL), (unsigned)requestedFL, ppDevice);
+@@ L457..L465 @@
+457: 
+458: extern "C" HRESULT WINAPI Proxy_D3D12GetDebugInterface(REFIID riid, void** ppvDebug) {
+459:     EnsureInit();
+460:     const ProxyConfig& cfg = Cfg();
+461:     Log("D3D12GetDebugInterface called (riid=%08lX-%04hX-...)",
+462:         (unsigned long)riid.Data1, riid.Data2);
+463: 
+464:     // DisableDebugLayer: refuse cleanly with the HRESULT the runtime itself returns when the
+465:     // debug layer component is not installed. Callers already handle this, whereas loading

@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798904574526_391.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   e1f9856..6d34035  main -> main
+
+head=6d34035
+BUILD: completed/success run=53255687067
+SIMPLE alive after 25s: False
+=== dx12_stress (WARP burn-in) ===
+d3d12.dll loaded from: C:\Users\SnyX\Desktop\dllproxy-test\d3d12.dll
+resolution: 640x480
+device (WARP adapter, FL11_0): hr=0x00000000 OK
+stage: simple (gradient quad)
+--- burning: raymarch Mandelbulb @ 640x480 on WARP ---
+WARP device removed/reset at frame 0 (present hr=0x887A0005, removed reason=0x887A0005)
+=== done: ran 0.0s at 640x480 �?" that is the WARP throughput ceiling of this CPU ===

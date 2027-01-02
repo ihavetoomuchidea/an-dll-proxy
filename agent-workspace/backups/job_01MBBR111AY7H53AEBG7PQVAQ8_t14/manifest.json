@@ -1,0 +1,11 @@
+{
+  "backup_id": "job_01MBBR111AY7H53AEBG7PQVAQ8_t14",
+  "created_paths": [],
+  "entries": [
+    {
+      "rel_path": "d3d11_proxy.ini",
+      "existed": true,
+      "backup_rel": "d3d11_proxy.ini"
+    }
+  ]
+}

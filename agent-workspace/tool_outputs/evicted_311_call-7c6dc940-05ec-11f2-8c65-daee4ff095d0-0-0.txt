@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4): created=[], updated=["src/proxy_config.h"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/proxy_config.h' (no re-read needed)]:
+@@ L41..L49 @@
+41:     // requires SM6 can start on hardware that only has FL 11_1. Frame rate will be low.
+42:     // When enabled, capability clamps are skipped (WARP genuinely supports the higher levels).
+43:     bool forceWarp = false;
+44: 
+45:     // ---- debug layer ----
+46:     // disableDebugLayer: make D3D12GetDebugInterface always report that the SDK component is
+47:     // missing. The Agility SDK debug layer (D3D12SDKLayers.dll) validates every call, which
+48:     // on weak hardware costs more than it renders, and it rejects things the release path
+49:     // accepts. Returning the same HRESULT the runtime uses when the layer is not installed

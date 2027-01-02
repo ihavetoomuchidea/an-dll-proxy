@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9YEWBKV46S29FEK13SKTBY_t9): created=[], updated=["README.md"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'README.md' (no re-read needed)]:
+@@ L174..L182 @@
+174: So a `STRUCTURED` buffer must never be given `ALLOW_RAW_VIEWS`, and its stride must be
+175: non-zero. The proxy repairs the stride and injects the UAV bind flag, and strips a raw-view
+176: flag when the caller combined the two.
+177: 
+178: ### Format limits that no descriptor repair can fix
+179: 
+180: The second, unrelated cause of `CreateUnorderedAccessView` -> `E_INVALIDARG` is that the
+181: driver does not support typed UAV views for the **view format**. The resource can be
+182: perfectly legal (correct bind flags, no MSAA) and the call still fails.

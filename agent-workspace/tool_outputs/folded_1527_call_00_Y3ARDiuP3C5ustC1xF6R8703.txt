@@ -1,0 +1,72 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+$lines = Get-Content "$g\d3d12_proxy.log"
+'=== run markers ==='
+($lines | Select-String 'ForceWARP|forced|caps|forcing' | Select -Last 12).Line
+'=== distinct lines of last run (non-format-query) ==='
+$m=@(); for($i=0;$i -lt $lines.Count;$i++){ if($lines[$i] -match 'D3D12CreateDevice called'){ $m+=$i } }
+"create-device call count total: $($m.Count)"
+$from = if($m.Count -ge 2){ $m[-2] } else { $m[0] }
+$lines[$from..($lines.Count-1)] | Where-Object { $_ -notmatch 'CheckFeatureSupport\(FORMAT_SUPPORT|^\s+in :' } | Select -First 45` (exit 0, 4601ms) ---
+=== run markers ===
+[14:15:25.546][tid 1536] CONFIG: LogLevel=2 ClampFeatureLevel=0 ClampShaderModel=0 ClampOptions=0 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=1 DeviceFL=12_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=0 LogAllQueries=0
+[14:15:25.635][tid 1536] RECOMMENDATION: hardware tops out at 11_1 but WARP reaches 12_1. If the engine refuses to run due to SM6/FL12 requirements, set ForceWARP=1 in d3d12_proxy.ini.
+[14:15:25.636][tid 1536]   ForceWARP=1: ignoring engine-selected adapter (000000001530E840), creating device on WARP
+[14:15:25.672][tid 1536]   ForceWARP=1: ignoring engine-selected adapter (000000001530E840), creating device on WARP
+[14:15:26.027][tid 1536]   ForceWARP=1: ignoring engine-selected adapter (0000000030DBD1E0), creating device on WARP
+[14:15:26.063][tid 1536]   ForceWARP=1: ignoring engine-selected adapter (0000000030DBD1E0), creating device on WARP
+[14:16:03.012][tid 4348] CONFIG: LogLevel=2 ClampFeatureLevel=0 ClampShaderModel=0 ClampOptions=0 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=1 DeviceFL=12_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=0 LogAllQueries=0
+[14:16:03.100][tid 4348] RECOMMENDATION: hardware tops out at 11_1 but WARP reaches 12_1. If the engine refuses to run due to SM6/FL12 requirements, set ForceWARP=1 in d3d12_proxy.ini.
+[14:16:03.100][tid 4348]   ForceWARP=1: ignoring engine-selected adapter (00000000318BB7E0), creating device on WARP
+[14:16:03.137][tid 4348]   ForceWARP=1: ignoring engine-selected adapter (00000000318BB7E0), creating device on WARP
+[14:16:03.480][tid 4348]   ForceWARP=1: ignoring engine-selected adapter (000000003197B4F0), creating device on WARP
+[14:16:03.520][tid 4348]   ForceWARP=1: ignoring engine-selected adapter (000000003197B4F0), creating device on WARP
+=== distinct lines of last run (non-format-query) ===
+create-device call count total: 8
+[14:16:03.480][tid 4348] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=0000000000F7EA20
+[14:16:03.480][tid 4348]   ForceWARP=1: ignoring engine-selected adapter (000000003197B4F0), creating device on WARP
+[14:16:03.481][tid 4348]   adapter wrapped for memory-reservation clamping
+[14:16:03.501][tid 4348]   WARP D3D12CreateDevice(req=11_0) -> 0x00000000
+[14:16:03.502][tid 4348]   WARP device created. NOTE: software rasterization - expect very low frame rate.
+[14:16:03.520][tid 4348] D3D12CreateDevice called: requested FL=12_1 (0xc100), ppDevice=000000003E5929B8
+[14:16:03.520][tid 4348]   ForceWARP=1: ignoring engine-selected adapter (000000003197B4F0), creating device on WARP
+[14:16:03.521][tid 4348]   adapter wrapped for memory-reservation clamping
+[14:16:03.541][tid 4348]   WARP D3D12CreateDevice(req=12_1) -> 0x00000000
+[14:16:03.542][tid 4348]   WARP device created. NOTE: software rasterization - expect very low frame rate.
+[14:16:03.543][tid 4348] CheckFeatureSupport(D3D12_OPTIONS17, size=40) -> hr=0x00000000
+[14:16:03.544][tid 4348] CheckFeatureSupport(D3D12_OPTIONS, size=60) -> hr=0x00000000
+[14:16:03.544][tid 4348] CheckFeatureSupport(D3D12_OPTIONS1, size=24) -> hr=0x00000000
+[14:16:03.545][tid 4348] CheckFeatureSupport(D3D12_OPTIONS3, size=20) -> hr=0x00000000
+[14:16:03.545][tid 4348] CheckFeatureSupport(D3D12_OPTIONS4, size=12) -> hr=0x00000000
+[14:16:03.545][tid 4348] CheckFeatureSupport(D3D12_OPTIONS5, size=12) -> hr=0x00000000
+[14:16:03.546][tid 4348] CheckFeatureSupport(D3D12_OPTIONS7, size=8) -> hr=0x00000000
+[14:16:03.546][tid 4348] CheckFeatureSupport(D3D12_OPTIONS9, size=24) -> hr=0x00000000
+[14:16:03.547][tid 4348] CheckFeatureSupport(D3D12_OPTIONS12, size=4) -> hr=0x00000000
+[14:16:03.547][tid 4348] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:16:03.548][tid 4348] CheckFeatureSupport(ROOT_SIGNATURE, size=4) -> hr=0x00000000
+[14:16:03.548][tid 4348] CheckFeatureSupport(D3D12_OPTIONS3, size=20) -> hr=0x00000000
+[14:16:03.550][tid 4348]   in : 00000002 00000000 00000000 
+[14:16:03.551][tid 4348]   in : 00000002 00000000 00000000 
+[14:16:03.552][tid 4348]   in : 00000002 00000000 00000000 
+[14:16:03.553][tid 4348]   in : 00000002 00000000 00000000 
+[14:16:03.554][tid 4348]   in : 00000002 00000000 00000000 
+[14:16:03.555][tid 4348]   in : 0000005A 00000000 00000000 
+[14:16:03.555][tid 4348]   in : 00000057 00000000 00000000 
+[14:16:03.556][tid 4348]   in : 00000057 00000000 00000000 
+[14:16:03.557][tid 4348]   in : 00000057 00000000 00000000 
+[14:16:03.558][tid 4348]   in : 0000005A 00000000 00000000 
+[14:16:03.559][tid 4348]   in : 0000003D 00000000 00000000 
+[14:16:03.559][tid 4348]   in : 0000003D 00000000 00000000 
+[14:16:03.560][tid 4348]   in : 0000003D 00000000 00000000 
+[14:16:03.562][tid 4348]   in : 0000003D 00000000 00000000 
+[14:16:03.563][tid 4348]   in : 0000003D 00000000 00000000 
+[14:16:03.564][tid 4348]   in : 00000038 00000000 00000000 
+[14:16:03.564][tid 4348]   in : 00000038 00000000 00000000 
+[14:16:03.565][tid 4348]   in : 00000038 00000000 00000000 
+[14:16:03.565][tid 4348]   in : 00000038 00000000 00000000 
+[14:16:03.566][tid 4348]   in : 00000038 00000000 00000000 
+[14:16:03.567][tid 4348]   in : 00000046 00000000 00000000 
+[14:16:03.568][tid 4348]   in : 00000047 00000000 00000000 
+[14:16:03.569][tid 4348]   in : 00000046 00000000 00000000 
+

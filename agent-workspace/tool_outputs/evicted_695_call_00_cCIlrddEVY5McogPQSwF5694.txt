@@ -1,0 +1,53 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== crash log ==='
+Get-Content "$g\d3d11_proxy-crash.log" -ErrorAction SilentlyContinue | Select -First 60
+'=== newest proxy log tail ==='
+$r = Get-ChildItem $g -Filter 'd3d11_proxy-*.log' | Sort LastWriteTime -Desc | Select -First 1
+$r.Name
+Select-String -Path $r.FullName -Pattern 'faulted|slot|hook:|context hook' | Select -First 15 | ForEach-Object Line
+Get-Content $r.FullName -Tail 6` (exit 0, 4707ms) ---
+=== crash log ===
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB1EBE5264 d3d11.dll+0x5264
+access         : read at 0x000000000000000E
+thread id      : 7100
+trace seq      : 4
+recent proxy calls (newest last, seq up to 4):
+  1 D3D11CreateDevice enter adapter=0000000011F0EA30 dt=0 flags=0x21
+  2 D3D11CreateDevice exit hr=0x00000000
+  3 context hook installed vtable=000000002BB13500
+  4 CheckFeatureSupport D3D11_OPTIONS2 size=32
+stack (unwound from faulting context):
+  [00] 0x00007FFB1EBE5264 d3d11.dll+0x5264
+  [01] 0x0000000142F4CA6B SilverPalaceClient-Win64-Shipping.exe+0x2F4CA6B
+  [02] 0x0000000142F59E85 SilverPalaceClient-Win64-Shipping.exe+0x2F59E85
+  [03] 0x0000000142F48F8C SilverPalaceClient-Win64-Shipping.exe+0x2F48F8C
+  [04] 0x0000000142F2F8A5 SilverPalaceClient-Win64-Shipping.exe+0x2F2F8A5
+  [05] 0x00000001430FAD23 SilverPalaceClient-Win64-Shipping.exe+0x30FAD23
+  [06] 0x00000001430F9AE6 SilverPalaceClient-Win64-Shipping.exe+0x30F9AE6
+  [07] 0x0000000147FB9405 SilverPalaceClient-Win64-Shipping.exe+0x7FB9405
+  [08] 0x0000000143D2C6C0 SilverPalaceClient-Win64-Shipping.exe+0x3D2C6C0
+  [09] 0x0000000143D313DB SilverPalaceClient-Win64-Shipping.exe+0x3D313DB
+  [10] 0x0000000144604419 SilverPalaceClient-Win64-Shipping.exe+0x4604419
+  [11] 0x00000001445FE102 SilverPalaceClient-Win64-Shipping.exe+0x45FE102
+  [12] 0x00000001445FE19A SilverPalaceClient-Win64-Shipping.exe+0x45FE19A
+  [13] 0x00000001445FF03C SilverPalaceClient-Win64-Shipping.exe+0x45FF03C
+  [14] 0x000000014460757B SilverPalaceClient-Win64-Shipping.exe+0x460757B
+  [15] 0x0000000148F8EBF2 SilverPalaceClient-Win64-Shipping.exe+0x8F8EBF2
+  [16] 0x00007FFB4140DDA7 KERNEL32.DLL+0x2DDA7
+  [17] 0x00007FFB423F9C6C ntdll.dll+0xC9C6C
+=== END CRASH RECORDER ===
+=== newest proxy log tail ===
+d3d11_proxy-crash.log
+  3 context hook installed vtable=000000002BB13500
+  [13] 0x00000001445FF03C SilverPalaceClient-Win64-Shipping.exe+0x45FF03C
+  [14] 0x000000014460757B SilverPalaceClient-Win64-Shipping.exe+0x460757B
+  [15] 0x0000000148F8EBF2 SilverPalaceClient-Win64-Shipping.exe+0x8F8EBF2
+  [16] 0x00007FFB4140DDA7 KERNEL32.DLL+0x2DDA7
+  [17] 0x00007FFB423F9C6C ntdll.dll+0xC9C6C
+=== END CRASH RECORDER ===
+

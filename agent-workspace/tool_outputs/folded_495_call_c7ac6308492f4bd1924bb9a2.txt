@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== first + last timestamps and line count ==='
+Get-Content "$g\d3d11_proxy-7840.log" -TotalCount 2
+(Get-Content "$g\d3d11_proxy-7840.log" | Measure-Object).Count
+Get-Content "$g\d3d11_proxy-7840.log" -Tail 1
+'=== UAV fix line number vs total ==='
+Select-String -Path "$g\d3d11_proxy-7840.log" -Pattern 'CreateUnorderedAccessView FIX' | Select -First 1 | ForEach-Object LineNumber
+'=== distinct second-values in log (how long did it run) ==='
+Get-Content "$g\d3d11_proxy-7840.log" | ForEach-Object { if ($_ -match '^\[(\d+):(\d+):(\d+)\.') { "$($Matches[1]):$($Matches[2]):$($Matches[3])" } } | Select -Unique` (exit 0, 4334ms) ---
+=== first + last timestamps and line count ===
+[00:59:09.480] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-7840.log ===
+[00:59:09.483] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+648
+[00:59:19.634] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+=== UAV fix line number vs total ===
+648
+=== distinct second-values in log (how long did it run) ===
+00:59:09
+00:59:10
+00:59:19
+

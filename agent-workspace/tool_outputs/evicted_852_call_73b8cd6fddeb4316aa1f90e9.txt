@@ -1,0 +1,98 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== all lines from 02:42:30.5 to 02:42:41 ==='
+Get-Content "$g\d3d11_proxy-3640.log" | Where-Object { $_ -match '^\[02:42:(3[0-9]|4[01])\.' } | Select -First 80
+'=== line numbers of CheckFeatureSupport entries near end ==='
+Select-String -Path "$g\d3d11_proxy-3640.log" -Pattern 'CheckFeatureSupport|CheckFormatSupport' | Select -Last 8 | ForEach-Object { "$($_.LineNumber): $($_.Line)" }` (exit 0, 3547ms) ---
+=== all lines from 02:42:30.5 to 02:42:41 ===
+[02:42:30.780] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-3640.log ===
+[02:42:30.782] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+[02:42:30.782] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[02:42:30.786] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.ini
+[02:42:30.786] CONFIG: LogLevel=1 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[02:42:30.786] === D3D11CreateDevice ===
+[02:42:30.786]   args: adapter=000000000D36E3C0 driverType=UNKNOWN(0x0) flags=0x21
+[02:42:30.788]     flag: SINGLETHREADED
+[02:42:30.788]     flag: BGRA_SUPPORT
+[02:42:30.788]     requested feature levels: [11_1,11_0]
+[02:42:30.806]   D3D11CreateDevice -> hr=0x00000000
+[02:42:30.806]   created: device=000000000903D7A0 context=000000002A830BE8 featureLevel=11_1 driverType=UNKNOWN
+[02:42:30.806] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+[02:42:30.806] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport
+[02:42:30.808] CheckFeatureSupport(D3D11_OPTIONS2, size=32) -> hr=0x00000000
+[02:42:30.812] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-3640.log ===
+[02:42:30.812] === D3D11CreateDevice ===
+[02:42:30.812]   args: adapter=000000000D36E8C0 driverType=UNKNOWN(0x0) flags=0x21
+[02:42:30.812]     flag: SINGLETHREADED
+[02:42:30.812]     flag: BGRA_SUPPORT
+[02:42:30.812]     requested feature levels: [11_1,11_0]
+[02:42:30.818]   D3D11CreateDevice -> hr=0x00000000
+[02:42:30.818]   created: device=000000002A8036B0 context=0000000005C9F038 featureLevel=11_1 driverType=UNKNOWN
+[02:42:30.818] CheckFeatureSupport(D3D11_OPTIONS2, size=32) -> hr=0x00000000
+[02:42:31.197] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-3640.log ===
+[02:42:31.199] === D3D11CreateDevice ===
+[02:42:31.200]   args: adapter=000000000D36E3C0 driverType=UNKNOWN(0x0) flags=0x20
+[02:42:31.200]     flag: BGRA_SUPPORT
+[02:42:31.200]     requested feature levels: [11_1]
+[02:42:31.214]   D3D11CreateDevice -> hr=0x00000000
+[02:42:31.215]   created: device=000000002A7EAE30 context=000000002A5E72B8 featureLevel=11_1 driverType=UNKNOWN
+[02:42:31.215] CheckFeatureSupport(THREADING, size=8) -> hr=0x00000000
+[02:42:31.225] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.225] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.226] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.226] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.226] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.226] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.226] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.226] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.226] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.227] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.227] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.227] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.227] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.227] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.227] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.227] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.228] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.228] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.228] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.228] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.228] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.228] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.229] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.230] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.230] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.230] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.230] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.230] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.230] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.230] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.231] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.231] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.231] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.231] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.231] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.231] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.231] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.232] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.232] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[02:42:31.232] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[02:42:31.232] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+=== line numbers of CheckFeatureSupport entries near end ===
+597: [02:42:31.307] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+598: [02:42:31.308] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+599: [02:42:31.308] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+600: [02:42:31.308] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+601: [02:42:31.308] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+602: [02:42:31.308] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+603: [02:42:31.308] CheckFeatureSupport(D3D11_OPTIONS, size=56) -> hr=0x00000000
+604: [02:42:31.308] CheckFeatureSupport(D3D11_OPTIONS3, size=4) -> hr=0x00000000
+

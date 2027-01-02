@@ -1,0 +1,31 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== d3d11 log 2140: last 15 lines (after SRV?) ==='
+Get-Content "$g\d3d11_proxy-2140.log" | Select -Last 15
+'=== CreateSRV lines ==='
+Select-String -Path "$g\d3d11_proxy-2140.log" -Pattern 'CreateSRV|CreateUAV' | Select -Last 5 | ForEach-Object Line
+'=== timestamps: crash 11:18:53, log goes to? ==='
+Get-Content "$g\d3d11_proxy-2140.log" | ForEach-Object { if ($_ -match '^\[(\d+:\d+:\d+)\.') { $Matches[1] } } | Select -Unique` (exit 0, 3809ms) ---
+=== d3d11 log 2140: last 15 lines (after SRV?) ===
+[11:18:51.161] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[11:18:51.161] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=128 stride=16)
+[11:19:00.533] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=4)
+[11:19:00.534] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4096 stride=16)
+[11:19:00.534] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=64 stride=4)
+[11:19:00.535] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=256 stride=16)
+[11:19:00.685] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+[11:19:00.686] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+[11:19:00.686] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[11:19:00.710] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[11:19:00.717] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=8 stride=8)
+[11:19:00.740] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[11:19:00.741] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[11:19:00.741] CreateShaderResourceView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[11:19:00.752] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+=== CreateSRV lines ===
+=== timestamps: crash 11:18:53, log goes to? ===
+11:18:50
+11:18:51
+11:19:00
+

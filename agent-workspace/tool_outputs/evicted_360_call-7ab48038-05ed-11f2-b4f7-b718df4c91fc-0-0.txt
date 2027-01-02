@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t16): created=[], updated=["src/d3d12core.def"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/d3d12core.def' (no re-read needed)]:
+@@ L16..L24 @@
+16: ; The value is initialised to the host executable's own request in DllMain, so the version
+17: ; handshake succeeds no matter which SDK the game was built against.
+18: EXPORTS
+19:     D3D12GetInterface=Proxy_D3D12GetInterface @1
+20:     D3D12SDKVersion @2 DATA
+21:     D3D12CoreCreateLayeredDevice=Thunk_D3D12CoreCreateLayeredDevice
+22:     D3D12CoreGetLayeredDeviceSize=Thunk_D3D12CoreGetLayeredDeviceSize
+23:     D3D12CoreRegisterLayers=Thunk_D3D12CoreRegisterLayers
+24:     D3D12ProxyVersion=Proxy_D3D12ProxyVersion

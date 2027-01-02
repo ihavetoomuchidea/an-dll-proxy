@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t8): created=[], updated=["samples/dx12_stress.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L171..L179 @@
+171:             WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, g_w + 16, g_h + 39,
+172:             nullptr, nullptr, hInst, nullptr);
+173:         DXGI_SWAP_CHAIN_DESC1 sd = {};
+174:         sd.Width = g_w; sd.Height = g_h;
+175:         // BGRA swapchain device-removes WARP at first Present on this machine
+176:         // (the game's UAV path is BGRA too); RGBA is what spin_cube proved working.
+177:         sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+178:         sd.SampleDesc.Count = 1;
+179:         sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+@@ L237..L245 @@
+237:         pd.DepthStencilState.StencilEnable = FALSE;
+238:         pd.SampleMask = UINT_MAX;
+239:         pd.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+240:         pd.NumRenderTargets = 1;
+241:         pd.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+242:         pd.SampleDesc.Count = 1;
+243:         STEP(g_dev->CreateGraphicsPipelineState(&pd, IID_PPV_ARGS(&g_pso)), "CreatePSO")
+244:         vs->Release(); ps->Release();
+245:     }

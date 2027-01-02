@@ -1,0 +1,46 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content c:\Users\SnyX\Downloads\dllproxy\src\device_hook.cpp | Select -Skip 496 -First 70` (exit 0, 3695ms) ---
+    if (!device) return;
+    std::lock_guard<std::mutex> lock(g_hookMutex);
+    if (g_originalCheckFeatureSupport) {
+        // Already hooked (one global hook). Safe because vtable slot is shared per class.
+        return;
+    }
+
+    // vtable layout (ID3D12Device : ID3D12Object : IUnknown):
+    //   0: QueryInterface
+    //   1: AddRef
+    //   2: Release
+    //   3: GetPrivateData
+    //   4: SetPrivateData
+    //   5: SetPrivateDataInterface
+    //   6: SetName
+    //   7: GetNodeCount
+    //   8: CreateCommandQueue
+    //   9: CreateCommandAllocator
+    //  10: CreateGraphicsPipelineState
+    //  11: CreateComputePipelineState
+    //  12: CreateCommandList
+    //  13: CheckFeatureSupport  <-- target
+    void** vtbl = *reinterpret_cast<void***>(device);
+    const int kCheckFeatureSupportIndex = 13;
+    void** slot = &vtbl[kCheckFeatureSupportIndex];
+
+    DWORD oldProtect = 0;
+    if (!VirtualProtect(slot, sizeof(void*), PAGE_READWRITE, &oldProtect)) {
+        Log("VirtualProtect failed (err=%lu) while hooking CheckFeatureSupport", GetLastError());
+        return;
+    }
+
+    g_originalCheckFeatureSupport = reinterpret_cast<PFN_CheckFeatureSupport>(*slot);
+    g_patchedSlot = slot;
+    g_patchedOriginalValue = *slot;
+    *slot = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
+
+    DWORD dummy = 0;
+    VirtualProtect(slot, sizeof(void*), oldProtect, &dummy);
+
+    Log("Hooked ID3D12Device::CheckFeatureSupport at slot %p (orig=%p)", (void*)slot, (void*)g_originalCheckFeatureSupport);
+}
+

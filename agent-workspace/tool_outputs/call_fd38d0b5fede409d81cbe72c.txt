@@ -1,0 +1,43 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'unwound from faulting context' (1 match(es) in 1 file(s)) ---
+src_d3d11/crash_recorder.cpp (1 match(es)):
+    246: 
+    247: // Walk the *faulting* stack. RtlCaptureStackBackTrace captures the handler's own stack,
+    248: // where the exception dispatcher and every registered VEH sit on top of the real frames,
+    249: // so it shows dispatch machinery instead of the faulting call chain. Unwinding from the
+    250: // CONTEXT record of the fault gives the genuine sequence of callers.
+  251: Append("stack (unwound from faulting context):\r\n");
+    252: WalkStackFromContext(info->ContextRecord, line, sizeof(line), frame, sizeof(frame));
+    253: 
+    254: // The tail of hooked calls right before the fault. This is what ties a crash that
+    255: // happens far from the proxy back to the exact D3D11 call the engine was making.
+    256: // The sequence number is always reported: an empty ring is itself a finding, because
+
+--- GREP 'TraceDumpRecent' (1 match(es) in 1 file(s)) ---
+src_d3d11/crash_recorder.cpp (1 match(es)):
+    256: // The sequence number is always reported: an empty ring is itself a finding, because
+    257: // it proves the faulting process had not made a single hooked call yet (and is likely
+    258: // not the process that owns the device the engine is using).
+    259: wsprintfA(line, "trace seq      : %lu\r\n", TraceCurrentSeq());
+    260: Append(line);
+  261: TraceDumpRecent([](const char* text) { AppendRaw(text, (DWORD)lstrlenA(text)); }, 24);
+    262: if (TraceCurrentSeq() == 0) {
+    263: Append("  (ring empty: this process never made a hooked D3D11 call)\r\n");
+    264: }
+    265: 
+    266: Append("=== END CRASH RECORDER ===\r\n");
+
+--- GREP 'trace seq' (1 match(es) in 1 file(s)) ---
+src_d3d11/crash_recorder.cpp (1 match(es)):
+    254: // The tail of hooked calls right before the fault. This is what ties a crash that
+    255: // happens far from the proxy back to the exact D3D11 call the engine was making.
+    256: // The sequence number is always reported: an empty ring is itself a finding, because
+    257: // it proves the faulting process had not made a single hooked call yet (and is likely
+    258: // not the process that owns the device the engine is using).
+  259: wsprintfA(line, "trace seq      : %lu\r\n", TraceCurrentSeq());
+    260: Append(line);
+    261: TraceDumpRecent([](const char* text) { AppendRaw(text, (DWORD)lstrlenA(text)); }, 24);
+    262: if (TraceCurrentSeq() == 0) {
+    263: Append("  (ring empty: this process never made a hooked D3D11 call)\r\n");
+    264: }

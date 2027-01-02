@@ -1,0 +1,11 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+2027-01-02T03:58:00.1454583Z       'void ID3D12GraphicsCommandList::ClearState(ID3D12PipelineState *)': is abstract
+2027-01-02T03:58:00.1800032Z       'void ID3D12GraphicsCommandList::DrawInstanced(UINT,UINT,UINT,UINT)': is abstract
+2027-01-02T03:58:00.1884768Z       'void ID3D12GraphicsCommandList::DrawIndexedInstanced(UINT,UINT,UINT,INT,UINT)': is abstract
+2027-01-02T03:58:00.1890904Z       'void ID3D12GraphicsCommandList::SetPredication(ID3D12Resource *,UINT64,D3D12_PREDICATION_OP)': is abstract
+2027-01-02T03:58:00.1903142Z       'void ID3D12GraphicsCommandList::ClearState(ID3D12PipelineState *)': is abstract
+2027-01-02T03:58:00.1907655Z       'void ID3D12GraphicsCommandList::DrawInstanced(UINT,UINT,UINT,UINT)': is abstract
+2027-01-02T03:58:00.1911913Z       'void ID3D12GraphicsCommandList::DrawIndexedInstanced(UINT,UINT,UINT,INT,UINT)': is abstract
+2027-01-02T03:58:00.1916582Z       'void ID3D12GraphicsCommandList::SetPredication(ID3D12Resource *,UINT64,D3D12_PREDICATION_OP)': is abstract

@@ -1,0 +1,20 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+exited=False code=n/a
+modules seen: 5
+d3d11 loaded: False
+d3d12 loaded: False
+D3D12Core loaded: False
+dxgi loaded: False
+ACE loaded: SilverPalaceClient-Win64-Shipping.exe,SilverPalaceClient-Win64-ShippingBase.dll
+--- proxy logs ---
+--- new files in Saved ---
+
+Name                                                                       LastWriteTime       
+----                                                                       -------------       
+pakchunk31AA-ArtResEnvResDungeonpATOD-WindowsClient.pak                    1/1/2020 12:00:00 AM
+pakchunk31AA-ArtResEnvResDungeonpATOD-WindowsClient.ucas                   1/1/2020 12:00:00 AM
+pakchunk31AA-ArtResEnvResDungeonpATOD-WindowsClient.utoc                   1/1/2020 12:00:00 AM
+pakchunk30-ArtResAnimResFTOHSplit03-WindowsClient.utoc                     1/1/2020 12:00:00 AM
+pakchunk27AA-ArtResEnvOpenWorldStaticMeshPOIAtoHSplit02-WindowsClient.utoc 1/1/2020 12:00:00 AM

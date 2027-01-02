@@ -1,0 +1,26 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+True
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798861925795_247.ps1:5 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   3f64193..5c704c6  main -> main
+
+head=5c704c6
+BUILD: completed/failure run=53176210525
+2027-01-01T17:52:50.2490527Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(8,13): error C2182: 'UnlinkEntry': this use of 'void' is not valid [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T17:52:50.2540502Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(8,25): error C2065: 'uint8_t': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T17:52:50.2674765Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(8,34): error C2065: 'entry': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T17:52:50.2745635Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(8,41): error C2062: type 'unsigned int' unexpected [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T17:52:50.2919965Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(8,63): error C2143: syntax error: missing ';' before '{' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T17:52:50.3043979Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(8,63): error C2447: '{': missing function header (old-style formal list?) [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T17:52:50.3086797Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(27,5): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T17:52:50.3235346Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\stealth.cpp(27,18): error C2143: syntax error: missing ';' before '*' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+[stderr]
+warning: in the working copy of 'src_d3d11/stealth.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src_d3d11/stealth.h', LF will be replaced by CRLF the next time Git touches it

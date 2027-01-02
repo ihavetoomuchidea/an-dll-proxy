@@ -1,0 +1,61 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 1078..1135; 0.05 MB, use start_line/end_line or byte_offset to read more) ---
+1078:     // slot 11 has its own full-signature wrapper
+1079:     for (int s : slots) {
+1080:         if (!g_origGeneric[s]) g_origGeneric[s] = vtable[s];
+1081:     }
+1082:     if (!g_origGeneric[11]) g_origGeneric[11] = vtable[11];
+1083: 
+1084:     DWORD oldProtect = 0;
+1085:     SIZE_T bytes = sizeof(void*) * kVtableSlots;
+1086:     if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) return;
+1087:     vtable[11] = (void*)&Hook_CreateInputLayout;
+1088:     vtable[10] = (void*)&Hook_FailLog<10>;
+1089:     vtable[12] = (void*)&Hook_FailLog<12>;
+1090:     vtable[13] = (void*)&Hook_FailLog<13>;
+1091:     vtable[15] = (void*)&Hook_FailLog<15>;
+1092:     vtable[16] = (void*)&Hook_FailLog<16>;
+1093:     vtable[17] = (void*)&Hook_FailLog<17>;
+1094:     vtable[18] = (void*)&Hook_FailLog<18>;
+1095:     vtable[19] = (void*)&Hook_FailLog<19>;
+1096:     vtable[20] = (void*)&Hook_FailLog<20>;
+1097:     vtable[21] = (void*)&Hook_FailLog<21>;
+1098:     vtable[22] = (void*)&Hook_FailLog<22>;
+1099:     vtable[23] = (void*)&Hook_FailLog<23>;
+1100:     vtable[24] = (void*)&Hook_FailLog<24>;
+1101:     vtable[25] = (void*)&Hook_FailLog<25>;
+1102:     vtable[26] = (void*)&Hook_FailLog<26>;
+1103:     vtable[27] = (void*)&Hook_FailLog<27>;
+1104:     vtable[28] = (void*)&Hook_FailLog<28>;
+1105:     vtable[30] = (void*)&Hook_FailLog<30>;
+1106:     vtable[39] = (void*)&Hook_FailLog<39>;
+1107:     VirtualProtect(vtable, bytes, oldProtect, &oldProtect);
+1108:     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+1109:     Log("hook: fail-log wrappers installed on device slots 10..39 (excl. 14)");
+1110: }
+1111: 
+1112: void InstallD3D11DeviceHook(ID3D11Device* device) {
+1113:     if (!device) return;
+1114:     std::lock_guard<std::mutex> lock(g_hookMutex);
+1115: 
+1116:     if (Cfg().d3d11DisableVtableHook) {
+1117:         Log("hook: vtable patching disabled by config (pure forwarder mode); "
+1118:             "UAV repairs are inactive");
+1119:         return;
+1120:     }
+1121: 
+1122:     void*** obj = reinterpret_cast<void***>(device);
+1123:     void** vtable = *obj;
+1124:     if (!vtable) return;
+1125: 
+1126:     // Only slot pointer writes are needed, so patch the real vtable instead of replacing it
+1127:     // with a private copy. A copy requires knowing the vtable length, and ID3D11Device's
+1128:     // vtable is far longer than the 43 entries its C++ interface declares: it also carries
+1129:     // ID3D11Device1..5 plus internal entries (measured: >= 90 contiguous slots on
+1130:     // Windows 11 26100). A short copy leaves the tail holding heap garbage, so any call to
+1131:     // a slot past the copy jumps to an invalid address - an EXCEPTION_ACCESS_VIOLATION far
+1132:     // from the real cause. Patching in place has no length assumption at all.
+1133:     if (g_patchedVtable == vtable) return;
+1134: 
+1135:     const SIZE_T bytes = sizeof(void*) * kVtableSlots;

@@ -1,0 +1,126 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== the actual hook body that answers feature queries ==='
+Get-Content c:\Users\SnyX\Downloads\dllproxy\src\device_hook.cpp | Select -Skip 200 -First 120` (exit 0, 3556ms) ---
+=== the actual hook body that answers feature queries ===
+#if defined(D3D12_FEATURE_D3D12_OPTIONS9)
+static void ClampOptions9(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS9)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS9*>(p);
+    o->MeshShaderPipelineStatsSupported = FALSE;
+    o->MeshShaderSupportsFullRangeRenderTargetArrayIndex = FALSE;
+    o->AtomicInt64OnTypedResourceSupported = FALSE;
+    o->AtomicInt64OnGroupSharedSupported = FALSE;
+    o->DerivativesInMeshAndAmplificationShadersSupported = FALSE;
+    o->WaveMMATier = D3D12_WAVE_MMA_TIER_NOT_SUPPORTED;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS10)
+static void ClampOptions10(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS10)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS10*>(p);
+    o->VariableRateShadingSumCombinerSupported = FALSE;
+    o->MeshShaderPerPrimitiveShadingRateSupported = FALSE;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS11)
+static void ClampOptions11(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS11)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS11*>(p);
+    o->AtomicInt64OnDescriptorHeapResourceSupported = FALSE;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS12)
+static void ClampOptions12(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS12)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS12*>(p);
+    o->MSPrimitivesPipelineStatisticIncludesCulledPrimitives = FALSE;
+    o->EnhancedBarriersSupported = FALSE;
+    o->RelaxedFormatCastingSupported = FALSE;
+}
+#endif
+
+#if defined(D3D12_FEATURE_D3D12_OPTIONS13)
+static void ClampOptions13(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS13)) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS13*>(p);
+    o->UnrestrictedBufferTextureCopyPitchSupported = FALSE;
+    o->UnrestrictedVertexElementAlignmentSupported = FALSE;
+    o->InvertedViewportHeightFlipsYSupported = FALSE;
+    o->InvertedViewportDepthFlipsZSupported = FALSE;
+    o->TextureCopyBetweenDimensionsSupported = FALSE;
+    o->AlphaBlendFactorSupported = FALSE;
+}
+#endif
+
+static void ClampFeatureLevels(void* p, UINT sz) {
+    if (!p || sz < offsetof(D3D12_FEATURE_DATA_FEATURE_LEVELS, MaxSupportedFeatureLevel) + sizeof(D3D_FEATURE_LEVEL)) return;
+    if (!Cfg().clampFeatureLevel) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_FEATURE_LEVELS*>(p);
+    D3D_FEATURE_LEVEL before = o->MaxSupportedFeatureLevel;
+    o->MaxSupportedFeatureLevel = ClampFeatureLevel(o->MaxSupportedFeatureLevel);
+    if (before != o->MaxSupportedFeatureLevel) {
+        Log("  clamp MaxSupportedFeatureLevel: %s -> %s", FLName(before), FLName(o->MaxSupportedFeatureLevel));
+    }
+}
+
+// Features whose data buffer is purely an output capability struct (no caller input).
+// For these, when the real driver says "not supported", handing back a zeroed struct
+// is a safe "empty" answer for games that read the struct without checking HRESULT.
+// (reserved for future: explicit pure-output classification)
+
+static bool IsInputDependentFeature(D3D12_FEATURE f) {
+    // Caller provides input fields that must not be blindly zeroed.
+    switch (f) {
+    case D3D12_FEATURE_FORMAT_SUPPORT:              // Format in
+    case D3D12_FEATURE_MULTISAMPLE_QUALITY_LEVELS:  // Format/SampleCount in
+    case D3D12_FEATURE_FORMAT_INFO:                 // Format in
+    case D3D12_FEATURE_FEATURE_LEVELS:               // pFeatureLevelsRequested in (handled specially)
+    case D3D12_FEATURE_SHADER_MODEL:                 // HighestShaderModel in/out (handled specially)
+    case D3D12_FEATURE_ROOT_SIGNATURE:               // HighestVersion in/out
+    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_SUPPORT: // NodeIndex in
+    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPE_COUNT: // NodeIndex in
+    case D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_TYPES:     // NodeIndex/count in
+    case D3D12_FEATURE_QUERY_META_COMMAND:           // command id in
+        return true;
+    default:
+        return false;
+    }
+}
+
+// If the real CheckFeatureSupport(FEATURE_LEVELS) failed, pick the highest requested
+// level that is <= 11_1.
+static HRESULT FillFeatureLevelsFallback(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_FEATURE_LEVELS)) return E_INVALIDARG;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_FEATURE_LEVELS*>(p);
+    if (!o->pFeatureLevelsRequested || o->NumFeatureLevels == 0) return E_INVALIDARG;
+
+    if (!Cfg().clampFeatureLevel) {
+        Log("  FEATURE_LEVELS fallback skipped (ClampFeatureLevel=0)");
+        return E_FAIL;
+    }
+    const D3D_FEATURE_LEVEL maxFL = Cfg().maxFeatureLevel;
+    D3D_FEATURE_LEVEL best = (D3D_FEATURE_LEVEL)0;
+    for (UINT i = 0; i < o->NumFeatureLevels; ++i) {
+        D3D_FEATURE_LEVEL req = o->pFeatureLevelsRequested[i];
+        if (req <= maxFL && req > best) best = req;
+    }
+    if (best != (D3D_FEATURE_LEVEL)0) {
+        o->MaxSupportedFeatureLevel = best;
+        Log("  FEATURE_LEVELS fallback: MaxSupportedFeatureLevel=%s", FLName(best));
+        return S_OK;
+    }
+    return E_FAIL;
+}
+
+static HRESULT FillShaderModelFallback(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_SHADER_MODEL)) return E_INVALIDARG;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_SHADER_MODEL*>(p);
+    // Report the configured ceiling (default SM 5.1, the safe minimum for FL 11_1).
+    o->HighestShaderModel = Cfg().maxShaderModel;
+    Log("  SHADER_MODEL fallback: HighestShaderModel=0x%x", (unsigned)Cfg().maxShaderModel);
+    return S_OK;
+

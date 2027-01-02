@@ -1,0 +1,76 @@
+[REQUESTED CONTEXT]
+
+--- FILE: samples/dx12_stress.cpp (lines 88..160; 0.01 MB, use start_line/end_line or byte_offset to read more) ---
+88: static ID3D12RootSignature* g_rs = nullptr;
+89: static ID3D12Resource* g_rt[2] = {};
+90: static UINT g_frameIndex = 0, g_rtvSize = 0;
+91: static HANDLE g_fenceEvent = nullptr;
+92: static ID3D12Fence* g_fence = nullptr;
+93: static UINT64 g_fenceVal = 0;
+94: static UINT g_w = 640, g_h = 480;
+95: 
+96: static void WaitGpu() {
+97:     g_fenceVal++;
+98:     g_q->Signal(g_fence, g_fenceVal);
+99:     if (g_fence->GetCompletedValue() < g_fenceVal) {
+100:         g_fence->SetEventOnCompletion(g_fenceVal, g_fenceEvent);
+101:         WaitForSingleObject(g_fenceEvent, 10000);
+102:     }
+103: }
+104: 
+105: static void LogModules() {
+106:     HMODULE d3d12 = GetModuleHandleW(L"d3d12.dll");
+107:     wchar_t p[MAX_PATH] = L"?";
+108:     if (d3d12) GetModuleFileNameW(d3d12, p, MAX_PATH);
+109:     Logf("d3d12.dll loaded from: %ls", p);
+110: }
+111: 
+112: int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
+113:     wchar_t exePath[MAX_PATH] = {};
+114:     GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+115:     wchar_t* dot = wcsrchr(exePath, L'.');
+116:     if (dot) wcscpy_s(dot, MAX_PATH - (dot - exePath), L".log");
+117:     else wcscat_s(exePath, L".log");
+118:     _wfopen_s(&g_log, exePath, L"w");
+119:     Logf("=== dx12_stress (WARP burn-in) ===");
+120:     LogModules();
+121: 
+122:     if (cmd && swscanf(cmd, L"%u %u", &g_w, &g_h) != 2) { g_w = 640; g_h = 480; }
+123:     Logf("resolution: %ux%u", g_w, g_h);
+124: 
+125:     // --- device via the proxy (ForceWARP=1 routes to WARP); fallback: real WARP adapter
+126:     HRESULT hr;
+127:     {
+128:         IDXGIFactory4* f = nullptr;
+129:         CreateDXGIFactory2(0, IID_PPV_ARGS(&f));
+130:         if (f) {
+131:             IDXGIAdapter* wa = nullptr;
+132:             f->EnumWarpAdapter(IID_PPV_ARGS(&wa));
+133:             hr = D3D12CreateDevice(wa, D3D_FEATURE_LEVEL_12_1, IID_PPV_ARGS(&g_dev));
+134:             if (wa) wa->Release();
+135:             f->Release();
+136:         }
+137:         if (!g_dev) hr = E_FAIL;
+138:         Logf("device (WARP adapter, FL12_1): hr=0x%08X %s", (unsigned)hr, g_dev ? "OK" : "FAIL");
+139:         if (!g_dev) return 1;
+140:     }
+141: 
+142:     D3D12_COMMAND_QUEUE_DESC qd = { D3D12_COMMAND_LIST_TYPE_DIRECT };
+143:     #define STEP(expr, name) { HRESULT _h = (expr); if (FAILED(_h)) { Logf("FAIL %s hr=0x%08X", name, (unsigned)_h); return 2; } }
+144:     STEP(g_dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&g_q)), "CreateCommandQueue")
+145:     STEP(g_dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&g_alloc)), "CreateAllocator")
+146:     STEP(g_dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_alloc, nullptr, IID_PPV_ARGS(&g_cl)), "CreateCommandList")
+147:     STEP(g_cl->Close(), "Close(initial)")
+148: 
+149:     // fence
+150:     STEP(g_dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&g_fence)), "CreateFence")
+151:     g_fenceEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+152: 
+153:     // swapchain
+154:     {
+155:         IDXGIFactory4* f = nullptr;
+156:         STEP(CreateDXGIFactory2(0, IID_PPV_ARGS(&f)), "CreateDXGIFactory2")
+157:         WNDCLASSW wc = { sizeof(WNDCLASSW) };
+158:         wc.lpfnWndProc = DefWindowProcW; wc.hInstance = hInst; wc.lpszClassName = L"stress";
+159:         RegisterClassW(&wc);
+160:         HWND hwnd = CreateWindowExW(0, L"stress", L"dx12_stress (WARP burn-in) - ESC to stop",

@@ -164,6 +164,7 @@ c.d3d11ExtraHooks = getInt(L"D3D11ExtraHooks", c.d3d11ExtraHooks ? 1 : 0) != 0;
         getInt(L"D3D11DisableVtableHook", c.d3d11DisableVtableHook ? 1 : 0) != 0;
     c.d3d11TranslateBgraUav =
         getInt(L"D3D11TranslateBgraUav", c.d3d11TranslateBgraUav ? 1 : 0) != 0;
+    c.aceQuiet = getInt(L"AceQuiet", c.aceQuiet);
 
     wchar_t buf[MAX_PATH] = {};
     getStr(L"MaxFeatureLevel", L"11_1", buf, MAX_PATH);

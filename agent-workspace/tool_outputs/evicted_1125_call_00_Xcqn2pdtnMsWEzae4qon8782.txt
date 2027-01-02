@@ -1,0 +1,37 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== Vulkan runtime + ICDs on this machine ==='
+Test-Path C:\Windows\System32\vulkan-1.dll
+Get-ChildItem C:\Windows\System32 -Filter 'vulkan*' -ErrorAction SilentlyContinue | Select Name,Length
+Get-ChildItem 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers' -ErrorAction SilentlyContinue | ForEach-Object { $_.Property } | Select-Object -First 10
+Get-ItemProperty 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers' -ErrorAction SilentlyContinue | Format-List
+'=== Intel Vulkan ICD json ==='
+Get-ChildItem 'C:\Windows\System32' -Filter '*vk*.json' -ErrorAction SilentlyContinue | Select FullName
+Get-ChildItem 'C:\Program Files\Intel' -Recurse -Filter '*vk*.json' -ErrorAction SilentlyContinue | Select -First 5 FullName` (exit 0, 3800ms) ---
+=== Vulkan runtime + ICDs on this machine ===
+True
+
+Name                                    Length
+----                                    ------
+vulkan-1-999-0-0-0.dll                 1657784
+vulkan-1.dll                           1657784
+vulkan-1.dll.delete.1692.1798763779878 1416664
+vulkaninfo-1-999-0-0-0.exe             2820536
+vulkaninfo.exe                         2820536
+
+
+
+
+C:\HasVK-WDDM\icd\intel_hasvk_wddm_icd.json : 0
+PSPath                                      : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\V
+                                              ulkan\Drivers
+PSParentPath                                : Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Khronos\V
+                                              ulkan
+PSChildName                                 : Drivers
+PSDrive                                     : HKLM
+PSProvider                                  : Microsoft.PowerShell.Core\Registry
+
+
+
+=== Intel Vulkan ICD json ===
+

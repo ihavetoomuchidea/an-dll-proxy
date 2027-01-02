@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t12): created=[], updated=["samples/dx12_stress.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L126..L134 @@
+126:     _wfopen_s(&g_log, exePath, L"w");
+127:     Logf("=== dx12_stress (WARP burn-in) ===");
+128:     LogModules();
+129: 
+130:     const bool debug = (cmd && wcsstr(cmd, L"debug") != nullptr);
+131:     if (debug) {
+132:         // Debug layer needs d3d12SDKLayers.dll next to the exe (the game ships one).
+133:         ID3D12Debug* dbg = nullptr;
+134:         if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&dbg)))) {

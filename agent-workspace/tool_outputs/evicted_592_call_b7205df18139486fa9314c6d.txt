@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== files ===
+
+Name                                     Length
+----                                     ------
+SilverPalaceClient-Win64-Shipping.exe 222477112
+
+
+=== stream search ACE strings in Shipping exe (chunked) ===
+=== launcher exes ===
+
+FullName                                                                             
+--------                                                                             
+C:\Program Files\SilverPalaceLauncherGlobal\Launcher.exe                             
+C:\Program Files\SilverPalaceLauncherGlobal\Uninstaller.exe                          
+C:\Program Files\SilverPalaceLauncherGlobal\1.2.8.2345\7z.exe                        
+C:\Program Files\SilverPalaceLauncherGlobal\1.2.8.2345\SilverPalaceLauncherGlobal.exe
+C:\Program Files\SilverPalaceLauncherGlobal\1.2.8.2345\SilverPalaceMonitorGlobal.exe 
+C:\Program Files\SilverPalaceLauncherGlobal\1.2.8.2345\Update.exe                    
+C:\Program Files\SilverPalaceLauncherGlobal\1.2.8.2345\vc_redist.x64.exe             
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalaceClient.exe

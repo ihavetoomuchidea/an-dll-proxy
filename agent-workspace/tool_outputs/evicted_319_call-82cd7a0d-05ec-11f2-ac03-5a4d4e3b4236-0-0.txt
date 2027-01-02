@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798848376237_51.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   494a87f..f3fc7e8  main -> main
+
+f3fc7e8
+[stderr]
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'd3d12_proxy.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/proxy_config.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/proxy_config.h', LF will be replaced by CRLF the next time Git touches it

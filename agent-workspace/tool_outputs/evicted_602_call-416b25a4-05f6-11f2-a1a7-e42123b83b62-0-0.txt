@@ -1,0 +1,45 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== SDK crash dir (newest files) ===
+
+Name                             Length LastWriteTime       
+----                             ------ -------------       
+1.0.1.0&&1798852504.log             224 1/1/2027 10:15:04 PM
+1.0.1.0&&1798852233.log             224 1/1/2027 10:10:33 PM
+CrashTimestamp.ini                   10 1/1/2027 10:02:40 PM
+1.0.1.0&&PC_CPP_1798851754.crash   2179 1/1/2027 10:02:34 PM
+
+
+
+=== newest .crash content ===
+FILE: 1.0.1.0&&PC_CPP_1798851754.crash @ 01/01/2027 22:02:34
+Fatal error: [File:E:\PC_1.0_official_Weekly_Global_Game\Engine\Engine\Source\Runtime\Windows\D3D11RHI\Private\D3D11Util.cpp] [Line: 209] 
+Device->CreateUnorderedAccessView(D3DResource, &UAVDesc, View.GetInitReference()) failed with error E_INVALIDARG
+ at E:\PC_1.0_official_Weekly_Global_Game\Engine\Engine\Source\Runtime\Windows\D3D11RHI\Private\D3D11UAV.cpp:112
+
+"stack traceback:"0x0000000142f5e729 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000142f5db69 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430f381f SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430dd305 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430e30c1 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141ebedab SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141286e3e SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014128d9c0 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+
+=== UE log now? ===
+
+Name                                      Length LastWriteTime       
+----                                      ------ -------------       
+Automation.log                                 3 1/1/2027 10:15:03 PM
+cef3.log                                    2998 1/1/2027 10:15:03 PM
+Automation-backup-2027.01.02-01.10.33.log      3 1/1/2027 10:10:33 PM
+
+
+
+=== Crashes folder ===
+
+Name                                               LastWriteTime       
+----                                               -------------       
+UECC-Windows-4843A0C34621B8FD0CD0EA818BA250D0_0000 1/1/2027 10:02:40 PM
+UECC-Windows-B0B67B0249320286371E15AF42D9EFE1_0000 1/1/2027 10:02:34 PM

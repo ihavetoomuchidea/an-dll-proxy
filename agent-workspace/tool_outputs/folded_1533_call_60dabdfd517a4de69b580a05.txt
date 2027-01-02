@@ -1,0 +1,134 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content c:\Users\SnyX\Downloads\dllproxy\src\device_hook.cpp | Select -Skip 320 -First 130` (exit 0, 3723ms) ---
+}
+
+static void ClampShaderModel(void* p, UINT sz) {
+    if (!p || sz < sizeof(D3D12_FEATURE_DATA_SHADER_MODEL)) return;
+    if (!Cfg().clampShaderModel) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_SHADER_MODEL*>(p);
+    D3D_SHADER_MODEL before = o->HighestShaderModel;
+    o->HighestShaderModel = ClampShaderModel(o->HighestShaderModel);
+    if (before != o->HighestShaderModel) {
+        Log("  clamp HighestShaderModel: 0x%x -> 0x%x", (unsigned)before, (unsigned)o->HighestShaderModel);
+    }
+}
+static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
+    ID3D12Device* self,
+    D3D12_FEATURE Feature,
+    void* pFeatureSupportData,
+    UINT FeatureSupportDataSize)
+{
+    if (!g_originalCheckFeatureSupport) return E_FAIL;
+
+    const ProxyConfig& cfg = Cfg();
+
+    // On WARP the reported capabilities are real (FL 12_1 in software). Clamping them
+    // would make the engine choose a weaker path than WARP can actually run.
+    const bool clampsActive = !cfg.forceWarp;
+
+    // FORMAT_SUPPORT carries caller input; remember it so the log line stays readable.
+    UINT inFormat = 0;
+    const bool isFormatQuery = (Feature == D3D12_FEATURE_FORMAT_SUPPORT);
+    if (isFormatQuery && pFeatureSupportData &&
+        FeatureSupportDataSize >= sizeof(D3D12_FEATURE_DATA_FORMAT_SUPPORT)) {
+        inFormat = (UINT)reinterpret_cast<D3D12_FEATURE_DATA_FORMAT_SUPPORT*>(pFeatureSupportData)->Format;
+        DumpWords("in :", pFeatureSupportData, FeatureSupportDataSize);
+    }
+
+    HRESULT hr = g_originalCheckFeatureSupport(self, Feature, pFeatureSupportData, FeatureSupportDataSize);
+
+    if (isFormatQuery) {
+        if (cfg.logFormatSupport || cfg.logLevel >= 2) {
+            unsigned s1 = 0, s2 = 0;
+            if (SUCCEEDED(hr) && pFeatureSupportData &&
+                FeatureSupportDataSize >= sizeof(D3D12_FEATURE_DATA_FORMAT_SUPPORT)) {
+                auto* f = reinterpret_cast<D3D12_FEATURE_DATA_FORMAT_SUPPORT*>(pFeatureSupportData);
+                s1 = (unsigned)f->Support1;
+                s2 = (unsigned)f->Support2;
+            }
+            Log("CheckFeatureSupport(FORMAT_SUPPORT, fmt=%u, size=%u) -> hr=0x%08X support1=0x%08X support2=0x%08X",
+                inFormat, FeatureSupportDataSize, (unsigned)hr, s1, s2);
+        }
+    } else if (cfg.logLevel >= 1) {
+        Log("CheckFeatureSupport(%s, size=%u) -> hr=0x%08X",
+            FeatureName(Feature), FeatureSupportDataSize, (unsigned)hr);
+    }
+
+    // ForceWARP: WARP reports genuine FL 12_1 capabilities, so the proxy becomes a pure
+    // pass-through (logging only). Rewriting or faking any capability here would push the
+    // engine onto a weaker path than the software rasterizer can actually execute.
+    if (!clampsActive) return hr;
+
+    if (FAILED(hr)) {
+        if (Feature == D3D12_FEATURE_FEATURE_LEVELS) {
+            HRESULT fb = FillFeatureLevelsFallback(pFeatureSupportData, FeatureSupportDataSize);
+            if (SUCCEEDED(fb)) return fb;
+        }
+        if (Feature == D3D12_FEATURE_SHADER_MODEL) {
+            HRESULT fb = FillShaderModelFallback(pFeatureSupportData, FeatureSupportDataSize);
+            if (SUCCEEDED(fb)) return fb;
+        }
+
+        // "Can't do / not supported" policy, configurable:
+        //   FailUnknownFeatures=1 -> be honest, surface the real HRESULT.
+        //   ZeroUnknownFeatures=1 -> report "capability = none" with S_OK.
+        //   both 0                -> pass the real failure through unchanged.
+        const bool inputDependent = IsInputDependentFeature(Feature);
+        const bool haveBuffer = (pFeatureSupportData && FeatureSupportDataSize > 0);
+
+        if (cfg.failUnknownFeatures) {
+            Log("  feature %s failed -> FailUnknownFeatures=1, surfacing hr=0x%08X",
+                FeatureName(Feature), (unsigned)hr);
+            return hr;
+        }
+        if (cfg.zeroUnknownFeatures && haveBuffer && !inputDependent) {
+            memset(pFeatureSupportData, 0, FeatureSupportDataSize);
+            Log("  feature %s unsupported/failed -> zeroed output, returning S_OK", FeatureName(Feature));
+            return S_OK;
+        }
+
+        Log("  feature %s failed and is input-dependent -> passing through hr", FeatureName(Feature));
+        return hr;
+    }
+
+    if (!pFeatureSupportData || FeatureSupportDataSize == 0) return hr;
+
+    if (cfg.logLevel >= 2) DumpWords("out:", pFeatureSupportData, FeatureSupportDataSize);
+
+    switch (Feature) {
+    case D3D12_FEATURE_FEATURE_LEVELS:
+        ClampFeatureLevels(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_SHADER_MODEL:
+        ClampShaderModel(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS:
+        if (cfg.clampOptions) ClampOptions(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS1:
+        if (cfg.clampOptions) ClampOptions1(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS2:
+        if (cfg.clampOptions) ClampOptions2(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS3:
+        if (cfg.clampOptions) ClampOptions3(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS4:
+        if (cfg.clampOptions) ClampOptions4(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS5:
+        if (cfg.clampOptions) ClampOptions5(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS6:
+        if (cfg.clampOptions) ClampOptions6(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+    case D3D12_FEATURE_D3D12_OPTIONS7:
+        if (cfg.clampOptions) ClampOptions7(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+#if defined(D3D12_FEATURE_D3D12_OPTIONS8)
+    case D3D12_FEATURE_D3D12_OPTIONS8:
+        if (cfg.clampOptions) ClampOptions8(pFeatureSupportData, FeatureSupportDataSize);
+        break;
+

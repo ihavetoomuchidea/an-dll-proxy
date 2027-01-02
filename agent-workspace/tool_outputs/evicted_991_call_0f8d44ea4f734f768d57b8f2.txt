@@ -1,0 +1,10 @@
+[REQUESTED CONTEXT]
+
+--- FILE: samples/dx12_probe.cpp (lines 296..302; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+296:     HRESULT hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
+297:         D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, 2, D3D11_SDK_VERSION,
+298:         &sd, &sc, &g_d3d11, &fl, &g_ctx);
+299:     Step(hr, "swapchain.create", "FL=%u", (unsigned)fl);
+300:     if (SUCCEEDED(hr) && sc) {\n        IDXGIFactory* factory = nullptr;
+301:         hr = sc->GetParent(IID_PPV_ARGS(&factory));
+302:         Step(hr, "swapchain.getparent.factory");

@@ -1,0 +1,64 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 500..560; 0.03 MB, use start_line/end_line or byte_offset to read more) ---
+500:             static const D3D_FEATURE_LEVEL kWarpAttempts[] = {
+501:                 D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
+502:                 D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0,
+503:             };
+504:             D3D_FEATURE_LEVEL warpFL = requestedFL;
+505:             if (warpFL < D3D_FEATURE_LEVEL_11_0) warpFL = D3D_FEATURE_LEVEL_11_0;
+506: 
+507:             HRESULT hrW = g_real_D3D12CreateDevice(warp, warpFL, riid, ppDevice);
+508:             Log("  WARP D3D12CreateDevice(req=%s) -> 0x%08X", FLName(warpFL), (unsigned)hrW);
+509:             if (FAILED(hrW)) {
+510:                 for (D3D_FEATURE_LEVEL lvl : kWarpAttempts) {
+511:                     if (lvl >= warpFL) continue;  // already tried higher/equal
+512:                     hrW = g_real_D3D12CreateDevice(warp, lvl, riid, ppDevice);
+513:                     Log("  WARP retry(req=%s) -> 0x%08X", FLName(lvl), (unsigned)hrW);
+514:                     if (SUCCEEDED(hrW)) break;
+515:                 }
+516:             }
+517:             if (SUCCEEDED(hrW)) {
+518:                 Log("  WARP device created. NOTE: software rasterization - expect very low frame rate.");
+519:                 MaybeHookDevice(riid, ppDevice);
+520:                 return hrW;
+521:             }
+522:             Log("  WARP creation failed for every feature level; falling back to the engine-selected adapter");
+523:         }
+524:     }
+525: 
+526:     HRESULT hr = g_real_D3D12CreateDevice(pAdapter, tryFL, riid, ppDevice);
+527:     Log("  real D3D12CreateDevice(req=%s) -> 0x%08X", FLName(tryFL), (unsigned)hr);
+528: 
+529:     bool downgraded = false;
+530:     if (FAILED(hr) && tryFL > D3D_FEATURE_LEVEL_11_1) {
+531:         Log("  retrying with FL=11_1 fallback...");
+532:         HRESULT hr2 = g_real_D3D12CreateDevice(pAdapter, D3D_FEATURE_LEVEL_11_1, riid, ppDevice);
+533:         Log("  real D3D12CreateDevice(req=11_1) -> 0x%08X", (unsigned)hr2);
+534:         if (SUCCEEDED(hr2)) { hr = hr2; downgraded = true; }
+535:     }
+536: 
+537:     if (downgraded) {
+538:         // The engine asked for a level this GPU cannot provide. It now holds a
+539:         // lower-level device; every capability query will be clamped to match.
+540:         Log("  DEVICE DOWNGRADED: requested %s, actual 11_1. Engine-side features that "
+541:             "require the requested level (~SM6, mesh shaders, enhanced barriers) are NOT available.",
+542:             FLName(requestedFL));
+543:         if (!cfg.downgradeReportSuccess) {
+544:             Log("  DowngradeReportSuccess=0 -> returning E_INVALIDARG instead of S_OK");
+545:             if (ppDevice && *ppDevice) {
+546:                 reinterpret_cast<IUnknown*>(*ppDevice)->Release();
+547:                 *ppDevice = nullptr;
+548:             }
+549:             return E_INVALIDARG;
+550:         }
+551:     }
+552: 
+553:     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppDevice);
+554:     return hr;
+555: }
+556: 
+557: extern "C" HRESULT WINAPI Proxy_D3D12GetDebugInterface(REFIID riid, void** ppvDebug) {
+558:     EnsureInit();
+559:     const ProxyConfig& cfg = Cfg();
+560:     Log("D3D12GetDebugInterface called (riid=%08lX-%04hX-...)",

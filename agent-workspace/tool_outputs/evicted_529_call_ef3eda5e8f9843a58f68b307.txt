@@ -1,0 +1,29 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'CMakeLists.txt': expected lines not found:
+if (BUILD_D3D12ON11)
+    add_library(proxy_d3d12 SHARED
+--- ACTUAL DISK LINES AROUND L27 (use these exact lines to retry apply_patch without extra read_file) ---
+15:     set(EXTRA_THUNKS)
+16:     set(D3D11_THUNKS)
+17: endif()
+18: 
+19: option(BUILD_D3D11_PROXY "Build the d3d11.dll proxy (FL 11_1 / SM 5.1 with UAV repair)" ON)
+20: 
+21: add_library(proxy_d3d12 SHARED
+22:     src/dllmain.cpp
+23:     src/device_hook.cpp
+24:     src/proxy_config.cpp
+25:     src/d3d12.def
+26:     ${EXTRA_THUNKS}
+27: )
+28: 
+29: # A second copy named D3D12Core.dll for Agility SDK games.
+30: add_library(proxy_d3d12core SHARED
+31:     src/dllmain.cpp
+32:     src/device_hook.cpp
+33:     src/proxy_config.cpp
+34:     src/d3d12core.def
+35:     ${EXTRA_THUNKS}
+36: )
+37: 
+38: target_include_directories(proxy_d3d12 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+39: target_include_directories(proxy_d3d12core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

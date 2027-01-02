@@ -1,0 +1,19 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+powershell.exe : Exception calling "Go" with "1" argument(s): "Value cannot be null.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798857935348_202.ps1:50 char:1
++ & powershell -NoProfile -ExecutionPolicy Bypass -File "$tmp\boom.ps1" ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Exception calli...cannot be null.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Parameter name: ptr"
+At C:\Users\SnyX\AppData\Local\Temp\uwhr\boom.ps1:27 char:1
++ [U5]::Go($dll)
++ ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+
+--- crash log ---

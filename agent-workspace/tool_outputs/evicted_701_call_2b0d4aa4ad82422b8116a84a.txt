@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBABHQHQTR73QETXTZQ4GYWW_t6): created=[], updated=["src_d3d11/context_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/context_hook.cpp' (no re-read needed)]:
+@@ L126..L134 @@
+126: 
+127: void InstallContextHook(ID3D11DeviceContext* context) {
+128:     if (!context || g_ctxVtable) return;
+129:     void** vtable = *reinterpret_cast<void***>(context);
+130:     if (!vtable) return;
+131: 
+132:     // Only hook a vtable that lives inside a module image (the real d3d11.dll's data
+133:     // section). Some engines wrap ID3D11Device in their own object with a small heap-
+134:     // allocated vtable; writing our 80-slot assumption into such a vtable corrupts the

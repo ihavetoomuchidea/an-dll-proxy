@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t3): created=[], updated=["src_d3d11/proxy_d3d11.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/proxy_d3d11.cpp' (no re-read needed)]:
+@@ L214..L222 @@
+214: 
+215: // ---------------------------------------------------------------------------
+216: // feature-level clamping
+217: // ---------------------------------------------------------------------------
+218: // WARP adapter, resolved once per process.
+219: //
+220: // Engines commonly enumerate adapters through DXGI themselves and then call
+221: // D3D11CreateDevice with D3D_DRIVER_TYPE_UNKNOWN plus an explicit IDXGIAdapter. Switching
+222: // the driver type to D3D_DRIVER_TYPE_WARP does nothing in that case, because the adapter

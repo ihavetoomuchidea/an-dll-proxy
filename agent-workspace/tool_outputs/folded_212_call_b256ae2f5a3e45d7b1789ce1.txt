@@ -1,0 +1,33 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== check what modules a crashed game thread had loaded (look at crash snapshot; game already exited). Look at what loaded modules the proxy saw during startup ==='
+$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+Select-String -Path "$g\d3d11_proxy-2344.log" -Pattern 'real d3d11|hook:|loaded|D3D11CreateDevice ===' | Select -First 8 | ForEach-Object Line
+'=== check the launcher directory for ACE-related launch arguments / executables ==='
+Get-ChildItem 'C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64' -Filter '*.exe' | Select Name,Length
+Get-ChildItem 'C:\Program Files\SilverPalaceLauncherGlobal' -Filter '*.exe' -Recurse -Depth 1 | Select -First 10 FullName` (exit 0, 3751ms) ---
+=== check what modules a crashed game thread had loaded (look at crash snapshot; game already exited). Look at what loaded modules the proxy saw during startup ===
+[23:48:27.620] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-2344.log ===
+[23:48:27.623] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+[23:48:27.626] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.ini
+[23:48:27.627] === D3D11CreateDevice ===
+[23:48:27.647] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+[23:48:27.647] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport
+[23:48:27.652] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-2344.log ===
+[23:48:27.653] === D3D11CreateDevice ===
+=== check the launcher directory for ACE-related launch arguments / executables ===
+
+Name                                     Length
+----                                     ------
+SilverPalaceClient-Win64-Shipping.exe 222477112
+                                               
+                                               
+                                               
+                                               
+                                               
+                                               
+                                               
+                                               
+
+
+

@@ -1,0 +1,19 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'Proxy_D3D12SDKVersion' (1 match(es) in 1 file(s)) ---
+src/dllmain.cpp (1 match(es)):
+    507: // Agility SDK (D3D12Core.dll) exports this. When used as D3D12Core proxy, we must forward it.
+  508: extern "C" UINT WINAPI Proxy_D3D12SDKVersion() {
+    509: EnsureInit();
+
+--- GREP 'Proxy_D3D12ProxyVersion' (1 match(es) in 1 file(s)) ---
+src/dllmain.cpp (1 match(es)):
+    522: // Marker export so the launcher can verify it picked up our proxy DLL.
+  523: extern "C" UINT WINAPI Proxy_D3D12ProxyVersion() {
+    524: return 1;
+
+--- GREP 'Proxy_D3D12GetInterface' (1 match(es) in 1 file(s)) ---
+src/dllmain.cpp (1 match(es)):
+    482: 
+  483: extern "C" HRESULT WINAPI Proxy_D3D12GetInterface(REFCLSID rclsid, REFIID riid, void** ppvDebug) {
+    484: EnsureInit(); Log("D3D12GetInterface called");

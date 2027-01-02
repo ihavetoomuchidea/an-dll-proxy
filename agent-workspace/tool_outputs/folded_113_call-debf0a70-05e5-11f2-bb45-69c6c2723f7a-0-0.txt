@@ -1,0 +1,22 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'README.md': expected lines not found:
+- `src/device_hook.cpp` â€“ vtable hook for `CheckFeatureSupport` + clamping
+--- ACTUAL DISK LINES AROUND L93 (use these exact lines to retry apply_patch without extra read_file) ---
+81: Uninstall: delete the proxy `D3D12Core.dll` and rename `D3D12Core_real.dll` back.
+82: 
+83: ## Notes / limitations
+84: 
+85: - **Hardware limit still applies.** If the game actually uses SM6 / real 12_0 features, it will crash or render wrong — no DLL can add hardware features.
+86: - The capability clamp is intentionally conservative. Some games may need per-feature tweaks (the log will show which feature is being queried when it fails).
+87: - Agility SDK: the proxy forwards `D3D12SDKVersion` and core exports, but if a game uses a newer/extra export not in `d3d12core.def`, it may fail to load — send the missing export name and I can add it.
+88: - Some games/anti-cheat may block local DLL proxies. Use at your own risk.
+89: 
+90: ## Files
+91: 
+92: - `src/dllmain.cpp` – exports, real DLL loading, `D3D12CreateDevice` wrapper, logging
+93: - `src/device_hook.cpp` – vtable hook for `CheckFeatureSupport` + clamping
+94: - `src/extra_thunks.asm` – ABI-safe forwarders for extra system `d3d12.dll` exports
+95: - `src/d3d12.def`, `src/d3d12core.def` – exported symbol names
+96: - `src_launcher/launcher.cpp` – GUI launcher/injector
+97: - `samples/spin_cube.cpp` – spinning cube test app
+98: - `CMakeLists.txt` – build
+99: - `.github/workflows/build.yml` – GitHub Actions build (x64)

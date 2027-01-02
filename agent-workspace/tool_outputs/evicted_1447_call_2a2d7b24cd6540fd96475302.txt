@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t18): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L536..L544 @@
+536:     if (cfg.forceWarp) {
+537:         IUnknown* warp = ResolveWarpAdapter();
+538:         if (warp) {
+539:             Log("  ForceWARP=1: ignoring engine-selected adapter (%p), creating device on WARP", (void*)pAdapter);
+540:             // Wrap the WARP adapter so SetVideoMemoryReservation clamps to the budget
+541:             // (UE calls it with the full AvailableForReservation; WARP rejects that with
+542:             // E_INVALIDARG, the fatal we are fixing).
+543:             IDXGIAdapter3* warp3 = nullptr;
+544:             if (SUCCEEDED(warp->QueryInterface(__uuidof(IDXGIAdapter3), (void**)&warp3)) && warp3) {

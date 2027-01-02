@@ -1,0 +1,26 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+ .github/workflows/build.yml |   1 +
+ CMakeLists.txt              |   2 +
+ d3d12_proxy.ini             |  43 +++++++++++
+ src/device_hook.cpp         | 131 +++++++++++++++++++++++---------
+ src/dllmain.cpp             |  47 ++++++++++--
+ src/proxy_config.cpp        | 177 ++++++++++++++++++++++++++++++++++++++++++++
+ src/proxy_config.h          |  55 ++++++++++++++
+ 7 files changed, 417 insertions(+), 39 deletions(-)
+c2ec03a Proxy: runtime ini config, verbose diagnostics, explicit downgrade reporting
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798845329868_14.ps1:6 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   478c4a4..c2ec03a  main -> main
+[stderr]
+warning: in the working copy of '.github/workflows/build.yml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'd3d12_proxy.ini', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/proxy_config.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/proxy_config.h', LF will be replaced by CRLF the next time Git touches it

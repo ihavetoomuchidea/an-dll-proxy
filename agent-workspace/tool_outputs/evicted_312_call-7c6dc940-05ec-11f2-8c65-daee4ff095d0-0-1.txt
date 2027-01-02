@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4): created=[], updated=["src/proxy_config.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/proxy_config.cpp' (no re-read needed)]:
+@@ L142..L150 @@
+142:     c.failUnknownFeatures = getInt(L"FailUnknownFeatures", c.failUnknownFeatures ? 1 : 0) != 0;
+143:     c.forceDeviceCreateLevel = getInt(L"ForceDeviceCreateLevel", c.forceDeviceCreateLevel ? 1 : 0) != 0;
+144:     c.downgradeReportSuccess = getInt(L"DowngradeReportSuccess", c.downgradeReportSuccess ? 1 : 0) != 0;
+145:     c.forceWarp = getInt(L"ForceWARP", c.forceWarp ? 1 : 0) != 0;
+146:     c.disableDebugLayer = getInt(L"DisableDebugLayer", c.disableDebugLayer ? 1 : 0) != 0;
+147:     c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
+148:     c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
+149: 
+150:     c.d3d11InjectUavOnStructuredBuffers =

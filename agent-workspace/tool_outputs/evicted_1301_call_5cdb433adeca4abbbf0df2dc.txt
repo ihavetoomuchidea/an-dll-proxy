@@ -1,0 +1,25 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Select-String -Path 'c:\Users\SnyX\Downloads\dllproxy\samples\spin_cube.cpp' -Pattern 'D3D12CreateDevice|D3D_FEATURE_LEVEL|EnumWarpAdapter' | ForEach-Object { "$($_.LineNumber): $($_.Line.Trim())" }
+'=== spin_cube test dir ini (which was used in the PASS run) ==='
+Get-Content "$env:USERPROFILE\Desktop\dllproxy-test\d3d12_proxy.ini" -ErrorAction SilentlyContinue` (exit 0, 4353ms) ---
+164: if (SUCCEEDED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, _uuidof(ID3D12Device), nullptr))) {
+172: HRESULT hr = D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device));
+174: Logf("D3D12CreateDevice(11_0) failed: 0x%08X, trying WARP...", (unsigned)hr);
+176: ThrowIfFailed(factory->EnumWarpAdapter(IID_PPV_ARGS(&warp)), "EnumWarpAdapter");
+177: ThrowIfFailed(D3D12CreateDevice(warp.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&device)), "D3D12CreateDevice (WARP)");
+179: Logf("OK: D3D12CreateDevice(11_0)");
+186: D3D_FEATURE_LEVEL requested[] = { D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0, D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
+=== spin_cube test dir ini (which was used in the PASS run) ===
+[d3d12_proxy]
+LogLevel=2
+ForceWARP=1
+; WARP supports FL12_1 + SM6.7 natively - DO NOT clamp: the engine rejects a
+; FL12 device that reports SM5.1 and falls back to D3D11 (the UAV bug path).
+ClampFeatureLevel=0
+ClampShaderModel=0
+ClampOptions=0
+MaxFeatureLevel=12_2
+DisableDebugLayer=1
+UseD3D12On11=0
+

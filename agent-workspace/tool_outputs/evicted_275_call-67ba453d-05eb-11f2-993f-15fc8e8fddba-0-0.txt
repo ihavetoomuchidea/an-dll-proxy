@@ -1,0 +1,12 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `cd c:/Users/SnyX/Downloads/dllproxy; git log --oneline -6; "---"; git status --short | Select-Object -First 10` (exit 0, 3811ms) ---
+3ac6d66 Docs: d3d11 proxy usage, UAV repair semantics, WARP limits
+4292b3b proxy_config: self-contained feature-level name table (shared by both proxies)
+cebae5d CI: emit compiler errors as annotations, harden log publishing
+0287ca7 Rewrite d3d11 asm/def/inc via editor to drop generator encoding artifacts
+98a03b6 Strip UTF-8 BOM from MASM source (A2044), pin line endings
+3084611 CI: publish compiler log to ci-logs branch on failure
+---
+?? agent-workspace/
+

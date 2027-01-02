@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t12): created=[], updated=["tools/install-to-game.ps1"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'tools/install-to-game.ps1' (no re-read needed)]:
+@@ L188..L196 @@
+188:     $cfgDir = Join-Path $GameRoot 'Saved\Config\Windows'
+189:     New-Item -ItemType Directory -Force -Path $cfgDir | Out-Null
+190:     $engineIni = Join-Path $cfgDir 'Engine.ini'
+191: 
+192:     $marker = '; --- proxy installer settings ---'
+193:     if (Test-Path -LiteralPath $engineIni) {
+194:         $existing = Get-Content -LiteralPath $engineIni -Raw
+195:         if ($existing -match [regex]::Escape($marker)) {
+196:             # Our own block from a previous run: strip it so re-running does not duplicate.

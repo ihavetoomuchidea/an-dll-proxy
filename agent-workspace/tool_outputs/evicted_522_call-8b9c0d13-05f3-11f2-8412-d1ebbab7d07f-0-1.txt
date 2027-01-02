@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9Y3P998PYGDKMGP3EDD1FG_t20): created=[], updated=["README.md"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'README.md' (no re-read needed)]:
+@@ L158..L166 @@
+158:     VERDICT: buffer was created without D3D11_BIND_UNORDERED_ACCESS. The flag cannot be
+159:     added after creation; it must be injected in CreateBuffer.
+160: ```
+161: 
+162: ### Buffer flag facts verified against a real driver
+163: 
+164: These were measured, not assumed, because getting them backwards produces exactly the
+165: `E_INVALIDARG` this proxy exists to fix:
+166: 

@@ -1,0 +1,14 @@
+{
+  "applied_files_count": 53,
+  "custom_title": null,
+  "last_prompt_tokens": 432933,
+  "message_count": 73,
+  "model": "z-ai/glm-5.3-flash-jb",
+  "pinned": false,
+  "session_id": "sess_mydkcwkl",
+  "title": "[CONTEXT CHECKPOINT — Epoch 9; Earlier conversation compacted]",
+  "total_cost_usd": 0.13162356425400001,
+  "updated_at": "2027-01-02T17:40:53.451804500+00:00",
+  "workspace_name": "dllproxy",
+  "workspace_path": "C:\\Users\\SnyX\\Downloads\\dllproxy"
+}

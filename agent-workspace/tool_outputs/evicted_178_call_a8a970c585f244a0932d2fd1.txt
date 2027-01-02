@@ -1,0 +1,21 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'g_origCreateRTV(self' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    796: useDesc = &translated;
+    797: }
+    798: }
+  799: return g_origCreateRTV(self, resource, useDesc, outView);
+    800: }
+    801: 
+    802: static HRESULT STDMETHODCALLTYPE Hook_CheckFormatSupport(
+
+--- GREP 'g_origCreateSRV(self' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    775: useDesc = &translated;
+    776: }
+    777: }
+  778: return g_origCreateSRV(self, resource, useDesc, outView);
+    779: }
+    780: 
+    781: static HRESULT STDMETHODCALLTYPE Hook_CreateRenderTargetView(

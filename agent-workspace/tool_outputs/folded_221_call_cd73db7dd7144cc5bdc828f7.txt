@@ -1,0 +1,31 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== 2344: first FIX line & last lines & counts ==='
+Select-String -Path "$g\d3d11_proxy-2344.log" -Pattern 'FIX' | Select -First 3 | ForEach-Object Line
+Select-String -Path "$g\d3d11_proxy-2344.log" -Pattern 'CreateUnorderedAccessView' | Select -First 3 | ForEach-Object Line
+'last 6:'; Get-Content "$g\d3d11_proxy-2344.log" -Tail 6
+'=== count of UAV FIX in each run log ==='
+foreach ($f in Get-ChildItem "$g" -Filter 'd3d11_proxy-*.log') { '{0,-24} FIX={1,3} UAVfix={2,3}' -f $f.Name, (Select-String -Path $f.FullName -Pattern ' FIX:' | Measure-Object).Count, (Select-String -Path $f.FullName -Pattern 'CreateUnorderedAccessView FIX' | Measure-Object).Count }` (exit 0, 4551ms) ---
+=== 2344: first FIX line & last lines & counts ===
+[23:48:28.180] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=704 stride=16)
+[23:48:28.180] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=240 stride=16)
+[23:48:28.181] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=48 stride=16)
+[23:48:27.647] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+[23:48:27.647] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport
+[23:48:38.157] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+last 6:
+[23:48:38.123] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=8 stride=8)
+[23:48:38.123]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=8
+[23:48:38.145] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[23:48:38.149] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[23:48:38.149] CreateShaderResourceView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[23:48:38.157] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+=== count of UAV FIX in each run log ===
+d3d11_proxy-208.log      FIX= 23 UAVfix=  1
+d3d11_proxy-2344.log     FIX= 23 UAVfix=  1
+d3d11_proxy-3204.log     FIX= 23 UAVfix=  1
+d3d11_proxy-3880.log     FIX= 23 UAVfix=  1
+d3d11_proxy-4036.log     FIX= 23 UAVfix=  1
+d3d11_proxy-6988.log     FIX= 23 UAVfix=  1
+

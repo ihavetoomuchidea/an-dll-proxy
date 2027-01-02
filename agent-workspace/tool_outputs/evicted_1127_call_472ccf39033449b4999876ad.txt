@@ -1,0 +1,116 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== HasVK ICD (Intel Haswell/Broadwell Vulkan on WDDM!) details ==='
+Get-Content 'C:\HasVK-WDDM\icd\intel_hasvk_wddm_icd.json' -ErrorAction SilentlyContinue
+Get-ChildItem 'C:\HasVK-WDDM' -Recurse -ErrorAction SilentlyContinue | Select FullName,Length | Format-Table -AutoSize
+'=== vulkaninfo device summary (first 60 lines) ==='
+& C:\Windows\System32\vulkaninfo.exe --summary 2>&1 | Select -First 60` (exit 1, 5106ms) ---
+=== HasVK ICD (Intel Haswell/Broadwell Vulkan on WDDM!) details ===
+{
+    "file_format_version":  "1.0.0",
+    "ICD":  {
+                "library_path":  ".\\vulkan_hasvk_wddm.dll",
+                "api_version":  "1.3.0"
+            }
+}
+
+FullName                                          Length  
+--------                                          ------  
+C:\HasVK-WDDM\icd                                         
+C:\HasVK-WDDM\tools                                       
+C:\HasVK-WDDM\cts-expected-failures.md            6052    
+C:\HasVK-WDDM\LICENSE                             1068    
+C:\HasVK-WDDM\README.md                           5402    
+C:\HasVK-WDDM\SHA256SUMS.txt                      2903    
+C:\HasVK-WDDM\THIRD-PARTY-NOTICES.md              26037   
+C:\HasVK-WDDM\icd\shaders                                 
+C:\HasVK-WDDM\icd\intel_hasvk_wddm_icd.json       175     
+C:\HasVK-WDDM\icd\IrisIcdProbe.exe                1744384 
+C:\HasVK-WDDM\icd\vulkan_hasvk_wddm.dll           12719616
+C:\HasVK-WDDM\icd\z-1.dll                         102912  
+C:\HasVK-WDDM\icd\shaders\attributes.frag.spv     316     
+C:\HasVK-WDDM\icd\shaders\attributes.vert.spv     624     
+C:\HasVK-WDDM\icd\shaders\compute-ids3d.spv       728     
+C:\HasVK-WDDM\icd\shaders\compute-shared.spv      968     
+C:\HasVK-WDDM\icd\shaders\lcg32-local32.spv       708     
+C:\HasVK-WDDM\icd\shaders\lcg32-local64.spv       708     
+C:\HasVK-WDDM\icd\shaders\lcg32-local7.spv        708     
+C:\HasVK-WDDM\icd\shaders\lcg32.spv               448     
+C:\HasVK-WDDM\icd\shaders\mix32-local32.spv       844     
+C:\HasVK-WDDM\icd\shaders\mix32-local64.spv       844     
+C:\HasVK-WDDM\icd\shaders\mix32-local7.spv        844     
+C:\HasVK-WDDM\icd\shaders\mix32.spv               600     
+C:\HasVK-WDDM\icd\shaders\storage-image-read.spv  1476    
+C:\HasVK-WDDM\icd\shaders\storage-image-write.spv 1104    
+C:\HasVK-WDDM\icd\shaders\textured.frag.spv       744     
+C:\HasVK-WDDM\icd\shaders\textured.vert.spv       864     
+C:\HasVK-WDDM\icd\shaders\triangle.frag.spv       296     
+C:\HasVK-WDDM\icd\shaders\triangle.vert.spv       528     
+C:\HasVK-WDDM\icd\shaders\xor32-local32.spv       672     
+C:\HasVK-WDDM\icd\shaders\xor32-local64.spv       672     
+C:\HasVK-WDDM\icd\shaders\xor32-local7.spv        672     
+C:\HasVK-WDDM\icd\shaders\xor32.spv               412     
+C:\HasVK-WDDM\tools\install-icd.ps1               5474    
+
+
+=== vulkaninfo device summary (first 60 lines) ===
+==========
+VULKANINFO
+==========
+
+Vulkan Instance Version: 1.4.370
+
+
+Instance Extensions: count = 13
+-------------------------------
+VK_EXT_debug_report                    : extension revision 10
+VK_EXT_debug_utils                     : extension revision 2
+VK_KHR_device_group_creation           : extension revision 1
+VK_KHR_external_fence_capabilities     : extension revision 1
+VK_KHR_external_memory_capabilities    : extension revision 1
+VK_KHR_external_semaphore_capabilities : extension revision 1
+VK_KHR_get_physical_device_properties2 : extension revision 2
+VK_KHR_get_surface_capabilities2       : extension revision 1
+VK_KHR_portability_enumeration         : extension revision 1
+VK_KHR_surface                         : extension revision 25
+VK_KHR_surface_protected_capabilities  : extension revision 1
+VK_KHR_win32_surface                   : extension revision 6
+VK_LUNARG_direct_driver_loading        : extension revision 1
+
+Instance Layers: count = 10
+---------------------------
+VK_LAYER_KHRONOS_profiles         Khronos Profiles layer                                                                                            1.4.370  version 1
+VK_LAYER_KHRONOS_shader_object    Khronos Shader object layer                                                                                       1.4.370  version 1
+VK_LAYER_KHRONOS_synchronization2 Khronos Synchronization2 layer                                                                                    1.4.370  version 1
+VK_LAYER_KHRONOS_validation       Khronos Validation Layer                                                                                          1.4.370  version 1
+VK_LAYER_LUNARG_api_dump          LunarG API dump layer                                                                                             1.4.370  version 2
+VK_LAYER_LUNARG_crash_diagnostic  Crash Diagnostic Layer is a crash/hang debugging tool that helps determines GPU progress in a Vulkan application. 1.4.370  version 1
+VK_LAYER_LUNARG_gfxreconstruct    GFXReconstruct Capture Layer Version 1.0.5                                                                        1.4.370  version 4194309
+VK_LAYER_LUNARG_monitor           Execution Monitoring Layer                                                                                        1.4.370  version 2
+VK_LAYER_LUNARG_screenshot        LunarG image capture layer                                                                                        1.4.370  version 1
+VK_LAYER_RENDERDOC_Capture        Debugging capture layer for RenderDoc                                                                             1.4.324  version 47
+
+Devices:
+========
+GPU0:
+	apiVersion         = 1.3.354
+	driverVersion      = 26.2.7
+	vendorID           = 0x8086
+	deviceID           = 0x1616
+	deviceType         = PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU
+	deviceName         = Intel HD Graphics 5500 (HasVK/WDDM)
+	driverID           = DRIVER_ID_INTEL_OPEN_SOURCE_MESA
+	driverName         = Intel open-source Mesa driver
+	driverInfo         = Mesa 26.2.7
+	conformanceVersion = 0.0.0.0
+	deviceUUID         = 86801616-0000-0000-58e3-b10300000000
+	driverUUID         = 48415356-4b2d-5744-444d-2d4452563031
+vulkaninfo.exe : MESA: warning: isl_gfx8_buffer_fill_state_s: num_elements is too big: 268435468 (buffer size: 
+268435468)
+At line:5 char:1
++ & C:\Windows\System32\vulkaninfo.exe --summary 2>&1 | Select -First 6 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (MESA: warning: ...ize: 268435468):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+

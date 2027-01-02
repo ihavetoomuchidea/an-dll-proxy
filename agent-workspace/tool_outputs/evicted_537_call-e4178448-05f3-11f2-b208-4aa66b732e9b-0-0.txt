@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9YEWBKV46S29FEK13SKTBY_t5): created=[], updated=["d3d11_proxy.ini"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'd3d11_proxy.ini' (no re-read needed)]:
+@@ L47..L55 @@
+47: ; ---- software rasterizer ----
+48: ; 1 = force D3D_DRIVER_TYPE_WARP even if the engine asked for HARDWARE.
+49: ; Same meaning as the d3d12 proxy's ForceWARP. Slow, but has the full feature set.
+50: ;
+51: ; Required when the GPU driver lacks typed UAV support for a format the engine uses.
+52: ; Measured example: Intel HD 5500 (Broadwell) rejects typed UAV views on BGRA formats
+53: ; (CheckFormatSupport(B8G8R8A8_UNORM) has no TYPED_UNORDERED_ACCESS_VIEW bit), while the
+54: ; same view succeeds on WARP. Engines that write to a BGRA target from a compute shader,
+55: ; or use a BGRA render target as a UAV, fail with E_INVALIDARG from

@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBBHVCD6718HN9C2TG2QF7JC_t5): created=[], updated=["samples/dx12_stress.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L314..L322 @@
+314:         // Debug clear: bright alternating color. A 1-second blink proves the whole
+315:         // present chain even if the draw itself is broken.
+316:         {
+317:             const bool magenta = ((frames / 30) % 2) == 0;
+318:             const float dbg[4] = magenta
+319:                 ? float[4]{ 1.0f, 0.0f, 1.0f, 1.0f }
+320:                 : float[4]{ 0.0f, 1.0f, 1.0f, 1.0f };
+321:             g_cl->ClearRenderTargetView(h, dbg, 0, nullptr);
+322:         }

@@ -1,0 +1,39 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 525..560; 0.03 MB, use start_line/end_line or byte_offset to read more) ---
+525:                     Log("    VERDICT: texture was created without D3D11_BIND_UNORDERED_ACCESS. "
+526:                         "Enable d3d11InjectUavOnTextures to add it at creation time.");
+527:                 }
+528:                 tex->Release();
+529:             }
+530:         }
+531:     }
+532:     return hr;
+533: }
+534: 
+535: static HRESULT STDMETHODCALLTYPE Hook_CheckFormatSupport(
+536:     ID3D11Device* self, DXGI_FORMAT format, UINT* outSupport)
+537: {
+538:     if (!g_origCheckFormatSupport) return E_FAIL;
+539:     HRESULT hr = g_origCheckFormatSupport(self, format, outSupport);
+540:     if (Cfg().logFormatSupport && SUCCEEDED(hr) && outSupport) {
+541:         Log("CheckFormatSupport(fmt=%u) -> 0x%X typedUAV=%s rawUAV=%s",
+542:             (unsigned)format, *outSupport,
+543:             (*outSupport & D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW) ? "Y" : "N",
+544:             (*outSupport & D3D11_FORMAT_SUPPORT_BUFFER) ? "buf" : "-");
+545:     }
+546:     return hr;
+547: }
+548: 
+549: static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
+550:     ID3D11Device* self, D3D11_FEATURE feature, void* data, UINT dataSize)
+551: {
+552:     if (!g_origCheckFeatureSupport) return E_FAIL;
+553:     HRESULT hr = g_origCheckFeatureSupport(self, feature, data, dataSize);
+554:     const ProxyConfig& cfg = Cfg();
+555:     if (cfg.logLevel < 1) return hr;
+556: 
+557:     Log("CheckFeatureSupport(%s, size=%u) -> hr=0x%08X",
+558:         D3D11FeatureName(feature), dataSize, (unsigned)hr);
+559: 
+560:     // Deliberately read-only: on D3D11 the engine's feature decisions are tightly coupled

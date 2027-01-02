@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== which binary contains 'Unknown error' ? ===
+UNICODE hit: SilverPalaceClient-Win64-Shipping.exe
+=== Win64 dll list (size) ===
+
+Name                                        MB
+----                                        --
+d3d11.dll                                  0.2
+OpenColorIO_2_3.dll                        4.1
+OpenImageDenoise.dll                      47.5
+PerfSight.dll                              4.6
+play_pc_sdk.dll                             12
+SilverPalaceClient-Win64-ShippingBase.dll 34.1
+tbb.dll                                    0.2
+tbb12.dll                                  0.3
+tbbmalloc.dll                              0.1

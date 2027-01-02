@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MBA7ZADHEQVA8EG05YQGTXD3_t5): created=[], updated=["src_d3d11/proxy_d3d11.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/proxy_d3d11.cpp' (no re-read needed)]:
+@@ L16..L24 @@
+16: 
+17: #include "proxy_config.h"
+18: #include "uav_hook.h"
+19: #include "crash_recorder.h"
+20: #include "stealth.h"
+21: #include "call_trace.h"
+22: #include "d3d11_pfn.inc"
+23: 
+24: static std::mutex g_logMutex;
+@@ L211..L219 @@
+211:     Log("export resolution: %zu slots, %d missing; D3D11CreateDevice=%p D3D11CreateDeviceAndSwapChain=%p",
+212:         sizeof(kExports) / sizeof(kExports[0]), missing,
+213:         (void*)g_realD3D11CreateDevice, (void*)g_realD3D11CreateDeviceAndSwapChain);
+214: 
+215:     // The proxy loads from the game directory; its presence in the PEB module list is a
+216:     // flag for packed code that walks modules. Unlink and erase the header before any
+217:     // game code runs.
+218:     StealthHide();
+219: }

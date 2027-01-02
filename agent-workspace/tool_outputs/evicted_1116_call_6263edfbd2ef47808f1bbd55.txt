@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBBCGQQXARGR1363KM2J3A68_t9): created=[], updated=["samples/dx12_probe.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_probe.cpp' (no re-read needed)]:
+@@ L539..L547 @@
+539:     ProbeD3D11BufferCombos();
+540:     ProbeD3D11Swapchain();  // releases g_d3d11 / g_ctx
+541: }
+542: 
+543: static void ProbeD3D12AtFL(D3D_FEATURE_LEVEL fl, bool warp) {
+544:     fprintf(g_log, "\n=== D3D12 FL=0x%04X %s ===\n", (unsigned)fl, warp ? "WARP" : "HARDWARE");
+545:     HRESULT hr;
+546:     if (warp) {
+547:         IDXGIFactory4* factory = nullptr;

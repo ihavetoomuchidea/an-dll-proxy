@@ -1,0 +1,61 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== vulkaninfoSDK: HasVK device details ==='
+& 'C:\VulkanSDK\1.4.370.0\Bin\vulkaninfoSDK.exe' --summary 2>&1 | Select -First 40
+'=== vkcube: 8 second smoke test ==='
+$p = Start-Process -FilePath 'C:\VulkanSDK\1.4.370.0\Bin\vkcube.exe' -ArgumentList '--present_mode 2' -PassThru
+Start-Sleep -Seconds 8
+"alive after 8s: $(-not $p.HasExited)"
+if ($p.HasExited) { "exit: $($p.ExitCode)" }
+Get-Process -Name vkcube -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue` (exit 0, 12764ms) ---
+=== vulkaninfoSDK: HasVK device details ===
+==========
+VULKANINFO
+==========
+
+Vulkan Instance Version: 1.4.370
+
+
+Instance Extensions: count = 13
+-------------------------------
+VK_EXT_debug_report                    : extension revision 10
+VK_EXT_debug_utils                     : extension revision 2
+VK_KHR_device_group_creation           : extension revision 1
+VK_KHR_external_fence_capabilities     : extension revision 1
+VK_KHR_external_memory_capabilities    : extension revision 1
+VK_KHR_external_semaphore_capabilities : extension revision 1
+VK_KHR_get_physical_device_properties2 : extension revision 2
+VK_KHR_get_surface_capabilities2       : extension revision 1
+VK_KHR_portability_enumeration         : extension revision 1
+VK_KHR_surface                         : extension revision 25
+VK_KHR_surface_protected_capabilities  : extension revision 1
+VK_KHR_win32_surface                   : extension revision 6
+VK_LUNARG_direct_driver_loading        : extension revision 1
+
+Instance Layers: count = 10
+---------------------------
+VK_LAYER_KHRONOS_profiles         Khronos Profiles layer                                                                                            1.4.370  version 1
+VK_LAYER_KHRONOS_shader_object    Khronos Shader object layer                                                                                       1.4.370  version 1
+VK_LAYER_KHRONOS_synchronization2 Khronos Synchronization2 layer                                                                                    1.4.370  version 1
+VK_LAYER_KHRONOS_validation       Khronos Validation Layer                                                                                          1.4.370  version 1
+VK_LAYER_LUNARG_api_dump          LunarG API dump layer                                                                                             1.4.370  version 2
+VK_LAYER_LUNARG_crash_diagnostic  Crash Diagnostic Layer is a crash/hang debugging tool that helps determines GPU progress in a Vulkan application. 1.4.370  version 1
+VK_LAYER_LUNARG_gfxreconstruct    GFXReconstruct Capture Layer Version 1.0.5                                                                        1.4.370  version 4194309
+VK_LAYER_LUNARG_monitor           Execution Monitoring Layer                                                                                        1.4.370  version 2
+VK_LAYER_LUNARG_screenshot        LunarG image capture layer                                                                                        1.4.370  version 1
+VK_LAYER_RENDERDOC_Capture        Debugging capture layer for RenderDoc                                                                             1.4.324  version 47
+
+Devices:
+========
+GPU0:
+=== vkcube: 8 second smoke test ===
+alive after 8s: True
+vulkaninfoSDK.exe : MESA: warning: isl_gfx8_buffer_fill_state_s: num_elements is too big: 268435468 (buffer size: 
+268435468)
+At line:2 char:1
++ & 'C:\VulkanSDK\1.4.370.0\Bin\vulkaninfoSDK.exe' --summary 2>&1 | Sel ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (MESA: warning: ...ize: 268435468):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+

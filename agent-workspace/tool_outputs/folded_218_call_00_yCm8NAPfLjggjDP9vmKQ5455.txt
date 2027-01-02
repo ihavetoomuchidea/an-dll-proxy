@@ -1,0 +1,73 @@
+[REQUESTED CONTEXT]
+
+--- FILE: d3d11_proxy.ini (lines 1..70; 70 lines) ---
+1: ; ============================================================================
+2: ; d3d11 proxy configuration
+3: ; ============================================================================
+4: ; Put this file next to the proxy d3d11.dll, i.e. in the game's exe folder
+5: ; (UE5: <Game>\Binaries\Win64\). If it is missing, defaults are written on first run.
+6: ; Everything the proxy does is logged to d3d11_proxy.log in the same folder.
+7: ; ============================================================================
+8: 
+9: [d3d12_proxy]
+10: 
+11: ; 0 = only failures, 1 = normal, 2 = verbose (feature-support struct dumps, patched descs)
+12: LogLevel=1
+13: 
+14: ; ---- capability ceiling (shared with the d3d12 proxy) ----
+15: ; The requested D3D_FEATURE_LEVEL list is clamped down to MaxFeatureLevel.
+16: ; 11_0, 11_1, 12_0, 12_1, 12_2
+17: ClampFeatureLevel=1
+18: MaxFeatureLevel=11_1
+19: 
+20: ; Shader model is a driver capability: D3D11 cannot exceed what the GPU reports.
+21: ; Kept here so both proxies read the same key. Changing it does not create SM6.
+22: MaxShaderModel=5_1
+23: 
+24: ; ---- UAV repairs: the actual purpose of this proxy ----
+25: ; Each flag fixes one specific cause of
+26: ;   "CreateUnorderedAccessView failed with E_INVALIDARG".
+27: ; Both bind flags and misc flags are immutable after a resource exists, so they can only
+28: ; be injected at creation time - which is exactly where these hooks sit.
+29: 
+30: ; Add D3D11_BIND_UNORDERED_ACCESS to structured buffers created without it.
+31: ; This is the most common cause on engines that assume FL12 UAV guarantees.
+32: D3D11InjectUavOnStructuredBuffers=1
+33: 
+34: ; A structured buffer with StructureByteStride=0 cannot take a structured UAV.
+35: ; Repair by giving it stride 4 and D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS.
+36: D3D11FixRawViewStride=1
+37: 
+38: ; Add D3D11_BIND_UNORDERED_ACCESS to textures whose format genuinely supports typed UAVs
+39: ; (verified with CheckFormatSupport before touching the descriptor). Off by default:
+40: ; adding bind flags to textures can change driver memory layout decisions.
+41: D3D11InjectUavOnTextures=0
+42: 
+43: ; Translate BGRA textures that need a UAV into the RGBA family.
+44: ;
+45: ; Some 8-bit-era GPUs have no typed UAV support for B8G8R8A8 (measured: Intel HD 5500 says
+46: ; typedUAV=NO for format 87) while R8G8B8A8_UNORM does. Both layouts are 4 bytes per pixel,
+47: ; so the texture is created as R8G8B8A8_TYPELESS and every view (SRV/RTV/UAV) is translated
+48: ; to R8G8B8A8_UNORM. Because all views agree, the float4 values a shader writes and reads
+49: ; are unchanged - only the byte labelling differs, and that is invisible.
+50: ;
+51: ; Caveat: sRGB variants lose sRGB behaviour, since only the UNORM RGBA format supports
+52: ; typed UAVs on such hardware. Expect a slight gamma difference on the affected targets.
+53: D3D11TranslateBgraUav=1
+54: 
+55: ; ---- diagnostics ----
+56: ; Log every CheckFormatSupport result (noisy; enable when chasing a format problem).
+57: LogFormatSupport=0
+58: 
+59: ; ---- software rasterizer ----
+60: ; 1 = force D3D_DRIVER_TYPE_WARP even if the engine asked for HARDWARE.
+61: ; Same meaning as the d3d12 proxy's ForceWARP. Slow, but has the full feature set.
+62: ;
+63: ; Required when the GPU driver lacks typed UAV support for a format the engine uses.
+64: ; Measured example: Intel HD 5500 (Broadwell) rejects typed UAV views on BGRA formats
+65: ; (CheckFormatSupport(B8G8R8A8_UNORM) has no TYPED_UNORDERED_ACCESS_VIEW bit), while the
+66: ; same view succeeds on WARP. Engines that write to a BGRA target from a compute shader,
+67: ; or use a BGRA render target as a UAV, fail with E_INVALIDARG from
+68: ; CreateUnorderedAccessView in that case - and no descriptor repair can help, because the
+69: ; limit is in the driver.
+70: ForceWARP=0

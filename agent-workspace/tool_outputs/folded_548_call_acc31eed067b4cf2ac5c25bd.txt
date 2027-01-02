@@ -1,0 +1,45 @@
+[REQUESTED CONTEXT]
+
+--- FILE: CMakeLists.txt (lines 19..60; 0.01 MB, use start_line/end_line or byte_offset to read more) ---
+19: option(BUILD_D3D11_PROXY "Build the d3d11.dll proxy (FL 11_1 / SM 5.1 with UAV repair)" ON)
+20: option(BUILD_D3D12ON11 "Build the D3D12On11 wrapper (needs the Windows SDK d3d12on11 lib)" OFF)
+21: 
+22: # Locate d3d12on11.lib in the installed Windows SDK (present on GitHub windows-latest runners
+23: # and any VS install with the SDK). If missing, the wrapper is compiled out and the proxy
+24: # keeps its plain D3D12 behaviour.
+25: if (BUILD_D3D12ON11)
+26:     get_filename_component(SDK_LIB_ROOT "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Kits\\Installed Roots;KitsRoot10]" ABSOLUTE CACHE)
+27:     file(GLOB SDK_D3D12ON11 RELATIVE "${SDK_LIB_ROOT}" "${SDK_LIB_ROOT}/*/um/x64/d3d12on11.lib")
+28:     if (NOT SDK_D3D12ON11)
+29:         message(STATUS "d3d12on11.lib not found - building without the D3D12On11 wrapper")
+30:         set(BUILD_D3D12ON11 OFF)
+31:     else()
+32:         list(SORT SDK_D3D12ON11 ORDER DESCENDING)
+33:         list(GET SDK_D3D12ON11 0 SDK_UM_SUB)
+34:         get_filename_component(SDK_UM_DIR "${SDK_LIB_ROOT}/${SDK_UM_SUB}" DIRECTORY)
+35:         get_filename_component(SDK_INC_ROOT "${SDK_LIB_ROOT}" DIRECTORY)
+36:         message(STATUS "d3d12on11 lib: ${SDK_LIB_ROOT}/${SDK_UM_SUB}")
+37:     endif()
+38: endif()
+39: 
+40: add_library(proxy_d3d12 SHARED
+41:     src/dllmain.cpp
+42:     src/device_hook.cpp
+43:     src/proxy_config.cpp
+44:     src/d3d12.def
+45:     ${EXTRA_THUNKS}
+46: )
+47: 
+48: # A second copy named D3D12Core.dll for Agility SDK games.
+49: add_library(proxy_d3d12core SHARED
+50:     src/dllmain.cpp
+51:     src/device_hook.cpp
+52:     src/proxy_config.cpp
+53:     src/d3d12core.def
+54:     ${EXTRA_THUNKS}
+55: )
+56: 
+57: target_include_directories(proxy_d3d12 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+58: target_include_directories(proxy_d3d12core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+59: 
+60: if (MSVC)

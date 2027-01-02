@@ -1,0 +1,158 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content "$env:USERPROFILE\Desktop\dllproxy-test\dx12_probe.log" | Select -Skip 55` (exit 0, 3872ms) ---
+
+=== D3D12 full feature ladder ===
+PASS OPTIONS                                    hr=0x00000000 
+PASS OPTIONS1                                   hr=0x00000000 
+PASS OPTIONS2                                   hr=0x00000000 
+PASS OPTIONS3                                   hr=0x00000000 
+PASS OPTIONS4                                   hr=0x00000000 
+PASS OPTIONS5                                   hr=0x00000000 
+PASS OPTIONS6                                   hr=0x00000000 
+PASS OPTIONS7                                   hr=0x00000000 
+PASS ARCHITECTURE                               hr=0x00000000 
+PASS ARCHITECTURE1                              hr=0x00000000 
+PASS PROTECTED_RES                              hr=0x00000000 
+
+=== ID3D12Device QI ladder ===
+FAIL d3d12.qi.Device1                           hr=0x80004002
+FAIL d3d12.qi.Device2                           hr=0x80004002
+FAIL d3d12.qi.Device3                           hr=0x80004002
+FAIL d3d12.qi.Device4                           hr=0x80004002
+FAIL d3d12.qi.Device5                           hr=0x80004002
+FAIL d3d12.qi.Device6                           hr=0x80004002
+FAIL d3d12.qi.Device7                           hr=0x80004002
+FAIL d3d12.qi.Device8                           hr=0x80004002
+FAIL d3d12.qi.Device9                           hr=0x80004002
+FAIL d3d12.qi.Device10                          hr=0x80004002
+FAIL d3d12.qi.Device11                          hr=0x80004002
+
+=== D3D12 descriptors + fence + cmd ===
+PASS d3d12.heap.cbuvsrvuav                      hr=0x00000000
+PASS d3d12.incrementsize.cbuvsrvuav             hr=0x00000000 inc=64
+FAIL d3d12.heap.rtv                             hr=0x80070057
+
+=== D3D12 FL=0xB100 HARDWARE ===
+PASS d3d12.device.create                        hr=0x00000000
+PASS d3d12.feat.shadermodel                     hr=0x00000000 highest=0x51
+
+=== D3D12 full feature ladder ===
+PASS OPTIONS                                    hr=0x00000000 
+PASS OPTIONS1                                   hr=0x00000000 
+PASS OPTIONS2                                   hr=0x00000000 
+PASS OPTIONS3                                   hr=0x00000000 
+PASS OPTIONS4                                   hr=0x00000000 
+PASS OPTIONS5                                   hr=0x00000000 
+PASS OPTIONS6                                   hr=0x00000000 
+PASS OPTIONS7                                   hr=0x00000000 
+PASS ARCHITECTURE                               hr=0x00000000 
+PASS ARCHITECTURE1                              hr=
+... [3299 chars omitted — showing tail] ...
+00000000 highest=0x67
+
+=== D3D12 full feature ladder ===
+PASS OPTIONS                                    hr=0x00000000 
+PASS OPTIONS1                                   hr=0x00000000 
+PASS OPTIONS2                                   hr=0x00000000 
+PASS OPTIONS3                                   hr=0x00000000 
+PASS OPTIONS4                                   hr=0x00000000 
+PASS OPTIONS5                                   hr=0x00000000 
+PASS OPTIONS6                                   hr=0x00000000 
+PASS OPTIONS7                                   hr=0x00000000 
+PASS ARCHITECTURE                               hr=0x00000000 
+PASS ARCHITECTURE1                              hr=0x00000000 
+PASS PROTECTED_RES                              hr=0x00000000 
+
+=== ID3D12Device QI ladder ===
+FAIL d3d12.qi.Device1                           hr=0x80004002
+FAIL d3d12.qi.Device2                           hr=0x80004002
+FAIL d3d12.qi.Device3                           hr=0x80004002
+FAIL d3d12.qi.Device4                           hr=0x80004002
+FAIL d3d12.qi.Device5                           hr=0x80004002
+FAIL d3d12.qi.Device6                           hr=0x80004002
+FAIL d3d12.qi.Device7                           hr=0x80004002
+FAIL d3d12.qi.Device8                           hr=0x80004002
+FAIL d3d12.qi.Device9                           hr=0x80004002
+FAIL d3d12.qi.Device10                          hr=0x80004002
+FAIL d3d12.qi.Device11                          hr=0x80004002
+
+=== D3D12 descriptors + fence + cmd ===
+PASS d3d12.heap.cbuvsrvuav                      hr=0x00000000
+PASS d3d12.incrementsize.cbuvsrvuav             hr=0x00000000 inc=64
+FAIL d3d12.heap.rtv                             hr=0x80070057
+
+=== D3D12 FL=0xC000 WARP ===
+PASS d3d12.device.create                        hr=0x00000000
+PASS d3d12.feat.shadermodel                     hr=0x00000000 highest=0x67
+
+=== D3D12 full feature ladder ===
+PASS OPTIONS                                    hr=0x00000000 
+PASS OPTIONS1                                   hr=0x00000000 
+PASS OPTIONS2                                   hr=0x00000000 
+PASS OPTIONS3                                   hr=0x00000000 
+PASS OPTIONS4                                   hr=0x00000000 
+PASS OPTIONS5                                   hr=0x00000000 
+PASS OPTIONS6                                   hr=0x00000000 
+PASS OPTIONS7                                   hr=0x00000000 
+PASS ARCHITECTURE                               hr=0x00000000 
+PASS ARCHITECTURE1                              hr=0x00000000 
+PASS PROTECTED_RES                              hr=0x00000000 
+
+=== ID3D12Device QI ladder ===
+FAIL d3d12.qi.Device1                           hr=0x80004002
+FAIL d3d12.qi.Device2                           hr=0x80004002
+FAIL d3d12.qi.Device3                           hr=0x80004002
+FAIL d3d12.qi.Device4                           hr=0x80004002
+FAIL d3d12.qi.Device5                           hr=0x80004002
+FAIL d3d12.qi.Device6                           hr=0x80004002
+FAIL d3d12.qi.Device7                           hr=0x80004002
+FAIL d3d12.qi.Device8                           hr=0x80004002
+FAIL d3d12.qi.Device9                           hr=0x80004002
+FAIL d3d12.qi.Device10                          hr=0x80004002
+FAIL d3d12.qi.Device11                          hr=0x80004002
+
+=== D3D12 descriptors + fence + cmd ===
+PASS d3d12.heap.cbuvsrvuav                      hr=0x00000000
+PASS d3d12.incrementsize.cbuvsrvuav             hr=0x00000000 inc=64
+FAIL d3d12.heap.rtv                             hr=0x80070057
+
+=== D3D12 FL=0xC100 WARP ===
+PASS d3d12.device.create                        hr=0x00000000
+PASS d3d12.feat.shadermodel                     hr=0x00000000 highest=0x67
+
+=== D3D12 full feature ladder ===
+PASS OPTIONS                                    hr=0x00000000 
+PASS OPTIONS1                                   hr=0x00000000 
+PASS OPTIONS2                                   hr=0x00000000 
+PASS OPTIONS3                                   hr=0x00000000 
+PASS OPTIONS4                                   hr=0x00000000 
+PASS OPTIONS5                                   hr=0x00000000 
+PASS OPTIONS6                                   hr=0x00000000 
+PASS OPTIONS7                                   hr=0x00000000 
+PASS ARCHITECTURE                               hr=0x00000000 
+PASS ARCHITECTURE1                              hr=0x00000000 
+PASS PROTECTED_RES                              hr=0x00000000 
+
+=== ID3D12Device QI ladder ===
+FAIL d3d12.qi.Device1                           hr=0x80004002
+FAIL d3d12.qi.Device2                           hr=0x80004002
+FAIL d3d12.qi.Device3                           hr=0x80004002
+FAIL d3d12.qi.Device4                           hr=0x80004002
+FAIL d3d12.qi.Device5                           hr=0x80004002
+FAIL d3d12.qi.Device6                           hr=0x80004002
+FAIL d3d12.qi.Device7                           hr=0x80004002
+FAIL d3d12.qi.Device8                           hr=0x80004002
+FAIL d3d12.qi.Device9                           hr=0x80004002
+FAIL d3d12.qi.Device10                          hr=0x80004002
+FAIL d3d12.qi.Device11                          hr=0x80004002
+
+=== D3D12 descriptors + fence + cmd ===
+PASS d3d12.heap.cbuvsrvuav                      hr=0x00000000
+PASS d3d12.incrementsize.cbuvsrvuav             hr=0x00000000 inc=64
+FAIL d3d12.heap.rtv                             hr=0x80070057
+
+=== D3D12 FL=0xC200 WARP ===
+FAIL d3d12.device.create                        hr=0x887A0004
+done: 122 pass, 80 fail
+

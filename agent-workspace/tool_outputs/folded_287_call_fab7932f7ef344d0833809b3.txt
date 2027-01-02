@@ -1,0 +1,86 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+powershell.exe : Add-Type : c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : Duplicate initialization of member 
+'Use'
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798859386337_215.ps1:9 char:1
++ & powershell -NoProfile -ExecutionPolicy Bypass -File "$tmp\boom.ps1" ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Add-Type : c:\U...of member 'Use':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(14) :   var 
+ct=(CT)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(dvtab, 5*8), typeof(CT));
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : >>>   var td = new CTD{ 
+W=64,H=64,Mip=1,A=1,Fmt=91,Use=0x2C,Flg=0,Cpu=0,Misc=0,SmpC=1,SmpQ=0,Use=0x2C,Flg=0,Cpu=0,Misc=0 };
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(16) :   IntPtr tex; int hrT = ct(d, ref td, IntPtr.Zero, out tex);
+At C:\Users\SnyX\AppData\Local\Temp\uwmasq\boom.ps1:27 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : Duplicate initialization of member 'Flg'
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(14) :   var 
+ct=(CT)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(dvtab, 5*8), typeof(CT));
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : >>>   var td = new CTD{ 
+W=64,H=64,Mip=1,A=1,Fmt=91,Use=0x2C,Flg=0,Cpu=0,Misc=0,SmpC=1,SmpQ=0,Use=0x2C,Flg=0,Cpu=0,Misc=0 };
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(16) :   IntPtr tex; int hrT = ct(d, ref td, IntPtr.Zero, out tex);
+At C:\Users\SnyX\AppData\Local\Temp\uwmasq\boom.ps1:27 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : Duplicate initialization of member 'Cpu'
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(14) :   var 
+ct=(CT)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(dvtab, 5*8), typeof(CT));
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : >>>   var td = new CTD{ 
+W=64,H=64,Mip=1,A=1,Fmt=91,Use=0x2C,Flg=0,Cpu=0,Misc=0,SmpC=1,SmpQ=0,Use=0x2C,Flg=0,Cpu=0,Misc=0 };
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(16) :   IntPtr tex; int hrT = ct(d, ref td, IntPtr.Zero, out tex);
+At C:\Users\SnyX\AppData\Local\Temp\uwmasq\boom.ps1:27 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : Duplicate initialization of member 'Misc'
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(14) :   var 
+ct=(CT)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(dvtab, 5*8), typeof(CT));
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(15) : >>>   var td = new CTD{ 
+W=64,H=64,Mip=1,A=1,Fmt=91,Use=0x2C,Flg=0,Cpu=0,Misc=0,SmpC=1,SmpQ=0,Use=0x2C,Flg=0,Cpu=0,Misc=0 };
+c:\Users\SnyX\AppData\Local\Temp\i4bexfxi.0.cs(16) :   IntPtr tex; int hrT = ct(d, ref td, IntPtr.Zero, out tex);
+At C:\Users\SnyX\AppData\Local\Temp\uwmasq\boom.ps1:27 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : Cannot add type. Compilation errors occurred.
+At C:\Users\SnyX\AppData\Local\Temp\uwmasq\boom.ps1:27 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Add-Type], InvalidOperationException
+    + FullyQualifiedErrorId : COMPILER_ERRORS,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Unable to find type [U7].
+At C:\Users\SnyX\AppData\Local\Temp\uwmasq\boom.ps1:28 char:1
++ [U7]::Go($dll)
++ ~~~~
+    + CategoryInfo          : InvalidOperation: (U7:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound
+ 
+
+--- log ---
+[stderr]
+Get-Content : Cannot find path 'C:\Users\SnyX\AppData\Local\Temp\uwmasq\d3d11_proxy.log' because it does not exist.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798859386337_215.ps1:11 char:1
++ Get-Content "$tmp\d3d11_proxy.log" -Tail 8
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\SnyX\A...d3d11_proxy.log:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand

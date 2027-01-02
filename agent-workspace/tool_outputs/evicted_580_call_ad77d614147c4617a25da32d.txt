@@ -1,0 +1,15 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== verify game file size matches (ACE verifies the game binary at launch) ==='
+Get-FileHash "$g\SilverPalaceClient-Win64-ShippingBase.dll" -Algorithm SHA256 | Select Hash
+Get-FileHash "$g\SilverPalaceClient-Win64-ShippingBase.dll.orig" -Algorithm SHA256 | Select Hash` (exit 0, 5387ms) ---
+=== verify game file size matches (ACE verifies the game binary at launch) ===
+
+Hash                                                            
+----                                                            
+432F0E2749A76A92BE78ED96A01891781E1EDFD03E4AA04C4A826B2DD12E170D
+E653A4C3847D6E999549267ECECAA9CDAE10D0C7C74245CA7F029B8C2FA3B0F1
+
+
+

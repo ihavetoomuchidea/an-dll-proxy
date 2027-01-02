@@ -1,0 +1,72 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/proxy_d3d11.cpp (lines 327..395; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+327: // ---------------------------------------------------------------------------
+328: extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
+329:     IDXGIAdapter* pAdapter,
+330:     D3D_DRIVER_TYPE DriverType,
+331:     HMODULE Software,
+332:     UINT Flags,
+333:     const D3D_FEATURE_LEVEL* pFeatureLevels,
+334:     UINT FeatureLevels,
+335:     UINT SDKVersion,
+336:     ID3D11Device** ppDevice,
+337:     D3D_FEATURE_LEVEL* pFeatureLevel,
+338:     ID3D11DeviceContext** ppImmediateContext)
+339: {
+340:     EnsureInit();
+341:     const ProxyConfig& cfg = Cfg();
+342: 
+343:     Log("=== D3D11CreateDevice ===");
+344:     LogD3D11CreateArgs(pAdapter, DriverType, Flags, pFeatureLevels, FeatureLevels);
+345: 
+346:     if (!g_realD3D11CreateDevice) {
+347:         Log("  real D3D11CreateDevice unavailable");
+348:         return E_FAIL;
+349:     }
+350: 
+351:     // ForceWARP: run on the CPU rasterizer, the only renderer that can satisfy capabilities
+352:     // this GPU lacks. Replaces the adapter too, because an explicit adapter overrides the
+353:     // driver type (engines pass D3D_DRIVER_TYPE_UNKNOWN + their own adapter).
+354:     IDXGIAdapter* useAdapter = pAdapter;
+355:     D3D_DRIVER_TYPE useDriverType = DriverType;
+356:     ApplyForceWarp(useAdapter, useDriverType);
+357: 
+358:     D3D_FEATURE_LEVEL clamped[16] = {};
+359:     const D3D_FEATURE_LEVEL* requestLevels = pFeatureLevels;
+360:     UINT requestCount = FeatureLevels;
+361:     if (pFeatureLevels && FeatureLevels > 0) {
+362:         requestCount = ClampFeatureLevelList(pFeatureLevels, FeatureLevels, clamped);
+363:         requestLevels = clamped;
+364:         if (requestCount == 0) {
+365:             requestLevels = nullptr;
+366:             requestCount = 0;
+367:         }
+368:     }
+369: 
+370:     HRESULT hr = g_realD3D11CreateDevice(useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags,
+371:                                         requestLevels, requestCount, SDKVersion,
+372:                                         ppDevice, pFeatureLevel, ppImmediateContext);
+373:     Log("  D3D11CreateDevice -> hr=0x%08X", (unsigned)hr);
+374:     if (SUCCEEDED(hr)) {
+375:         Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
+376:             (void*)(ppDevice ? *ppDevice : nullptr),
+377:             (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
+378:             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+379:             DriverTypeName(useDriverType));
+380:         if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+381:     } else {
+382:         Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
+383:             DriverTypeName(useDriverType), (void*)useAdapter, Flags);
+384:     }
+385:     return hr;
+386: }
+387: 
+388: extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
+389:     IDXGIAdapter* pAdapter,
+390:     D3D_DRIVER_TYPE DriverType,
+391:     HMODULE Software,
+392:     UINT Flags,
+393:     const D3D_FEATURE_LEVEL* pFeatureLevels,
+394:     UINT FeatureLevels,
+395:     UINT SDKVersion,

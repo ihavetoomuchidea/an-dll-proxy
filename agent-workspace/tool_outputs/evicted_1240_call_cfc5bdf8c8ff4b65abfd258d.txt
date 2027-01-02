@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content 'C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_4344_20270102.log'
+'=== game Saved\Logs automation? or crash dumps? ==='
+$root='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'
+Get-ChildItem "$root\Saved\Crashes" -ErrorAction SilentlyContinue | Select -First 3 Name,LastWriteTime
+'=== Windows Event Log: app crashes around 11:57 ==='
+Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date '11:55'); EndTime=(Get-Date '12:05')} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'SilverPalace|d3d12' } | Select -First 5 | ForEach-Object { "$($_.TimeCreated) [$($_.ProviderName)]"; ($_.Message -split "`n" | Select -First 6) }` (exit 1, 3754ms) ---
+wCU5ke8nnA81e2fZAq7bdmf1wP6BHGlq8aItYXKKaDEZdzaRY4q4wvXIVt1zfda/0yycV/CX5R00ScuyHiLABkOGI5lOw+Re6ogFFStjksRrRhAWRXcJ3cQqMGhmKGS89pRsAMoEyConVkmjnpTUSqxaD51rdR6Mx9RyDDjqCWWVIKqkHqPae8xpD/IrSSxzeoG1aW0+1061+VUQbX22E8/CJG2522e2e8Q=
+wCU5ke8nnA81e2fZAq7bdmf1wP6BHGlq8aItYXKKaDEZdzaRY4q4wvXIVt11fda/0yycV/CX5R00ScuyHiLABkOGI5lOw+Re6ogFFStjksRrZhAWRXoJ3cQqMHNoJj2x8YF2Roc10hoSdV/mi4blc99ZE7FWE3+t+/lgDHGUFhOmH5u6LZj7c80/LOkXTTNORbeAWUg603uwyWg/Z1akOv3sI2ai6GSrO69+Y3OuLoVax9EQm4ENoUMLZfJmfBTj1+XCfIV8qikHwNPdq7qF9BO8Yg==
+wCU5ke8nnA81e2fZAq7bdmf1wP6BHGlq8aItYXKKaDEZdzaRY4q4xfbIVtl1fda/0yycV/CX5R00ScuyHiLABkOYLI1Pw+Re6ogFFStjksRrZhAWRXcJ3cQqMGpmO2m57YszRMgwmwITalTm39eoZdMUE71eXTaS0KozKRXfJl3SYYjyHqPZYM94GOEWCAZ7dYGaaWIMyEenwHsMY3akLPbDKna+zGChK4l+UE3+bOsoztEQho0WzyxXNd1efy793OD0ZYVgnDANxu2epL2LtFvmByt0z/0=
+wCU5ke8nnA81e2fZAq7bdmf1wP6BHGlq8aItYXKKaDEZdzaRY4q4xfbIVtl1fda/0yycV/CX5R00SZnnV3z2SneoCrpzsL11191cRG02rPYsUhYFEWAX2tU7dGt+IXOFv70fbq4Ir0w3bF2hiZWoZZdBAqFYXjHcw+JmHVM=
+=== game Saved\Logs automation? or crash dumps? ===
+
+Name                                               LastWriteTime      
+----                                               -------------      
+UECC-Windows-0271F32F4AFD201F254E3FB70C5FB7E7_0000 1/2/2027 2:27:20 AM
+UECC-Windows-097E6EE54B42B013B963119487663921_0000 1/2/2027 2:22:28 AM
+UECC-Windows-1A36C97C41B20433CF53B78AB4D39E3D_0000 1/2/2027 2:22:20 AM
+=== Windows Event Log: app crashes around 11:57 ===
+
+
+

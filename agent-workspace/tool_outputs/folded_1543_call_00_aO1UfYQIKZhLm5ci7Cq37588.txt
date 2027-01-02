@@ -1,0 +1,50 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+$lines = Get-Content "$g\d3d12_proxy.log"
+'=== last run: feature queries (non-FORMAT_SUPPORT) ==='
+$m=@(); for($i=0;$i -lt $lines.Count;$i++){ if($lines[$i] -match 'D3D12CreateDevice called'){ $m+=$i } }
+$from = if($m.Count -ge 2){ $m[-2] } else { 0 }
+$lines[$from..($lines.Count-1)] | Where-Object { $_ -match 'CheckFeatureSupport|SHADER_MODEL|HighestShaderModel|out:|OPTIONS' } | Where-Object { $_ -notmatch 'FORMAT_SUPPORT' } | Select -Last 40` (exit 0, 4753ms) ---
+=== last run: feature queries (non-FORMAT_SUPPORT) ===
+[14:19:42.144][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.145][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.147][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.149][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.149][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.151][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.151][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.153][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.153][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.155][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.157][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.157][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.159][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.161][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.161][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.163][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.163][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.165][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.167][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.167][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.690][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.690][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.692][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.694][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.694][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.696][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.698][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.698][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.700][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.700][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.702][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.704][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.706][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.708][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.767][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.769][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.795][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.821][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.823][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+[14:19:42.915][tid 3488] CheckFeatureSupport(D3D12_OPTIONS2, size=8) -> hr=0x00000000
+

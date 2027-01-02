@@ -1,0 +1,12 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+LoadLibraryExW -> 0x7FFB23D10000 lasterr=203
+D3D11CreateDevice -> 0x7FFB23D11C80
+
+LOCALAPPDATA log now:
+
+Friday, January 1, 2027 10:17:36 PM
+[22:17:36.204]   created: device=000001A7DD566EC0 context=000001A7DD5DCD58 featureLevel=11_1 driverType=UNKNOWN
+[22:17:36.204] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+[22:17:36.204] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CheckFormatSupport, CheckFeatureSupport

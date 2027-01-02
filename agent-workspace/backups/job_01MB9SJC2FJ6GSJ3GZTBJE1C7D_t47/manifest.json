@@ -1,0 +1,11 @@
+{
+  "backup_id": "job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t47",
+  "created_paths": [],
+  "entries": [
+    {
+      "rel_path": "src/proxy_config.cpp",
+      "existed": true,
+      "backup_rel": "src/proxy_config.cpp"
+    }
+  ]
+}

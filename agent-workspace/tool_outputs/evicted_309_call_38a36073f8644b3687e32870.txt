@@ -1,0 +1,11 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+CreateTexture2D hr=0x80070057 tex=0x0
+
+[00:12:26.120]     requested feature levels: [11_1]
+[00:12:26.152]   D3D11CreateDevice -> hr=0x00000000
+[00:12:26.152]   created: device=0000028FAAE2DE10 context=0000028FAAE55D48 featureLevel=11_1 driverType=HARDWARE
+[00:12:26.153] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+[00:12:26.153] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport
+[00:12:26.153] CreateTexture2D FAILED hr=0x80070057 64x64 fmt=91 bind=0x2C samples=1

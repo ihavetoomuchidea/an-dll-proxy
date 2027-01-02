@@ -1,0 +1,55 @@
+#pragma once
+#include <windows.h>
+#include <d3d12.h>
+#include <d3dcommon.h>
+
+// Runtime configuration loaded from d3d12_proxy.ini (next to the proxy DLL).
+// Goals:
+//   1. Let the user bisect which clamp breaks a specific game WITHOUT rebuilding.
+//   2. Make every decision the proxy takes observable in d3d12_proxy.log.
+struct ProxyConfig {
+    // 0 = errors only, 1 = normal (default), 2 = verbose (every query + raw struct dumps)
+    int logLevel = 1;
+
+    // ---- capability clamps (CheckFeatureSupport) ----
+    bool clampFeatureLevel = true;
+    bool clampShaderModel = true;
+    bool clampOptions = true;
+
+    D3D_FEATURE_LEVEL maxFeatureLevel = D3D_FEATURE_LEVEL_11_1;
+    D3D_SHADER_MODEL maxShaderModel = D3D_SHADER_MODEL_5_1;
+
+    // ---- unsupported feature policy ----
+    // zeroUnknownFeatures: feature the real driver rejects gets a zeroed struct + S_OK
+    //                      (keeps old behaviour: game sees "capability = none").
+    // failUnknownFeatures: same case returns the real failure HRESULT instead.
+    // Exactly one of these should be true; if both false the real hr passes through.
+    bool zeroUnknownFeatures = true;
+    bool failUnknownFeatures = false;
+
+    // ---- device creation ----
+    // forceDeviceCreateLevel: ignore what the game asked for and create at deviceCreateLevel.
+    // downgradeReportSuccess: when the real device could only be created at a lower level,
+    //                         still return S_OK (old behaviour) instead of E_INVALIDARG.
+    bool forceDeviceCreateLevel = false;
+    D3D_FEATURE_LEVEL deviceCreateLevel = D3D_FEATURE_LEVEL_11_1;
+    bool downgradeReportSuccess = true;
+
+    // ---- extra diagnostics ----
+    bool logFormatSupport = false;  // log every FORMAT_SUPPORT probe (noisy, useful for UAV issues)
+    bool logAllQueries = false;     // log queries that are handled by passthrough
+
+    // Path the config was loaded from (empty if defaults are in use).
+    wchar_t sourcePath[MAX_PATH] = {};
+    bool loadedFromFile = false;
+};
+
+// Set once in DllMain so the config loader can locate the ini next to the proxy DLL.
+void ProxyConfigSetModule(HMODULE self);
+
+// Loads (or reloads) the config. Safe to call multiple times; the file is cached.
+const ProxyConfig& Cfg();
+
+// Parses "11_1" / "12_0" style strings; returns fallback when unparsable.
+D3D_FEATURE_LEVEL ParseFeatureLevel(const wchar_t* s, D3D_FEATURE_LEVEL fallback);
+D3D_SHADER_MODEL ParseShaderModel(const wchar_t* s, D3D_SHADER_MODEL fallback);

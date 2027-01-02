@@ -1,0 +1,8 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Select-String -Path 'c:\Users\SnyX\Downloads\dllproxy\samples\dx12_probe.cpp' -Pattern 'levels\[\]' | ForEach-Object Line; '=== d3d12 FL section ==='
+Select-String -Path 'c:\Users\SnyX\Downloads\dllproxy\samples\dx12_probe.cpp' -Pattern 'for \(D3D_FEATURE_LEVEL fl : levels\)|D3D_FEATURE_LEVEL_12_1|D3D_FEATURE_LEVEL_12_2' | ForEach-Object { "$($_.LineNumber): $($_.Line.Trim())" }` (exit 0, 3665ms) ---
+    const D3D_FEATURE_LEVEL levels[] = { D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
+    const D3D_FEATURE_LEVEL levels[] = { D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
+=== d3d12 FL section ===
+

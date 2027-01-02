@@ -1,0 +1,47 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897719948_325.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   5d865f8..5e1e27d  main -> main
+
+head=5e1e27d
+BUILD: completed/success run=53244222442
+exit=2
+
+=== D3D12 full feature ladder ===
+PASS OPTIONS                                    hr=0x00000000 
+PASS OPTIONS1                                   hr=0x00000000 
+PASS OPTIONS2                                   hr=0x00000000 
+PASS OPTIONS3                                   hr=0x00000000 
+PASS OPTIONS4                                   hr=0x00000000 
+PASS OPTIONS5                                   hr=0x00000000 
+PASS OPTIONS6                                   hr=0x00000000 
+PASS OPTIONS7                                   hr=0x00000000 
+PASS ARCHITECTURE                               hr=0x00000000 
+PASS ARCHITECTURE1                              hr=0x00000000 
+PASS PROTECTED_RES                              hr=0x00000000 
+
+=== ID3D12Device QI ladder ===
+FAIL d3d12.qi.Device1                           hr=0x80004002
+FAIL d3d12.qi.Device2                           hr=0x80004002
+FAIL d3d12.qi.Device3                           hr=0x80004002
+FAIL d3d12.qi.Device4                           hr=0x80004002
+FAIL d3d12.qi.Device5                           hr=0x80004002
+FAIL d3d12.qi.Device6                           hr=0x80004002
+FAIL d3d12.qi.Device7                           hr=0x80004002
+FAIL d3d12.qi.Device8                           hr=0x80004002
+FAIL d3d12.qi.Device9                           hr=0x80004002
+FAIL d3d12.qi.Device10                          hr=0x80004002
+FAIL d3d12.qi.Device11                          hr=0x80004002
+
+=== D3D12 descriptors + fence + cmd ===
+PASS d3d12.heap.cbuvsrvuav                      hr=0x00000000
+PASS d3d12.incrementsize.cbuvsrvuav             hr=0x00000000 inc=64
+FAIL d3d12.heap.rtv                             hr=0x80070057
+done: 47 pass, 16 fail

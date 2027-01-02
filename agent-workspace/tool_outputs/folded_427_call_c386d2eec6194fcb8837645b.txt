@@ -1,0 +1,51 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'kSlotCreateBuffer = ' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    29: // vtable layout, relative to IUnknown (0 = QueryInterface, 1 = AddRef, 2 = Release)
+    30: // ---------------------------------------------------------------------------
+    31: enum : int {
+  32: kSlotCreateBuffer = 3,
+    33: kSlotCreateTexture1D = 4,
+    34: kSlotCreateTexture2D = 5,
+    35: kSlotCreateTexture3D = 6,
+
+--- GREP 'kSlotCreateTexture2D = ' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    31: enum : int {
+    32: kSlotCreateBuffer = 3,
+    33: kSlotCreateTexture1D = 4,
+  34: kSlotCreateTexture2D = 5,
+    35: kSlotCreateTexture3D = 6,
+    36: kSlotCreateShaderResourceView = 7,
+    37: kSlotCreateUnorderedAccessView = 8,
+
+--- GREP 'kSlotCreateUnorderedAccessView = ' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    34: kSlotCreateTexture2D = 5,
+    35: kSlotCreateTexture3D = 6,
+    36: kSlotCreateShaderResourceView = 7,
+  37: kSlotCreateUnorderedAccessView = 8,
+    38: kSlotCreateRenderTargetView = 9,
+    39: kSlotCheckFormatSupport = 29,
+    40: kSlotCheckFeatureSupport = 33,
+
+--- GREP 'kSlotCreateShaderResourceView = ' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    33: kSlotCreateTexture1D = 4,
+    34: kSlotCreateTexture2D = 5,
+    35: kSlotCreateTexture3D = 6,
+  36: kSlotCreateShaderResourceView = 7,
+    37: kSlotCreateUnorderedAccessView = 8,
+    38: kSlotCreateRenderTargetView = 9,
+    39: kSlotCheckFormatSupport = 29,
+
+--- GREP 'kSlotCheckFormatSupport = ' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    36: kSlotCreateShaderResourceView = 7,
+    37: kSlotCreateUnorderedAccessView = 8,
+    38: kSlotCreateRenderTargetView = 9,
+  39: kSlotCheckFormatSupport = 29,
+    40: kSlotCheckFeatureSupport = 33,
+    41: // Only the highest slot actually written matters. Slots 0..33 are used above; the range
+    42: // below covers exactly what we touch. No assumption is made about the real vtable length.

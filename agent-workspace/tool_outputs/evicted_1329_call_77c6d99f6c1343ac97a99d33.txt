@@ -1,0 +1,84 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content 'c:\Users\SnyX\Downloads\dllproxy\samples\spin_cube.cpp' | Select -Skip 340 -First 80` (exit 0, 3623ms) ---
+
+        // Constant buffer (256-byte aligned)
+        const UINT cbSize = (sizeof(XMFLOAT4X4) + 255) & ~255u;
+        D3D12_RESOURCE_DESC cbDesc = bufDesc;
+        cbDesc.Width = cbSize;
+        ComPtr<ID3D12Resource> constantBuffer;
+        ThrowIfFailed(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &cbDesc,
+            D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&constantBuffer)), "CreateCommittedResource CB");
+        UINT8* cbMapped = nullptr;
+        ThrowIfFailed(constantBuffer->Map(0, &readRange, reinterpret_cast<void**>(&cbMapped)), "Map CB");
+
+        // Sync objects
+        ComPtr<ID3D12Fence> fence;
+        ThrowIfFailed(device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence)), "CreateFence");
+        UINT64 fenceValue = 1;
+        HANDLE fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+
+        // Main loop
+        MSG msg = {};
+        float angle = 0.0f;
+        while (msg.message != WM_QUIT) {
+            if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                TranslateMessage(&msg);
+                DispatchMessage(&msg);
+                continue;
+            }
+
+            // Update
+            angle += 0.01f;
+            XMMATRIX world = XMMatrixRotationY(angle) * XMMatrixRotationX(angle * 0.7f);
+            XMVECTOR eye = XMVectorSet(0.0f, 1.5f, -4.0f, 0.0f);
+            XMVECTOR at = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+            XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+            XMMATRIX view = XMMatrixLookAtLH(eye, at, up);
+            XMMATRIX proj = XMMatrixPerspectiveFovLH(XM_PIDIV4, (float)kWidth / (float)kHeight, 0.1f, 100.0f);
+            XMMATRIX mvp = XMMatrixTranspose(world * view * proj); // HLSL default column-major in mul; transpose for row-major storage
+            XMFLOAT4X4 mvpF;
+            XMStoreFloat4x4(&mvpF, mvp);
+            memcpy(cbMapped, &mvpF, sizeof(mvpF));
+
+            // Render
+            ThrowIfFailed(allocator->Reset(), "Allocator Reset");
+            ThrowIfFailed(cmdList->Reset(allocator.Get(), pso.Get()), "CmdList Reset");
+
+            D3D12_RESOURCE_BARRIER barrier = {};
+            barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+            barrier.Transition.pResource = renderTargets[frameIndex].Get();
+            barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+            barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+            barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+            cmdList->ResourceBarrier(1, &barrier);
+
+            D3D12_CPU_DESCRIPTOR_HANDLE rtv = rtvHeap->GetCPUDescriptorHandleForHeapStart();
+            rtv.ptr += (SIZE_T)frameIndex * rtvStride;
+            const float clearColor[] = { 0.05f, 0.05f, 0.1f, 1.0f };
+            cmdList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
+
+            cmdList->SetGraphicsRootSignature(rootSig.Get());
+            cmdList->SetGraphicsRootConstantBufferView(0, constantBuffer->GetGPUVirtualAddress());
+            D3D12_VIEWPORT vp = { 0.0f, 0.0f, (float)kWidth, (float)kHeight, 0.0f, 1.0f };
+            D3D12_RECT sc = { 0, 0, (LONG)kWidth, (LONG)kHeight };
+            cmdList->RSSetViewports(1, &vp);
+            cmdList->RSSetScissorRects(1, &sc);
+            cmdList->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+            cmdList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+            cmdList->IASetVertexBuffers(0, 1, &vbView);
+            cmdList->DrawInstanced(36, 1, 0, 0);
+
+            barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+            barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+            cmdList->ResourceBarrier(1, &barrier);
+
+            ThrowIfFailed(cmdList->Close(), "CmdList Close");
+            ID3D12CommandList* lists[] = { cmdList.Get() };
+            queue->ExecuteCommandLists(1, lists);
+
+            ThrowIfFailed(swapChain->Present(1, 0), "Present");
+
+            WaitForGpu(queue.Get(), fence.Get(), fenceValue, fenceEvent);
+            frameIndex = swapChain->GetCurrentBackBufferIndex();
+

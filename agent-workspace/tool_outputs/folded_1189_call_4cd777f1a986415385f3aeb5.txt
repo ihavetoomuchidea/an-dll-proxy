@@ -1,0 +1,43 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+[stderr]
+Add-Type : c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(9) : The best overloaded method match for 
+'VK3.ZeroMemory(System.IntPtr, System.UIntPtr)' has some invalid arguments
+c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(8) :   IntPtr ci = Marshal.AllocHGlobal(64);
+c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(9) : >>>   ZeroMemory(ci, 64);
+c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(10) :   Marshal.WriteInt32(ci, 0, 1);  // sType = 
+VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798901332257_365.ps1:32 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(9) : Argument 2: cannot convert from 'int' to 
+'System.UIntPtr'
+c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(8) :   IntPtr ci = Marshal.AllocHGlobal(64);
+c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(9) : >>>   ZeroMemory(ci, 64);
+c:\Users\SnyX\AppData\Local\Temp\og5jryjf.0.cs(10) :   Marshal.WriteInt32(ci, 0, 1);  // sType = 
+VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798901332257_365.ps1:32 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : Cannot add type. Compilation errors occurred.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798901332257_365.ps1:32 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Add-Type], InvalidOperationException
+    + FullyQualifiedErrorId : COMPILER_ERRORS,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Unable to find type [VK3].
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798901332257_365.ps1:33 char:1
++ [VK3]::Go()
++ ~~~~~
+    + CategoryInfo          : InvalidOperation: (VK3:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound

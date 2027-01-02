@@ -1,0 +1,36 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$test = "$env:USERPROFILE\Desktop\dllproxy-test"
+'=== dxgi log now (full) ==='
+Get-Content "$test\dx11_sampler_dxgi.log" -ErrorAction SilentlyContinue
+'=== sampler log exists? ==='
+Get-Item "$test\dx11_sampler.log" -ErrorAction SilentlyContinue | Select Length
+'=== dxvk d3d11 logs to its own file? list all logs ==='
+Get-ChildItem $test -Filter '*.log' | Select Name,Length,LastWriteTime` (exit 0, 3695ms) ---
+=== dxgi log now (full) ===
+info:  Game: dx11_sampler.exe
+info:  DXVK: 3.2.1
+info:  Build: x86_64 gcc 16.2.0
+info:  Vulkan: Found vkGetInstanceProcAddr in vulkan-1.dll @ 0x7ffb0f53fa10
+info:  Extension providers:
+info:    Platform WSI
+info:    OpenVR
+info:  OpenVR: could not open registry key, status 2
+info:  OpenVR: Failed to locate module
+info:    OpenXR
+info:  Enabled instance extensions:
+info:    VK_KHR_get_surface_capabilities2
+info:    VK_KHR_surface
+info:    VK_KHR_win32_surface
+=== sampler log exists? ===
+
+Length
+------
+     0
+=== dxvk d3d11 logs to its own file? list all logs ===
+     0
+   477
+ 14497
+
+
+

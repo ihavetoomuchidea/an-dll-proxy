@@ -1,0 +1,79 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/extra_thunks.asm (lines 1..76; 76 lines) ---
+1: ; Universal ABI-agnostic forwarders for extra system d3d12.dll exports.
+2: ; Each thunk tail-jumps straight to the resolved function in the real DLL,
+3: ; so registers, stack and floating-point arguments are untouched.
+4: 
+5: EXTERN g_pfnD3D12CoreCreateLayeredDevice:QWORD
+6: EXTERN g_pfnD3D12CoreGetLayeredDeviceSize:QWORD
+7: EXTERN g_pfnD3D12CoreRegisterLayers:QWORD
+8: EXTERN g_pfnD3D12DeviceRemovedExtendedData:QWORD
+9: EXTERN g_pfnD3D12PIXEventsReplaceBlock:QWORD
+10: EXTERN g_pfnD3D12PIXGetThreadInfo:QWORD
+11: EXTERN g_pfnD3D12PIXNotifyWakeFromFenceSignal:QWORD
+12: EXTERN g_pfnD3D12PIXReportCounter:QWORD
+13: EXTERN g_pfnGetBehaviorValue:QWORD
+14: EXTERN g_pfnSetAppCompatStringPointer:QWORD
+15: 
+16: PUBLIC NullStub
+17: PUBLIC Thunk_D3D12CoreCreateLayeredDevice
+18: PUBLIC Thunk_D3D12CoreGetLayeredDeviceSize
+19: PUBLIC Thunk_D3D12CoreRegisterLayers
+20: PUBLIC Thunk_D3D12DeviceRemovedExtendedData
+21: PUBLIC Thunk_D3D12PIXEventsReplaceBlock
+22: PUBLIC Thunk_D3D12PIXGetThreadInfo
+23: PUBLIC Thunk_D3D12PIXNotifyWakeFromFenceSignal
+24: PUBLIC Thunk_D3D12PIXReportCounter
+25: PUBLIC Thunk_GetBehaviorValue
+26: PUBLIC Thunk_SetAppCompatStringPointer
+27: 
+28: .CODE
+29: 
+30: NullStub PROC
+31:     mov eax, 80004001h          ; E_NOTIMPL
+32:     ret
+33: NullStub ENDP
+34: 
+35: Thunk_D3D12CoreCreateLayeredDevice PROC
+36:     jmp qword ptr [g_pfnD3D12CoreCreateLayeredDevice]
+37: Thunk_D3D12CoreCreateLayeredDevice ENDP
+38: 
+39: Thunk_D3D12CoreGetLayeredDeviceSize PROC
+40:     jmp qword ptr [g_pfnD3D12CoreGetLayeredDeviceSize]
+41: Thunk_D3D12CoreGetLayeredDeviceSize ENDP
+42: 
+43: Thunk_D3D12CoreRegisterLayers PROC
+44:     jmp qword ptr [g_pfnD3D12CoreRegisterLayers]
+45: Thunk_D3D12CoreRegisterLayers ENDP
+46: 
+47: Thunk_D3D12DeviceRemovedExtendedData PROC
+48:     jmp qword ptr [g_pfnD3D12DeviceRemovedExtendedData]
+49: Thunk_D3D12DeviceRemovedExtendedData ENDP
+50: 
+51: Thunk_D3D12PIXEventsReplaceBlock PROC
+52:     jmp qword ptr [g_pfnD3D12PIXEventsReplaceBlock]
+53: Thunk_D3D12PIXEventsReplaceBlock ENDP
+54: 
+55: Thunk_D3D12PIXGetThreadInfo PROC
+56:     jmp qword ptr [g_pfnD3D12PIXGetThreadInfo]
+57: Thunk_D3D12PIXGetThreadInfo ENDP
+58: 
+59: Thunk_D3D12PIXNotifyWakeFromFenceSignal PROC
+60:     jmp qword ptr [g_pfnD3D12PIXNotifyWakeFromFenceSignal]
+61: Thunk_D3D12PIXNotifyWakeFromFenceSignal ENDP
+62: 
+63: Thunk_D3D12PIXReportCounter PROC
+64:     jmp qword ptr [g_pfnD3D12PIXReportCounter]
+65: Thunk_D3D12PIXReportCounter ENDP
+66: 
+67: Thunk_GetBehaviorValue PROC
+68:     jmp qword ptr [g_pfnGetBehaviorValue]
+69: Thunk_GetBehaviorValue ENDP
+70: 
+71: Thunk_SetAppCompatStringPointer PROC
+72:     jmp qword ptr [g_pfnSetAppCompatStringPointer]
+73: Thunk_SetAppCompatStringPointer ENDP
+74: 
+75: END
+76: 

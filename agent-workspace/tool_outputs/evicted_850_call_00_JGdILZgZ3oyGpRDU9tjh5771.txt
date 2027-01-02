@@ -1,0 +1,11 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== log 3640 lines between 02:42:32 and 02:42:41 (non-FIX) ==='
+Get-Content "$g\d3d11_proxy-3640.log" | Where-Object { $_ -match '^\[02:42:(3[2-9]|4[01])\.' } | Where-Object { $_ -notmatch 'CreateBuffer FIX' } | Select -First 60` (exit 0, 4404ms) ---
+=== log 3640 lines between 02:42:32 and 02:42:41 (non-FIX) ===
+[02:42:40.889] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[02:42:40.890] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[02:42:40.891] CreateShaderResourceView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[02:42:40.902] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+

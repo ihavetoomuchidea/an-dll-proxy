@@ -1,0 +1,31 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src/dllmain.cpp': expected lines not found:
+        return m_real->SetVideoMemoryReservation(node, segment, reservation);
+    }
+
+private:
+--- ACTUAL DISK LINES AROUND L496 (use these exact lines to retry apply_patch without extra read_file) ---
+484:         UINT64 reservation) override {
+485:         // Clamp to at most half of the current budget: WARP reserves whole-system memory,
+486:         // and full reservation is what makes the driver return E_INVALIDARG.
+487:         DXGI_QUERY_VIDEO_MEMORY_INFO info = {};
+488:         if (SUCCEEDED(m_real->QueryVideoMemoryInfo(node, segment, &info)) && info.Budget > 0) {
+489:             const UINT64 capped = info.Budget / 2;
+490:             if (reservation > capped) {
+491:                 Log("  adapter: clamping SetVideoMemoryReservation %llu -> %llu (WARP cap)",
+492:                     (unsigned long long)reservation, (unsigned long long)capped);
+493:                 reservation = capped;
+494:             }
+495:         }
+496:         return m_real->SetVideoMemoryReservation(node, segment, reservation);
+497:     }
+498: private:
+499:     IDXGIAdapter3* m_real = nullptr;
+500:     std::atomic<ULONG> m_refs{1};
+501: };
+502: 
+503: extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
+504:     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
+505: {
+506:     EnsureInit();
+507:     const ProxyConfig& cfg = Cfg();
+508:     const D3D_FEATURE_LEVEL requestedFL = MinimumFeatureLevel;

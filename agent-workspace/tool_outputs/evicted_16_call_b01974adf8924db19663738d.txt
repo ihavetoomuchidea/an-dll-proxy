@@ -1,0 +1,13 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content "$env:LOCALAPPDATA\d3d11_proxy_crash\d3d11_proxy-7968.log"` (exit 1, 4438ms) ---
+Get-Content : Cannot find path 'C:\Users\SnyX\AppData\Local\d3d11_proxy_crash\d3d11_proxy-7968.log' because it does 
+not exist.
+At line:1 char:115
++ ... ew($false); Get-Content "$env:LOCALAPPDATA\d3d11_proxy_crash\d3d11_pr ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\SnyX\A..._proxy-7968.log:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+

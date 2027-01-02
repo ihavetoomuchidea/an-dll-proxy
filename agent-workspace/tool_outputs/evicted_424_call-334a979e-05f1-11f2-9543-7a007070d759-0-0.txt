@@ -1,0 +1,20 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+[21:39:43.852] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+[21:39:43.852] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[21:39:43.852] CONFIG: no ini found next to proxy (using built-in defaults)
+[21:39:43.858] CONFIG: wrote default ini -> C:\Users\SnyX\AppData\Local\Temp\uavtest\d3d11_proxy.ini
+[21:39:43.858] CONFIG: LogLevel=1 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[21:39:43.858] === D3D11CreateDevice ===
+[21:39:43.858]   args: adapter=0000000000000000 driverType=HARDWARE(0x1) flags=0x20
+[21:39:43.860]     flag: BGRA_SUPPORT
+[21:39:43.860]     requested feature levels: [11_1,11_0]
+[21:39:43.869]   D3D11CreateDevice -> hr=0x00000000
+[21:39:43.869]   created: device=000001C1E3C06740 context=000001C1E3C07AC8 featureLevel=11_1
+[21:39:43.869] hook: replacement ID3D11Device vtable built (orig=00007FFB3C039148 ours=000001C1E3B50CB0)
+[21:39:43.869] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CheckFormatSupport, CheckFeatureSupport
+[21:39:43.869] hook: device 000001C1E3C06740 switched to intercepting vtable
+[21:39:43.869] CreateBuffer FIX: StructureByteStride 0 -> 4, added ALLOW_RAW_VIEWS (ByteWidth=4096)
+[21:39:43.869] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4096 stride=4)
+[21:39:43.869] CreateBuffer FAILED hr=0x80070057 ByteWidth=4096 Usage=DEFAULT BindFlags=0x8(SRV) MiscFlags=0x40(STRUCTURED) stride=0

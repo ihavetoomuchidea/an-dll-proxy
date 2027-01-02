@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- FILE: C:/Users/SnyX/Downloads/d3d12-proxy-x64/d3d12_proxy.log (lines 1..20; 20 lines) ---
+1: [20:07:19.989][tid 6932] Proxy self path: C:\Users\SnyX\Downloads\d3d12-proxy-x64\d3d12.dll (isD3D12=1 isCore=0)
+2: [20:07:19.991][tid 6932] Loaded real DLL: C:\Windows\system32\d3d12.dll
+3: [20:07:19.991][tid 6932] Exports: CreateDevice=00007FFB382C6B50 GetDebugInterface=00007FFB382CF370 GetInterface=00007FFB382CF3A0 SerializeRS=00007FFB382C9410 SerializeVRS=00007FFB382CF440 RSDeser=00007FFB382CF1C0 VRSDeser=00007FFB382CF250 EnableExp=00007FFB382CF2E0
+4: [20:07:19.991][tid 6932] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=0000000000000000
+5: [20:07:20.030][tid 6932]   real D3D12CreateDevice(req=11_0) -> 0x00000001
+6: [20:07:20.030][tid 6932] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=00000019ACCFEFE0
+7: [20:07:20.054][tid 6932]   real D3D12CreateDevice(req=11_0) -> 0x00000000
+8: [20:07:20.056][tid 6932] Hooked ID3D12Device::CheckFeatureSupport at slot 00007FFB0BA870E0 (orig=00007FFB0B86CE80)
+9: [20:07:20.056][tid 6932] CheckFeatureSupport(FEATURE_LEVELS, size=24) -> hr=0x00000000
+10: [20:07:20.056][tid 6932] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+11: [20:07:20.056][tid 6932] CheckFeatureSupport(D3D12_OPTIONS, size=60) -> hr=0x00000000
+12: [20:07:20.058][tid 6932]   clamp ResourceHeapTier: 2 -> 1
+13: [20:07:20.069][tid 6932] CheckFeatureSupport(FORMAT_SUPPORT, size=12) -> hr=0x00000000
+14: [20:07:20.069][tid 6932]   unknown feature 3 (FORMAT_SUPPORT) -> left as-is
+15: [20:07:20.069][tid 6932] CheckFeatureSupport(FORMAT_SUPPORT, size=12) -> hr=0x00000000
+16: [20:07:20.069][tid 6932]   unknown feature 3 (FORMAT_SUPPORT) -> left as-is
+17: [20:07:20.074][tid 6932] CheckFeatureSupport(FORMAT_SUPPORT, size=12) -> hr=0x00000000
+18: [20:07:20.074][tid 6932]   unknown feature 3 (FORMAT_SUPPORT) -> left as-is
+19: [20:07:20.074][tid 6932] CheckFeatureSupport(FORMAT_SUPPORT, size=12) -> hr=0x00000000
+20: [20:07:20.076][tid 6932]   unknown feature 3 (FORMAT_SUPPORT) -> left as-is

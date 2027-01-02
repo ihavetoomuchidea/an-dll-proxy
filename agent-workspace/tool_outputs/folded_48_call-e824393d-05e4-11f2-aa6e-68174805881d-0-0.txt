@@ -1,0 +1,373 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/device_hook.cpp (lines 1..200 of 462; 20.7 KB — auto-skeleton attached for lines 201..462) ---
+1: #define WIN32_LEAN_AND_MEAN
+2: #include <windows.h>
+3: #include <d3d12.h>
+4: #include <d3dcommon.h>
+5: #include <mutex>
+6: #include <cstring>
+7: #include <cstdint>
+8: #include <cstddef>
+9: 
+10: #include "device_hook.h"
+11: 
+12: // logging from dllmain.cpp
+13: void Log(const char* fmt, ...);
+14: const char* FeatureName(D3D12_FEATURE f);
+15: const char* FLName(D3D_FEATURE_LEVEL fl);
+16: 
+17: // Typedef for ID3D12Device::CheckFeatureSupport
+18: // (thiscall-like on MSVC x64 is just normal calling convention; first arg is this)
+19: typedef HRESULT(STDMETHODCALLTYPE* PFN_CheckFeatureSupport)(ID3D12Device* self, D3D12_FEATURE Feature, void* pFeatureSupportData, UINT FeatureSupportDataSize);
+20: 
+21: static std::mutex g_hookMutex;
+22: static PFN_CheckFeatureSupport g_originalCheckFeatureSupport = nullptr;
+23: static void** g_patchedSlot = nullptr;
+24: static void* g_patchedOriginalValue = nullptr;
+25: 
+26: static const D3D_FEATURE_LEVEL kMaxFeatureLevel = D3D_FEATURE_LEVEL_11_1;
+27: static const D3D_SHADER_MODEL kMaxShaderModel = D3D_SHADER_MODEL_5_1;
+28: 
+29: static D3D_FEATURE_LEVEL ClampFeatureLevel(D3D_FEATURE_LEVEL fl) {
+30:     // Anything above 11_1 is clamped down to 11_1.
+31:     // Numeric values: 11_0=0xb000, 11_1=0xb100, 12_0=0xc000, 12_1=0xc100, 12_2=0xc200
+32:     if (fl > kMaxFeatureLevel) return kMaxFeatureLevel;
+33:     return fl;
+34: }
+35: 
+36: static D3D_SHADER_MODEL ClampShaderModel(D3D_SHADER_MODEL sm) {
+37:     if (sm > kMaxShaderModel) return kMaxShaderModel;
+38:     return sm;
+39: }
+40: 
+41: // Helper to safely check field is in bounds
+42: static bool InBounds(UINT offset, UINT size, UINT dataSize) {
+43:     return (offset + size) <= dataSize;
+44: }
+45: 
+46: static void ClampOptions(void* p, UINT sz) {
+47:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS*>(p);
+48:     if (!o || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS)) {
+49:         // Some callers might pass smaller; still try to clamp what fits.
+50:         if (!o) return;
+51:     }
+52:     // Conservative clamps for FL 11_1.
+53:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, DoublePrecisionFloatShaderOps), sizeof(BOOL), sz))
+54:         o->DoublePrecisionFloatShaderOps = FALSE; // don't claim; safe
+55:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, OutputMergerLogicOp), sizeof(BOOL), sz))
+56:         o->OutputMergerLogicOp = FALSE;
+57:     // MinPrecisionSupport: keep as-is (0 is safe anyway)
+58:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, TiledResourcesTier), sizeof(D3D12_TILED_RESOURCES_TIER), sz)) {
+59:         // Tier 1 is broadly safe on FL11_1; clamp down to at most Tier 1.
+60:         if (o->TiledResourcesTier > D3D12_TILED_RESOURCES_TIER_1) {
+61:             Log("  clamp TiledResourcesTier: %d -> 1", (int)o->TiledResourcesTier);
+62:             o->TiledResourcesTier = D3D12_TILED_RESOURCES_TIER_1;
+63:         }
+64:     }
+65:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ResourceBindingTier), sizeof(D3D12_RESOURCE_BINDING_TIER), sz)) {
+66:         // Tier 1 is safest.
+67:         if (o->ResourceBindingTier > D3D12_RESOURCE_BINDING_TIER_1) {
+68:             Log("  clamp ResourceBindingTier: %d -> 1", (int)o->ResourceBindingTier);
+69:             o->ResourceBindingTier = D3D12_RESOURCE_BINDING_TIER_1;
+70:         }
+71:     }
+72:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, PSSpecifiedStencilRefSupported), sizeof(BOOL), sz))
+73:         o->PSSpecifiedStencilRefSupported = FALSE;
+74:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, TypedUAVLoadAdditionalFormats), sizeof(BOOL), sz))
+75:         o->TypedUAVLoadAdditionalFormats = FALSE;
+76:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ROVsSupported), sizeof(BOOL), sz))
+77:         o->ROVsSupported = FALSE;
+78:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ConservativeRasterizationTier), sizeof(D3D12_CONSERVATIVE_RASTERIZATION_TIER), sz)) {
+79:         if (o->ConservativeRasterizationTier > D3D12_CONSERVATIVE_RASTERIZATION_TIER_NOT_SUPPORTED) {
+80:             Log("  clamp ConservativeRasterizationTier: %d -> 0", (int)o->ConservativeRasterizationTier);
+81:             o->ConservativeRasterizationTier = D3D12_CONSERVATIVE_RASTERIZATION_TIER_NOT_SUPPORTED;
+82:         }
+83:     }
+84:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, MaxGPUVirtualAddressBitsPerResource), sizeof(UINT), sz)) {
+85:         // Keep as-is; lowering too much can be weird, but 40+ is fine.
+86:     }
+87:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, StandardSwizzle64KBSupported), sizeof(BOOL), sz))
+88:         o->StandardSwizzle64KBSupported = FALSE;
+89:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, CrossNodeSharingTier), sizeof(D3D12_CROSS_NODE_SHARING_TIER), sz)) {
+90:         if (o->CrossNodeSharingTier > D3D12_CROSS_NODE_SHARING_TIER_NOT_SUPPORTED) {
+91:             Log("  clamp CrossNodeSharingTier -> NOT_SUPPORTED");
+92:             o->CrossNodeSharingTier = D3D12_CROSS_NODE_SHARING_TIER_NOT_SUPPORTED;
+93:         }
+94:     }
+95:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, CrossAdapterRowMajorTextureSupported), sizeof(BOOL), sz))
+96:         o->CrossAdapterRowMajorTextureSupported = FALSE;
+97:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation), sizeof(BOOL), sz))
+98:         o->VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation = FALSE;
+99:     if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ResourceHeapTier), sizeof(D3D12_RESOURCE_HEAP_TIER), sz)) {
+100:         if (o->ResourceHeapTier > D3D12_RESOURCE_HEAP_TIER_1) {
+101:             Log("  clamp ResourceHeapTier: %d -> 1", (int)o->ResourceHeapTier);
+102:             o->ResourceHeapTier = D3D12_RESOURCE_HEAP_TIER_1;
+103:         }
+104:     }
+105: }
+106: 
+107: static void ClampOptions1(void* p, UINT sz) {
+108:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS1)) return;
+109:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS1*>(p);
+110:     o->WaveOps = FALSE;
+111:     o->WaveLaneCountMin = 0;
+112:     o->WaveLaneCountMax = 0;
+113:     o->TotalLaneCount = 0;
+114:     o->ExpandedComputeResourceStates = FALSE;
+115:     o->Int64ShaderOps = FALSE;
+116: }
+117: 
+118: static void ClampOptions2(void* p, UINT sz) {
+119:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS2)) return;
+120:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS2*>(p);
+121:     o->DepthBoundsTestSupported = FALSE;
+122:     o->ProgrammableSamplePositionsTier = D3D12_PROGRAMMABLE_SAMPLE_POSITIONS_TIER_NOT_SUPPORTED;
+123: }
+124: 
+125: static void ClampOptions3(void* p, UINT sz) {
+126:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS3)) return;
+127:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS3*>(p);
+128:     o->CopyQueueTimestampQueriesSupported = FALSE;
+129:     o->CastingFullyTypedFormatSupported = FALSE;
+130:     // WriteBufferImmediateSupportFlags: leave as-is (can be 0)
+131:     o->ViewInstancingTier = D3D12_VIEW_INSTANCING_TIER_NOT_SUPPORTED;
+132:     o->BarycentricsSupported = FALSE;
+133: }
+134: 
+135: static void ClampOptions4(void* p, UINT sz) {
+136:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS4)) return;
+137:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS4*>(p);
+138:     o->MSAA64KBAlignedTextureSupported = FALSE;
+139:     o->SharedResourceCompatibilityTier = D3D12_SHARED_RESOURCE_COMPATIBILITY_TIER_0;
+140:     o->Native16BitShaderOpsSupported = FALSE;
+141: }
+142: 
+143: static void ClampOptions5(void* p, UINT sz) {
+144:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS5)) return;
+145:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS5*>(p);
+146:     o->SRVOnlyTiledResourceTier3 = FALSE;
+147:     o->RenderPassesTier = D3D12_RENDER_PASS_TIER_0;
+148:     o->RaytracingTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
+149: }
+150: 
+151: static void ClampOptions6(void* p, UINT sz) {
+152:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS6)) return;
+153:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS6*>(p);
+154:     o->AdditionalShadingRatesSupported = FALSE;
+155:     o->PerPrimitiveShadingRateSupportedWithViewportIndexing = FALSE;
+156:     o->VariableShadingRateTier = D3D12_VARIABLE_SHADING_RATE_TIER_NOT_SUPPORTED;
+157:     o->ShadingRateImageTileSize = 0;
+158:     o->BackgroundProcessingSupported = FALSE;
+159: }
+160: 
+161: static void ClampOptions7(void* p, UINT sz) {
+162:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS7)) return;
+163:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS7*>(p);
+164:     o->MeshShaderTier = D3D12_MESH_SHADER_TIER_NOT_SUPPORTED;
+165:     o->SamplerFeedbackTier = D3D12_SAMPLER_FEEDBACK_TIER_NOT_SUPPORTED;
+166: }
+167: 
+168: #if defined(D3D12_FEATURE_D3D12_OPTIONS8)
+169: static void ClampOptions8(void* p, UINT sz) {
+170:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS8)) return;
+171:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS8*>(p);
+172:     o->UnalignedBlockTexturesSupported = FALSE;
+173: }
+174: #endif
+175: 
+176: #if defined(D3D12_FEATURE_D3D12_OPTIONS9)
+177: static void ClampOptions9(void* p, UINT sz) {
+178:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS9)) return;
+179:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS9*>(p);
+180:     o->MeshShaderPipelineStatsSupported = FALSE;
+181:     o->MeshShaderSupportsFullRangeRenderTargetArrayIndex = FALSE;
+182:     o->AtomicInt64OnTypedResourceSupported = FALSE;
+183:     o->AtomicInt64OnGroupSharedSupported = FALSE;
+184:     o->DerivativesInMeshAndAmplificationShadersSupported = FALSE;
+185:     o->WaveMMATier = D3D12_WAVE_MMA_TIER_NOT_SUPPORTED;
+186: }
+187: #endif
+188: 
+189: #if defined(D3D12_FEATURE_D3D12_OPTIONS10)
+190: static void ClampOptions10(void* p, UINT sz) {
+191:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS10)) return;
+192:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS10*>(p);
+193:     o->VariableRateShadingSumCombinerSupported = FALSE;
+194:     o->MeshShaderPerPrimitiveShadingRateSupported = FALSE;
+195: }
+196: #endif
+197: 
+198: #if defined(D3D12_FEATURE_D3D12_OPTIONS11)
+199: static void ClampOptions11(void* p, UINT sz) {
+200:     if (!p || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS11)) return;
+
+[STRUCTURAL SKELETON OF LINES 201..462 — call read_file(path="src/device_hook.cpp", start_line=..., end_line=...) or symbol="..."]
+  (no top-level symbols detected in lines 201..EOF)
+
+--- FILE: src/dllmain.cpp (lines 1..359; 359 lines) ---
+1: #define WIN32_LEAN_AND_MEAN
+2: #include <windows.h>
+3: #include <d3d12.h>
+4: #include <dxgi1_6.h>
+5: #include <cstdio>
+6: #include <cstdarg>
+7: #include <mutex>
+8: #include <cstring>
+9: 
+10: #include "device_hook.h"
+11: 
+12: #pragma comment(lib, "dxguid.lib")
+13: 
+14: static std::mutex g_logMutex;
+15: static wchar_t g_logPath[MAX_PATH] = {};
+16: static bool g_logReady = false;
+17: static HMODULE g_selfModule = nullptr;
+18: 
+19: static void InitLog() {
+20:     if (g_logReady) return;
+21:     // If module handle not known yet, try to get it.
+22:     if (!g_selfModule) return;
+23:     wchar_t path[MAX_PATH] = {};
+24:     DWORD n = GetModuleFileNameW(g_selfModule, path, MAX_PATH);
+25:     if (n == 0 || n >= MAX_PATH) return;
+26:     for (DWORD i = n; i > 0; --i) {
+27:         if (path[i - 1] == L'\\' || path[i - 1] == L'/') { path[i] = L'\0'; break; }
+28:         if (i == 1) path[0] = L'\0';
+29:     }
+30:     wcsncat_s(g_logPath, path, _TRUNCATE);
+31:     wcsncat_s(g_logPath, L"d3d12_proxy.log", _TRUNCATE);
+32:     g_logReady = true;
+33: }
+34: 
+35: void Log(const char* fmt, ...) {
+36:     if (!g_logReady) InitLog();
+37:     if (!g_logReady) return;
+38:     std::lock_guard<std::mutex> lock(g_logMutex);
+39:     FILE* f = nullptr;
+40:     _wfopen_s(&f, g_logPath, L"a");
+41:     if (!f) return;
+42:     SYSTEMTIME st{};
+43:     GetLocalTime(&st);
+44:     fprintf(f, "[%02u:%02u:%02u.%03u][tid %lu] ", st.wHour, st.wMinute, st.wSecond, st.wMilliseconds, G
+
+... [TRUNCATED read_file: total 29606 bytes saved to `agent-workspace/tool_outputs/call-e824393d-05e4-11f2-aa6e-68174805881d-0-0.txt`. Inspect sections with read_file if needed] ...
+
+42:     case D3D_FEATURE_LEVEL_12_2: return "12_2";
+243:     default: return "??";
+244:     }
+245: }
+246: 
+247: static void MaybeHookDevice(REFIID /*riid*/, void** ppDevice) {
+248:     if (!ppDevice || !*ppDevice) return;
+249:     // Always QI for ID3D12Device so we work regardless of which version IID was requested.
+250:     ID3D12Device* dev = nullptr;
+251:     if (SUCCEEDED(reinterpret_cast<IUnknown*>(*ppDevice)->QueryInterface(__uuidof(ID3D12Device), (void**)&dev)) && dev) {
+252:         InstallDeviceHook(dev);
+253:         dev->Release();
+254:     } else {
+255:         // Fallback: treat the returned pointer as a device.
+256:         InstallDeviceHook(reinterpret_cast<ID3D12Device*>(*ppDevice));
+257:     }
+258: }
+259: 
+260: extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
+261:     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
+262: {
+263:     EnsureInit();
+264:     Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p", FLName(MinimumFeatureLevel), (unsigned)MinimumFeatureLevel, ppDevice);
+265:     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
+266: 
+267:     HRESULT hr = g_real_D3D12CreateDevice(pAdapter, MinimumFeatureLevel, riid, ppDevice);
+268:     Log("  real D3D12CreateDevice(req=%s) -> 0x%08X", FLName(MinimumFeatureLevel), (unsigned)hr);
+269: 
+270:     if (FAILED(hr) && MinimumFeatureLevel > D3D_FEATURE_LEVEL_11_1) {
+271:         Log("  retrying with FL=11_1 fallback...");
+272:         HRESULT hr2 = g_real_D3D12CreateDevice(pAdapter, D3D_FEATURE_LEVEL_11_1, riid, ppDevice);
+273:         Log("  real D3D12CreateDevice(req=11_1) -> 0x%08X", (unsigned)hr2);
+274:         if (SUCCEEDED(hr2)) hr = hr2;
+275:     }
+276: 
+277:     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppDevice);
+278:     return hr;
+279: }
+280: 
+281: extern "C" HRESULT WINAPI Proxy_D3D12GetDebugInterface(REFIID riid, void** ppvDebug) {
+282:     EnsureInit(); Log("D3D12GetDebugInterface called");
+283:     if (!g_real_D3D12GetDebugInterface) return E_NOINTERFACE;
+284:     HRESULT hr = g_real_D3D12GetDebugInterface(riid, ppvDebug);
+285:     Log("  -> 0x%08X", (unsigned)hr); return hr;
+286: }
+287: 
+288: extern "C" HRESULT WINAPI Proxy_D3D12CreateRootSignatureDeserializer(
+289:     LPCVOID pSrcData, SIZE_T SrcDataSizeInBytes, REFIID pRootSignatureDeserializerInterface, void** ppRootSignatureDeserializer) {
+290:     EnsureInit(); if (!g_real_D3D12CreateRootSignatureDeserializer) return E_NOINTERFACE;
+291:     return g_real_D3D12CreateRootSignatureDeserializer(pSrcData, SrcDataSizeInBytes, pRootSignatureDeserializerInterface, ppRootSignatureDeserializer);
+292: }
+293: 
+294: extern "C" HRESULT WINAPI Proxy_D3D12SerializeRootSignature(
+295:     const D3D12_ROOT_SIGNATURE_DESC* pRootSignature, D3D_ROOT_SIGNATURE_VERSION Version, ID3DBlob** ppBlob, ID3DBlob** ppErrorBlob) {
+296:     EnsureInit(); if (!g_real_D3D12SerializeRootSignature) return E_NOINTERFACE;
+297:     return g_real_D3D12SerializeRootSignature(pRootSignature, Version, ppBlob, ppErrorBlob);
+298: }
+299: 
+300: extern "C" HRESULT WINAPI Proxy_D3D12SerializeVersionedRootSignature(
+301:     const D3D12_VERSIONED_ROOT_SIGNATURE_DESC* pRootSignature, ID3DBlob** ppBlob, ID3DBlob** ppErrorBlob) {
+302:     EnsureInit(); if (!g_real_D3D12SerializeVersionedRootSignature) return E_NOINTERFACE;
+303:     return g_real_D3D12SerializeVersionedRootSignature(pRootSignature, ppBlob, ppErrorBlob);
+304: }
+305: 
+306: extern "C" HRESULT WINAPI Proxy_D3D12GetInterface(REFCLSID rclsid, REFIID riid, void** ppvDebug) {
+307:     EnsureInit(); Log("D3D12GetInterface called");
+308:     if (!g_real_D3D12GetInterface) return E_NOINTERFACE;
+309:     HRESULT hr = g_real_D3D12GetInterface(rclsid, riid, ppvDebug);
+310:     Log("  -> 0x%08X", (unsigned)hr);
+311:     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppvDebug);
+312:     return hr;
+313: }
+314: 
+315: extern "C" HRESULT WINAPI Proxy_D3D12EnableExperimentalFeatures(
+316:     UINT NumFeatures, const IID* pIIDs, void* pConfigurationStructs, UINT* pConfigurationStructSizes) {
+317:     EnsureInit(); Log("D3D12EnableExperimentalFeatures called (NumFeatures=%u)", NumFeatures);
+318:     if (!g_real_D3D12EnableExperimentalFeatures) return E_NOINTERFACE;
+319:     HRESULT hr = g_real_D3D12EnableExperimentalFeatures(NumFeatures, pIIDs, pConfigurationStructs, pConfigurationStructSizes);
+320:     Log("  -> 0x%08X", (unsigned)hr); return hr;
+321: }
+322: 
+323: extern "C" HRESULT WINAPI Proxy_D3D12CreateVersionedRootSignatureDeserializer(
+324:     LPCVOID pSrcData, SIZE_T SrcDataSizeInBytes, REFIID pRootSignatureDeserializerInterface, void** ppRootSignatureDeserializer) {
+325:     EnsureInit();
+326:     if (!g_real_D3D12CreateVersionedRootSignatureDeserializer) return E_NOINTERFACE;
+327:     return g_real_D3D12CreateVersionedRootSignatureDeserializer(pSrcData, SrcDataSizeInBytes, pRootSignatureDeserializerInterface, ppRootSignatureDeserializer);
+328: }
+329: 
+330: // Agility SDK (D3D12Core.dll) exports this. When used as D3D12Core proxy, we must forward it.
+331: extern "C" UINT WINAPI Proxy_D3D12SDKVersion() {
+332:     EnsureInit();
+333:     if (!g_realD3D12) return 0;
+334:     typedef UINT(WINAPI* PFN)();
+335:     auto fn = (PFN)GetProcAddress(g_realD3D12, "D3D12SDKVersion");
+336:     if (!fn) {
+337:         Log("D3D12SDKVersion not found in real dll");
+338:         return 0;
+339:     }
+340:     UINT v = fn();
+341:     Log("D3D12SDKVersion -> %u", v);
+342:     return v;
+343: }
+344: 
+345: // Marker export so the launcher can verify it picked up our proxy DLL.
+346: extern "C" UINT WINAPI Proxy_D3D12ProxyVersion() {
+347:     return 1;
+348: }
+349: 
+350: BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID) {
+351:     if (fdwReason == DLL_PROCESS_ATTACH) {
+352:         g_selfModule = hinstDLL;
+353:         DisableThreadLibraryCalls(hinstDLL);
+354:         // Do NOT do file I/O here (loader lock). Logging will init lazily on first call.
+355:     } else if (fdwReason == DLL_PROCESS_DETACH) {
+356:         // Best-effort; avoid heavy work during detach.
+357:     }
+358:     return TRUE;
+359: }

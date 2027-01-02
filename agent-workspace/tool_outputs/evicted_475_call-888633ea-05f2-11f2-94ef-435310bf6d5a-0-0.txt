@@ -1,0 +1,16 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798850963217_98.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   8c3eee5..e9864c0  main -> main
+
+e9864c0
+[stderr]
+warning: in the working copy of 'tools/install-to-game.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tools/uninstall-from-game.ps1', LF will be replaced by CRLF the next time Git touches it

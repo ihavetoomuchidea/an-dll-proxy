@@ -1,0 +1,19 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+proxy_d3d11.cpp:217: D3D_DRIVER_TYPE DriverType,
+proxy_d3d11.cpp:240: if (cfg.forceWarp && DriverType == D3D_DRIVER_TYPE_HARDWARE) {
+proxy_d3d11.cpp:242: DriverType = D3D_DRIVER_TYPE_WARP;
+proxy_d3d11.cpp:275: D3D_DRIVER_TYPE DriverType,
+proxy_d3d11.cpp:307: if (cfg.forceWarp && DriverType == D3D_DRIVER_TYPE_HARDWARE) {
+proxy_d3d11.cpp:309: DriverType = D3D_DRIVER_TYPE_WARP;
+uav_hook.cpp:68: const char* DriverTypeName(D3D_DRIVER_TYPE t) {
+uav_hook.cpp:70: case D3D_DRIVER_TYPE_UNKNOWN: return "UNKNOWN";
+uav_hook.cpp:71: case D3D_DRIVER_TYPE_HARDWARE: return "HARDWARE";
+uav_hook.cpp:72: case D3D_DRIVER_TYPE_REFERENCE: return "REFERENCE";
+uav_hook.cpp:73: case D3D_DRIVER_TYPE_NULL: return "NULL";
+uav_hook.cpp:74: case D3D_DRIVER_TYPE_SOFTWARE: return "SOFTWARE/WARP";
+uav_hook.cpp:75: case D3D_DRIVER_TYPE_WARP: return "WARP";
+uav_hook.cpp:99: D3D_DRIVER_TYPE driverType,
+uav_hook.h:21: const char* DriverTypeName(D3D_DRIVER_TYPE t);
+uav_hook.h:25: D3D_DRIVER_TYPE driverType,

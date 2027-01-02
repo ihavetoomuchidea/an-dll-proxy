@@ -1,0 +1,14 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=1 ---
+[stderr]
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798852869538_146.ps1:43 char:39
++ "=== the game's exact case (BGRA) �?" expect UAV FAIL ==="
++                                       ~~~~~~
+Unexpected token 'expect' in expression or statement.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798852869538_146.ps1:50 char:36
++ "res27/views 87(BGRA on RGBA res): " + [FT]::Chain(27, 87, 87, 87)
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The string is missing the terminator: ".
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedToken

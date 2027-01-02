@@ -1,0 +1,44 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== d3d11 logs around 01:06 ==='
+Get-ChildItem $g -Filter 'd3d11_proxy-*.log' | Sort LastWriteTime -Desc | Select -First 3 Name,Length,LastWriteTime | Format-Table -AutoSize
+'=== crash log now? ==='
+Get-Content "$g\d3d11_proxy-crash.log" -ErrorAction SilentlyContinue | Select -First 12
+'=== ini of d3d11 ==='
+Get-Content "$g\d3d11_proxy.ini"` (exit 0, 4765ms) ---
+=== d3d11 logs around 01:06 ===
+
+Name                  Length LastWriteTime       
+----                  ------ -------------       
+d3d11_proxy-7044.log   52221 1/2/2027 1:07:00 AM 
+d3d11_proxy-crash.log   4291 1/2/2027 1:06:53 AM 
+d3d11_proxy-7840.log   52221 1/2/2027 12:59:19 AM
+
+
+=== crash log now? ===
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB01F7512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+access         : write at 0x0000000000000000
+thread id      : 6572
+trace seq      : 1427
+recent proxy calls (newest last, seq up to 1427):
+  1404 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1405 CreateBuffer ByteWidth=48 Usage=0 bind=0x9 misc=0x0 stride=0
+  1406 CreateBuffer ByteWidth=48 Usage=0 bind=0x9 misc=0x0 stride=0
+  1407 CreateBuffer ByteWidth=16 Usage=0 bind=0x9 misc=0x0 stride=0
+=== ini of d3d11 ===
+[d3d12_proxy]
+LogLevel=2
+ClampFeatureLevel=1
+MaxFeatureLevel=11_1
+D3D11InjectUavOnStructuredBuffers=1
+D3D11FixRawViewStride=1
+D3D11InjectUavOnTextures=0
+D3D11TranslateBgraUav=1
+D3D11DisableVtableHook=0
+LogFormatSupport=0
+ForceWARP=0
+

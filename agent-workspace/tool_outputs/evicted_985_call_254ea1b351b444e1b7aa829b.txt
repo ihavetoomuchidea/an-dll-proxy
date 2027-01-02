@@ -1,0 +1,22 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897273034_319.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   519de0e..b5a882a  main -> main
+
+head=b5a882a
+BUILD: completed/failure run=53243473497
+2027-01-02T03:41:52.0255089Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(271,32): error C2001: newline in string literal [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:41:52.0330979Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(271,32): error C2143: syntax error: missing ';' before 'constant' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:41:52.0477047Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(271,13): error C2182: 'ProbeD3D11Swapchain': this use of 'void' is not valid [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:41:52.0748019Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(271,32): error C2059: syntax error: 'constant' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:41:52.0758113Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(275,5): error C3927: '->': trailing return type is not allowed after a non-function declarator [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:41:52.0766860Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(275,7): error C3484: syntax error: expected '->' before the return type [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:41:52.0851389Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(275,8): error C3613: missing return type after '->' ('int' assumed) [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]
+2027-01-02T03:41:52.0919410Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_probe.cpp(275,5): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_probe.vcxproj]

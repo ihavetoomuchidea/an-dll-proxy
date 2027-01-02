@@ -1,0 +1,13 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$d="$env:SystemRoot\System32\d3d11.dll"; $b=[IO.File]::ReadAllBytes($d);
+$pe=[BitConverter]::ToInt32($b,0x3C); $exp=[BitConverter]::ToInt32($b,$pe+0x78); $nExp=[BitConverter]::ToInt32($b,$pe+0x7C);
+$base=[BitConverter]::ToInt32($b,$pe+0x84)+$exp; $nNames=[BitConverter]::ToInt32($b,$base+0x18); $namesRva=[BitConverter]::ToInt32($b,$base+0x20);
+$ordsRva=[BitConverter]::ToInt32($b,$base+0x24); $off=[BitConverter]::ToInt32($b,$pe+0x88);
+$names=@()
+for($i=0;$i -lt $nNames;$i++){ $nr=[BitConverter]::ToInt32($b,$off+$namesRva+$i*4); $s=""; $p=$off+$nr; while($b[$p] -ne 0){ $s+=[char]$b[$p]; $p++ }
+  $o=[BitConverter]::ToInt16($b,$off+$ordsRva+$i*2); $names += "$s @$o" }
+"count=$nNames"; $names -join "`n"` (exit 0, 3369ms) ---
+count=-1064989880
+
+

@@ -1,0 +1,11 @@
+{
+  "backup_id": "job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t36",
+  "created_paths": [],
+  "entries": [
+    {
+      "rel_path": "src_d3d11/d3d11_thunks.asm",
+      "existed": true,
+      "backup_rel": "src_d3d11/d3d11_thunks.asm"
+    }
+  ]
+}

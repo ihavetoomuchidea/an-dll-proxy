@@ -1,0 +1,22 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798905518093_398.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   67cf1dd..d68fc1f  main -> main
+
+head=d68fc1f
+BUILD: completed/failure run=53257193531
+2027-01-02T05:59:14.7615490Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(319,19): error C2062: type 'float' unexpected [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:59:14.7674665Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(319,27): error C2143: syntax error: missing ';' before '{' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:59:14.7676672Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(319,52): error C2143: syntax error: missing ';' before '}' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:59:14.7679722Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(320,17): error C2059: syntax error: ':' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:59:14.7686555Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(320,27): error C2143: syntax error: missing ';' before '{' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:59:14.7733863Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(320,52): error C2143: syntax error: missing ';' before '}' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:59:20.3353422Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(319,19): error C2062: type 'float' unexpected [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:59:20.3360363Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(319,27): error C2143: syntax error: missing ';' before '{' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]

@@ -1,0 +1,63 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content 'C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d12_proxy.log'` (exit 0, 3657ms) ---
+[01:06:49.279][tid 7928] Proxy self path: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d12.dll (isD3D12=1 isCore=0)
+[01:06:49.281][tid 7928] Loaded real DLL: C:\Windows\system32\d3d12.dll
+[01:06:49.281][tid 7928] Exports: CreateDevice=00007FFB2A0C6B50 GetDebugInterface=00007FFB2A0CF370 GetInterface=00007FFB2A0CF3A0 SerializeRS=00007FFB2A0C9410 SerializeVRS=00007FFB2A0CF440 RSDeser=00007FFB2A0CF1C0 VRSDeser=00007FFB2A0CF250 EnableExp=00007FFB2A0CF2E0
+[01:06:49.285][tid 7928] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d12_proxy.ini
+[01:06:49.285][tid 7928] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[01:06:49.302][tid 7928] HARDWARE PROBE: D3D12 FL 12_2 -> hr=0x887A0004 (not supported)
+[01:06:49.310][tid 7928] HARDWARE PROBE: D3D12 FL 12_1 -> hr=0x887A0004 (not supported)
+[01:06:49.320][tid 7928] HARDWARE PROBE: D3D12 FL 12_0 -> hr=0x887A0004 (not supported)
+[01:06:49.328][tid 7928] HARDWARE PROBE: D3D12 FL 11_1 -> hr=0x00000001 (supported)
+[01:06:49.338][tid 7928] HARDWARE PROBE: D3D12 FL 11_0 -> hr=0x00000001 (supported)
+[01:06:49.338][tid 7928] HARDWARE PROBE RESULT: highest D3D12 feature level on this GPU = 11_1 (0xb100)
+[01:06:49.340][tid 7928] WARP adapter resolved: "Microsoft Basic Render Driver" VendorId=0x1414 DeviceId=0x008C DedicatedVideoMemory=0 MB
+[01:06:49.348][tid 7928] WARP PROBE: D3D12 FL 12_2 -> hr=0x887A0004 (not supported)
+[01:06:49.354][tid 7928] WARP PROBE: D3D12 FL 12_1 -> hr=0x00000001 (supported)
+[01:06:49.361][tid 7928] WARP PROBE: D3D12 FL 12_0 -> hr=0x00000001 (supported)
+[01:06:49.367][tid 7928] WARP PROBE: D3D12 FL 11_1 -> hr=0x00000001 (supported)
+[01:06:49.375][tid 7928] WARP PROBE: D3D12 FL 11_0 -> hr=0x00000001 (supported)
+[01:06:49.375][tid 7928] WARP PROBE RESULT: highest D3D12 feature level on WARP = 12_1 (0xc100)
+[01:06:49.375][tid 7928] RECOMMENDATION: hardware tops out at 11_1 but WARP reaches 12_1. If the engine refuses to run due to SM6/FL12 requirements, set ForceWARP=1 in d3d12_proxy.ini.
+[01:06:49.375][tid 7928] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=0000000000F7DD38
+[01:06:49.391][tid 7928]   real D3D12CreateDevice(req=11_0) -> 0x00000000
+[01:06:49.393][tid 7928] Hooked ID3D12Device::CheckFeatureSupport at slot 00007FFAFAFE70E0 (orig=00007FFAFADCCE80)
+[01:06:49.393][tid 7928] CheckFeatureSupport(FEATURE_LEVELS, size=24) -> hr=0x00000000
+[01:06:49.393][tid 7928]   out: 00000005 00000000 00F7DD90 00000000 0000B100 00000000 
+[01:06:49.393][tid 7928] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[01:06:49.393][tid 7928]   out: 00000051 
+[01:06:49.395][tid 7928] CheckFeatureSupport(D3D12_OPTIONS, size=60) -> hr=0x00000000
+[01:06:49.395][tid 7928]   out: 00000001 00000001 00000000 00000001 00000001 00000000 00000000 00000001 00000000 0000001F 00000000 00000000 00000000 00000001 00000002 
+[01:06:49.395][tid 7928]   clamp ResourceHeapTier: 2 -> 1
+[01:06:49.397][tid 7928] CheckFeatureSupport(D3D12_OPTIONS1, size=24) -> hr=0x00000000
+[01:06:49.397][tid 7928]   out: 00000000 00000004 00000004 00000004 00000001 00000000 
+[01:06:49.397][tid 7928] CheckFeatureSupport(D3D12_OPTIONS9, size=24) -> hr=0x00000000
+[01:06:49.397][tid 7928]   out: 00000000 00000000 00000000 00000000 00000000 00000000 
+[01:06:49.397][tid 7928]   unknown capability feature 37 (D3D12_OPTIONS9) -> zeroed (empty)
+[01:06:49.409][tid 7928] CheckFeatureSupport(ARCHITECTURE, size=16) -> hr=0x00000000
+[01:06:49.409][tid 7928]   out: 00000000 00000000 00000001 00000001 
+[01:06:49.409][tid 7928]   unknown feature 1 (ARCHITECTURE) -> left as-is
+[01:06:49.415][tid 7928] D3D12CreateDevice called: requested FL=11_0 (0xb000), ppDevice=0000000000F7DD38
+[01:06:49.442][tid 7928]   real D3D12CreateDevice(req=11_0) -> 0x00000000
+[01:06:49.442][tid 7928] CheckFeatureSupport(FEATURE_LEVELS, size=24) -> hr=0x00000000
+[01:06:49.442][tid 7928]   out: 00000005 00000000 00F7DD90 00000000 0000C100 00000000 
+[01:06:49.442][tid 7928]   clamp MaxSupportedFeatureLevel: 12_1 -> 11_1
+[01:06:49.444][tid 7928] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[01:06:49.444][tid 7928]   out: 00000067 
+[01:06:49.444][tid 7928]   clamp HighestShaderModel: 0x67 -> 0x51
+[01:06:49.444][tid 7928] CheckFeatureSupport(D3D12_OPTIONS, size=60) -> hr=0x00000000
+[01:06:49.444][tid 7928]   out: 00000001 00000001 00000003 00000003 00000003 00000001 00000001 00000001 00000003 00000020 00000001 00000000 00000001 00000001 00000002 
+[01:06:49.446][tid 7928]   clamp TiledResourcesTier: 3 -> 1
+[01:06:49.446][tid 7928]   clamp ResourceBindingTier: 3 -> 1
+[01:06:49.446][tid 7928]   clamp ConservativeRasterizationTier: 3 -> 0
+[01:06:49.446][tid 7928]   clamp ResourceHeapTier: 2 -> 1
+[01:06:49.448][tid 7928] CheckFeatureSupport(D3D12_OPTIONS1, size=24) -> hr=0x00000000
+[01:06:49.448][tid 7928]   out: 00000001 00000004 00000004 00000010 00000001 00000001 
+[01:06:49.448][tid 7928] CheckFeatureSupport(D3D12_OPTIONS9, size=24) -> hr=0x00000000
+[01:06:49.448][tid 7928]   out: 00000001 00000001 00000001 00000001 00000001 00000000 
+[01:06:49.448][tid 7928]   unknown capability feature 37 (D3D12_OPTIONS9) -> zeroed (empty)
+[01:06:49.450][tid 7928] CheckFeatureSupport(ARCHITECTURE, size=16) -> hr=0x00000000
+[01:06:49.450][tid 7928]   out: 00000000 00000000 00000001 00000001 
+[01:06:49.450][tid 7928]   unknown feature 1 (ARCHITECTURE) -> left as-is
+

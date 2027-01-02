@@ -1,0 +1,49 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'; Get-Content "$g\d3d11_proxy-crash.log" -ErrorAction SilentlyContinue; '=== newest logs ==='; Get-ChildItem "$g" -Filter 'd3d11_proxy-*.log' | Sort LastWriteTime -Desc | Select -First 3 Name,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 4744ms) ---
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB01F7512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+access         : write at 0x0000000000000000
+thread id      : 7800
+trace seq      : 1278
+recent proxy calls (newest last, seq up to 1278):
+  1255 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1256 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1257 CreateBuffer ByteWidth=12 Usage=0 bind=0xA misc=0x0 stride=0
+  1258 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1259 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1260 CreateBuffer ByteWidth=48 Usage=0 bind=0x9 misc=0x0 stride=0
+  1261 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1262 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1263 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1264 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1265 CreateBuffer ByteWidth=12 Usage=0 bind=0xA misc=0x0 stride=0
+  1266 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1267 CreateBuffer ByteWidth=32 Usage=0 bind=0x9 misc=0x0 stride=0
+  1268 CreateBuffer ByteWidth=48 Usage=0 bind=0x9 misc=0x0 stride=0
+  1269 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1270 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1271 CreateBuffer ByteWidth=64 Usage=2 bind=0x4 misc=0x0 stride=0
+  1272 CreateBuffer ByteWidth=32 Usage=2 bind=0x4 misc=0x0 stride=0
+  1273 CreateTexture2D 2x2 fmt=90 bind=0x28 samples=1
+  1274 CheckFormatSupport fmt=90
+  1275 CreateRTV res=000000002B280560 desc=given fmt=91
+  1276 CreateRTV exit hr=0x00000000 out=0000000011C7B220
+  1277 CreateSRV res=000000002B280560 desc=given fmt=91
+  1278 CreateSRV exit hr=0x00000000 out=000000002B0885A8
+stack (unwound from faulting context):
+  [00] 0x00007FFB01F7512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+  [01] 0x00007FFB0228F03E SilverPalaceClient-Win64-ShippingBase.dll+0x207F03E
+=== END CRASH RECORDER ===
+=== newest logs ===
+
+Name                  Length LastWriteTime       
+----                  ------ -------------       
+d3d11_proxy-2344.log   52137 1/1/2027 11:48:38 PM
+d3d11_proxy-crash.log   2103 1/1/2027 11:48:31 PM
+d3d11_proxy-4036.log   52137 1/1/2027 11:41:22 PM
+
+
+

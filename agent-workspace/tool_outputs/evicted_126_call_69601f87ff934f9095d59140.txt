@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MBA3N2YB1C3F4KYNSCS154JQ_t14): created=[], updated=["src_d3d11/proxy_d3d11.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/proxy_d3d11.cpp' (no re-read needed)]:
+@@ L16..L24 @@
+16: 
+17: #include "proxy_config.h"
+18: #include "uav_hook.h"
+19: #include "crash_recorder.h"
+20: #include "call_trace.h"
+21: #include "d3d11_pfn.inc"
+22: 
+23: static std::mutex g_logMutex;
+24: static FILE* g_logFile = nullptr;
+@@ L340..L348 @@
+340: {
+341:     EnsureInit();
+342:     const ProxyConfig& cfg = Cfg();
+343: 
+344:     TraceCall("D3D11CreateDevice enter adapter=%p dt=%u flags=0x%X",
+345:               (void*)pAdapter, (unsigned)DriverType, Flags);
+346:     Log("=== D3D11CreateDevice ===");
+347:     LogD3D11CreateArgs(pAdapter, DriverType, Flags, pFeatureLevels, FeatureLevels);
+348: 

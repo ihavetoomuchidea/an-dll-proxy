@@ -1,0 +1,15 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'InstallHooks': 0 matches ---
+
+--- GREP 'patched real ID3D11Device vtable' (1 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (1 match(es)):
+    918: VirtualProtect(vtable, bytes, oldProtect, &ignored);
+    919: FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+    920: 
+    921: g_patchedVtable = vtable;
+  922: Log("hook: patched real ID3D11Device vtable in place at %p "
+    923: "(CreateBuffer %p, CreateUnorderedAccessView %p)",
+    924: (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
+    925: Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
+    926: "CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport");

@@ -1,0 +1,34 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=1 ---
+[stderr]
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798898358289_336.ps1:44 char:18
++ $new = @"        wchar_t backendDir[MAX_PATH] = {};
++                  ~
+No characters are allowed after a here-string header but before the end of the line.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798898358289_336.ps1:46 char:53
++         if (!GetEnvironmentVariableW(L"LOCALAPPDATA", appData, MAX_PA ...
++                                                     ~
+Missing argument in parameter list.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798898358289_336.ps1:46 char:73
++ ... !GetEnvironmentVariableW(L"LOCALAPPDATA", appData, MAX_PATH)) return  ...
++                                                                 ~
+Missing statement block after if ( condition ).
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798898358289_336.ps1:47 char:29
++         wcsncpy_s(backendDir, appData, _TRUNCATE);
++                             ~
+Missing argument in parameter list.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798898358289_336.ps1:53 char:184
++ ... dication\(ID3D12Resource|LOCALAPPDATA' | ForEach-Object { "$($_.LineN ...
++                                                                ~~
+Unexpected token '$(' in expression or statement.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798898358289_336.ps1:53 char:200
++ ... 2Resource|LOCALAPPDATA' | ForEach-Object { "$($_.LineNumber): $($_.Li ...
++                                                                 ~
+Unexpected token ':' in expression or statement.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798898358289_336.ps1:53 char:219
++ ... ALAPPDATA' | ForEach-Object { "$($_.LineNumber): $($_.Line.Trim())" }
++                                                                       ~~~
+The string is missing the terminator: ".
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedCharactersAfterHereStringHeader

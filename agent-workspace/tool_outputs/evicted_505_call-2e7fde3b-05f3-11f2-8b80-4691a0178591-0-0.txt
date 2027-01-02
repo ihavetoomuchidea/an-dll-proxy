@@ -1,0 +1,41 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'VirtualProtect' (3 match(es) in 1 file(s)) ---
+src/device_hook.cpp (3 match(es)):
+    521: void** slot = &vtbl[kCheckFeatureSupportIndex];
+    522: 
+    523: DWORD oldProtect = 0;
+  524: if (!VirtualProtect(slot, sizeof(void*), PAGE_READWRITE, &oldProtect)) {
+  525: Log("VirtualProtect failed (err=%lu) while hooking CheckFeatureSupport", GetLastError());
+    526: return;
+    527: }
+    528: 
+    532: *slot = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
+    533: 
+    534: DWORD dummy = 0;
+  535: VirtualProtect(slot, sizeof(void*), oldProtect, &dummy);
+    536: 
+    537: Log("Hooked ID3D12Device::CheckFeatureSupport at slot %p (orig=%p)", (void*)slot, (void*)g_originalCheckFeatureSupport);
+    538: }
+
+--- GREP 'memcpy': 0 matches ---
+
+--- GREP 'malloc': 0 matches ---
+
+--- GREP 'VirtualProtect' (3 match(es) in 1 file(s)) ---
+src/device_hook.cpp (3 match(es)):
+    521: void** slot = &vtbl[kCheckFeatureSupportIndex];
+    522: 
+    523: DWORD oldProtect = 0;
+  524: if (!VirtualProtect(slot, sizeof(void*), PAGE_READWRITE, &oldProtect)) {
+  525: Log("VirtualProtect failed (err=%lu) while hooking CheckFeatureSupport", GetLastError());
+    526: return;
+    527: }
+    528: 
+    532: *slot = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
+    533: 
+    534: DWORD dummy = 0;
+  535: VirtualProtect(slot, sizeof(void*), oldProtect, &dummy);
+    536: 
+    537: Log("Hooked ID3D12Device::CheckFeatureSupport at slot %p (orig=%p)", (void*)slot, (void*)g_originalCheckFeatureSupport);
+    538: }

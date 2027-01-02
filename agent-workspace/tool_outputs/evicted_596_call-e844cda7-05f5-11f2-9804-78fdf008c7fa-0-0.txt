@@ -1,0 +1,110 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+syntax errors: 0
+
+=== environment ===
+GameRoot : C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace
+Exe      : C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe (exists: True)
+Time     : 2027-01-01 22:13:36
+OS       : Microsoft Windows 11 Pro build 26300
+CPU      : Intel(R) Core(TM) i3-5005U CPU @ 2.00GHz (4 logical)
+RAM      : 7.9 GB
+GPU      : Intel(R) HD Graphics 5500 driver 20.19.15.5171
+
+=== installed proxies ===
+d3d11.dll                           209920 bytes  1/1/2027 3:06:12 PM
+d3d11_proxy.ini                        250 bytes  1/1/2027 10:07:59 PM
+D3D12\D3D12Core.dll                5908408 bytes  1/1/2027 9:51:15 PM
+D3D12\D3D12Core_real.dll         absent
+--- d3d11_proxy.ini effective settings ---
+  LogLevel=2
+  ClampFeatureLevel=1
+  MaxFeatureLevel=11_1
+  D3D11InjectUavOnStructuredBuffers=1
+  D3D11FixRawViewStride=1
+  D3D11InjectUavOnTextures=0
+  LogFormatSupport=1
+  ForceWARP=1
+--- Engine.ini RHI/scalability ---
+  DefaultGraphicsRHI=DefaultGraphicsRHI_DX11
+  r.ScreenPercentage=50
+  r.Shadow.Virtual.Enable=0
+
+=== pre-run snapshot ===
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.log 1/1/2027 10:10:33 PM
+C:\Users\SnyX\AppData\Local\d3d11_proxy.log                            1/1/2027 10:08:17 PM
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs 1/1/2027 10:10:32 PM
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Crashes 1/1/2027 10:02:34 PM
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs 1/1/2027 10:10:33 PM
+
+=== run ===
+started PID 6852
+EXITED after ~21.8s, exit code 999 (0x000003E7)
+
+=== graphics modules loaded ===
+d3d11          d3d11.dll
+d3d12          D3D12Core.dll, d3d12.dll
+D3D12Core      D3D12Core.dll
+dxgi           dxgi.dll
+d3dcompiler    d3dcompiler_47.dll
+nvapi          -
+igd            -
+vulkan         -
+D3D10          d3d10warp.dll
+opengl32       opengl32.dll
+total modules observed: 148
+
+=== post-run artifacts ===
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.log 1/1/2027 10:10:33 PM  65702 bytes
+C:\Users\SnyX\AppData\Local\d3d11_proxy.log                            1/1/2027 10:13:58 PM  56123 bytes
+  NEW C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\Automation.log (3 bytes)
+  NEW C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\cef3.log (2998 bytes)
+  NEW C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798852233.log (224 bytes)
+  NEW C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&&1798852233.log (224 bytes)
+
+=== proxy log (826 lines) ===
+  [22:10:23.775] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+  [22:10:23.779] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=1 LogAllQueries=0
+  [22:10:23.784] WARP adapter resolved: "Microsoft Basic Render Driver" VendorId=0x1414 DeviceId=0x008C
+  [22:10:23.784]   ForceWARP=1: replacing adapter 0000000032A21140 (driverType=UNKNOWN) with the WARP adapter
+  [22:10:23.792]   D3D11CreateDevice -> hr=0x00000000
+  [22:10:23.792]   created: device=0000000011D1D0A0 context=0000000032ABF7D8 featureLevel=11_1 driverType=UNKNOWN
+  [22:10:23.796]   ForceWARP=1: replacing adapter 0000000032A2EB80 (driverType=UNKNOWN) with the WARP adapter
+  [22:10:23.805]   D3D11CreateDevice -> hr=0x00000000
+  [22:10:23.805]   created: device=0000000011D1D0A0 context=0000000032ABF7D8 featureLevel=11_1 driverType=UNKNOWN
+  [22:10:24.162]   ForceWARP=1: replacing adapter 0000000032A21140 (driverType=UNKNOWN) with the WARP adapter
+  [22:10:24.170]   D3D11CreateDevice -> hr=0x00000000
+  [22:10:24.170]   created: device=000000000F2EC840 context=0000000032A74F98 featureLevel=11_1 driverType=UNKNOWN
+  [22:10:24.299] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=704 stride=16)
+  [22:10:24.299] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=240 stride=16)
+  [22:10:24.299] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=48 stride=16)
+  [22:10:24.299] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+  [22:10:24.301] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=128 stride=16)
+  [22:10:24.301] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=704 stride=16)
+  [22:10:24.301] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=240 stride=16)
+  [22:10:24.301] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=48 stride=16)
+  [22:10:24.301] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+  [22:10:24.303] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=128 stride=16)
+  [22:10:33.444] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=4)
+  [22:10:33.446] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4096 stride=16)
+  [22:10:33.446] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=64 stride=4)
+  [22:10:33.446] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=256 stride=16)
+  [22:10:33.590] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+  [22:10:33.592] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+  [22:10:33.592] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+  [22:10:33.611] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+  --- last 6 lines ---
+  [22:10:33.664] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+  [22:10:33.669] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+  [22:10:33.669] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+  [22:10:33.669] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+  [22:10:33.671] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+  [22:10:33.673] CheckFormatSupport(fmt=87) -> 0x3FEF3F3 typedUAV=Y rawUAV=buf
+
+=== SDK crash logs ===
+newest: 1.0.1.0&&1798852233.log @ 01/01/2027 22:10:33
+
+=== UE log ===
+ABSENT - the engine never initialised its log writer, so it dies before UE logging starts
+(this is the single most informative fact: a rendering failure would still write a log)

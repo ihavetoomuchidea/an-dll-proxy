@@ -1,0 +1,71 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'GetInterface' (9 match(es) in 1 file(s)) ---
+src/dllmain.cpp (9 match(es)):
+    110: typedef HRESULT(WINAPI* PFN_D3D12GetDebugInterface)(REFIID, void**);
+    111: typedef HRESULT(WINAPI* PFN_D3D12CreateRootSignatureDeserializer)(LPCVOID, SIZE_T, REFIID, void**);
+    112: typedef HRESULT(WINAPI* PFN_D3D12SerializeRootSignature)(const D3D12_ROOT_SIGNATURE_DESC*, D3D_ROOT_SIGNATURE_VERSION, ID3DBlob**, ID3DBlob**);
+    113: typedef HRESULT(WINAPI* PFN_D3D12SerializeVersionedRootSignature)(const D3D12_VERSIONED_ROOT_SIGNATURE_DESC*, ID3DBlob**, ID3DBlob**);
+  114: typedef HRESULT(WINAPI* PFN_D3D12GetInterface)(REFCLSID, REFIID, void**);
+    115: typedef HRESULT(WINAPI* PFN_D3D12EnableExperimentalFeatures)(UINT, const IID*, void*, UINT*);
+    116: typedef HRESULT(WINAPI* PFN_D3D12CreateVersionedRootSignatureDeserializer)(LPCVOID, SIZE_T, REFIID, void**);
+    117: 
+    118: static PFN_D3D12CreateDevice g_real_D3D12CreateDevice = nullptr;
+    119: static PFN_D3D12GetDebugInterface g_real_D3D12GetDebugInterface = nullptr;
+    120: static PFN_D3D12CreateRootSignatureDeserializer g_real_D3D12CreateRootSignatureDeserializer = nullptr;
+    121: static PFN_D3D12SerializeRootSignature g_real_D3D12SerializeRootSignature = nullptr;
+    122: static PFN_D3D12SerializeVersionedRootSignature g_real_D3D12SerializeVersionedRootSignature = nullptr;
+  123: static PFN_D3D12GetInterface g_real_D3D12GetInterface = nullptr;
+    124: static PFN_D3D12EnableExperimentalFeatures g_real_D3D12EnableExperimentalFeatures = nullptr;
+    125: static PFN_D3D12CreateVersionedRootSignatureDeserializer g_real_D3D12CreateVersionedRootSignatureDeserializer = nullptr;
+    126: 
+    127: static bool EndsWithI(const wchar_t* s, const wchar_t* suffix) {
+    196: g_real_D3D12GetDebugInterface = (PFN_D3D12GetDebugInterface)GetProcAddress(g_realD3D12, "D3D12GetDebugInterface");
+    197: g_real_D3D12CreateRootSignatureDeserializer = (PFN_D3D12CreateRootSignatureDeserializer)GetProcAddress(g_realD3D12, "D3D12CreateRootSignatureDeserializer");
+    198: g_real_D3D12SerializeRootSignature = (PFN_D3D12SerializeRootSignature)GetProcAddress(g_realD3D12, "D3D12SerializeRootSignature");
+    199: g_real_D3D12SerializeVersionedRootSignature = (PFN_D3D12SerializeVersionedRootSignature)GetProcAddress(g_realD3D12, "D3D12SerializeVersionedRootSignature");
+  200: g_real_D3D12GetInterface = (PFN_D3D12GetInterface)GetProcAddress(g_realD3D12, "D3D12GetInterface");
+    201: g_real_D3D12EnableExperimentalFeatures = (PFN_D3D12EnableExperimentalFeatures)GetProcAddress(g_realD3D12, "D3D12EnableExperimentalFeatures");
+    202: g_real_D3D12CreateVersionedRootSignatureDeserializer = (PFN_D3D12CreateVersionedRootSignatureDeserializer)GetProcAddress(g_realD3D12, "D3D12CreateVersionedRootSignatureDeserializer
+    203: 
+  204: Log("Exports: CreateDevice=%p GetDebugInterface=%p GetInterface=%p SerializeRS=%p SerializeVRS=%p RSDeser=%p VRSDeser=%p EnableExp=%p",
+  205: (void*)g_real_D3D12CreateDevice, (void*)g_real_D3D12GetDebugInterface, (void*)g_real_D3D12GetInterface,
+    206: (void*)g_real_D3D12SerializeRootSignature, (void*)g_real_D3D12SerializeVersionedRootSignature,
+    207: (void*)g_real_D3D12CreateRootSignatureDeserializer, (void*)g_real_D3D12CreateVersionedRootSignatureDeserializer,
+    208: (void*)g_real_D3D12EnableExperimentalFeatures);
+    209: 
+    596: EnsureInit(); if (!g_real_D3D12SerializeVersionedRootSignature) return E_NOINTERFACE;
+    597: return g_real_D3D12SerializeVersionedRootSignature(pRootSignature, ppBlob, ppErrorBlob);
+    598: }
+    599: 
+  600: extern "C" HRESULT WINAPI Proxy_D3D12GetInterface(REFCLSID rclsid, REFIID riid, void** ppvDebug) {
+  601: EnsureInit(); Log("D3D12GetInterface called");
+  602: if (!g_real_D3D12GetInterface) return E_NOINTERFACE;
+  603: HRESULT hr = g_real_D3D12GetInterface(rclsid, riid, ppvDebug);
+    604: Log("  -> 0x%08X", (unsigned)hr);
+    605: if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppvDebug);
+    606: return hr;
+    607: }
+
+--- GREP 'CLSID_D3D12Device': 0 matches ---
+
+--- GREP 'D3D12CoreCreateLayeredDevice' (2 match(es) in 1 file(s)) ---
+src/dllmain.cpp (2 match(es)):
+    87: static HMODULE g_realD3D12 = nullptr;
+    88: 
+    89: // Forwarding slots for extra system d3d12.dll exports (see extra_thunks.asm).
+    90: extern "C" {
+  91: FARPROC g_pfnD3D12CoreCreateLayeredDevice = nullptr;
+    92: FARPROC g_pfnD3D12CoreGetLayeredDeviceSize = nullptr;
+    93: FARPROC g_pfnD3D12CoreRegisterLayers = nullptr;
+    94: FARPROC g_pfnD3D12DeviceRemovedExtendedData = nullptr;
+    95: FARPROC g_pfnD3D12PIXEventsReplaceBlock = nullptr;
+    206: (void*)g_real_D3D12SerializeRootSignature, (void*)g_real_D3D12SerializeVersionedRootSignature,
+    207: (void*)g_real_D3D12CreateRootSignatureDeserializer, (void*)g_real_D3D12CreateVersionedRootSignatureDeserializer,
+    208: (void*)g_real_D3D12EnableExperimentalFeatures);
+    209: 
+  210: RESOLVE_THUNK(D3D12CoreCreateLayeredDevice);
+    211: RESOLVE_THUNK(D3D12CoreGetLayeredDeviceSize);
+    212: RESOLVE_THUNK(D3D12CoreRegisterLayers);
+    213: RESOLVE_THUNK(D3D12DeviceRemovedExtendedData);
+    214: RESOLVE_THUNK(D3D12PIXEventsReplaceBlock);

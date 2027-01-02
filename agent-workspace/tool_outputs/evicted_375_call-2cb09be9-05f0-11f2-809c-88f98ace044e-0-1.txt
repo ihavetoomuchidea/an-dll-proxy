@@ -1,0 +1,35 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `"=== ACE services/drivers ==="
+Get-Service | Where-Object { $_.Name -match 'ACE|AntiCheat' } | Select-Object Name,Status,StartType | Format-Table -AutoSize
+"=== ACE kernel drivers loaded ==="
+Get-CimInstance Win32_SystemDriver -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'ACE' } | Select-Object Name,State,StartMode,PathName | Format-Table -AutoSize -Wrap
+"=== recent app errors ==="
+Get-EventLog -LogName Application -Newest 40 -ErrorAction SilentlyContinue |
+  Where-Object { $_.Source -match 'Application Error|Application Hang|\.NET' -or $_.EntryType -eq 'Error' } |
+  Select-Object -First 12 TimeGenerated,Source,@{n='Msg';e={($_.Message -split "`r?`n")[0]}} | Format-Table -AutoSize -Wrap` (exit 0, 8219ms) ---
+=== ACE services/drivers ===
+
+Name                Status StartType
+----                ------ ---------
+vmicguestinterface Stopped  Disabled
+
+
+=== ACE kernel drivers loaded ===
+
+Name        State   StartMode PathName                                 
+----        -----   --------- --------                                 
+Filetrace   Stopped Manual    C:\Windows\system32\drivers\filetrace.sys
+spaceparser Stopped Unknown                                            
+spaceport   Running Boot      C:\Windows\system32\drivers\spaceport.sys
+
+
+=== recent app errors ===
+
+TimeGenerated       Source            Msg                                                                              
+-------------       ------            ---                                                                              
+1/1/2027 6:53:26 PM Application Error Faulting application name: d3d12_spin_cube.exe, version: 0.0.0.0, time stamp:    
+                                      0x6b3792dd                                                                       
+
+
+

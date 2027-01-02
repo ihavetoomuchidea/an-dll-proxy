@@ -1,0 +1,10 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `"=== any proxy logs anywhere? ==="
+$paths = @("C:\Program Files\SilverPalaceLauncherGlobal","$env:LOCALAPPDATA\SilverPalace","$env:LOCALAPPDATA\SilverPalaceClient")
+foreach ($p in $paths) { if (Test-Path $p) { Get-ChildItem $p -Recurse -Include "*proxy*.log","d3d12_proxy.log","d3d11_proxy.log" -ErrorAction SilentlyContinue | Select-Object FullName,Length,LastWriteTime | Format-Table -AutoSize } }
+"=== UE logs / saved config ==="
+Get-ChildItem "$env:LOCALAPPDATA" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'Silver' } | Select-Object FullName` (exit 0, 4341ms) ---
+=== any proxy logs anywhere? ===
+=== UE logs / saved config ===
+

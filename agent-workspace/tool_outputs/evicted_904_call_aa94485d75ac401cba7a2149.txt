@@ -1,0 +1,97 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/proxy_d3d11.cpp (lines 27..120; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+27: static bool g_logInit = false;
+28: static wchar_t g_logPathUsed[MAX_PATH] = {};
+29: static HMODULE g_selfModule = nullptr;
+30: static bool g_realLoaded = false;
+31: 
+32: void Log(const char* fmt, ...) {
+33:     std::lock_guard<std::mutex> lock(g_logMutex);
+34: 
+35:     SYSTEMTIME st;
+36:     GetLocalTime(&st);
+37:     char line[2048];
+38:     int n = snprintf(line, sizeof(line), "[%02d:%02d:%02d.%03d] ",
+39:                      st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
+40:     if (n < 0) return;
+41: 
+42:     va_list args;
+43:     va_start(args, fmt);
+44:     vsnprintf(line + n, sizeof(line) - (size_t)n, fmt, args);
+45:     va_end(args);
+46: 
+47:     OutputDebugStringA(line);
+48:     OutputDebugStringA("\n");
+49:     if (g_logFile) {
+50:         fprintf(g_logFile, "%s\n", line);
+51:         fflush(g_logFile);
+52:     }
+53: }
+54: 
+55: static void InitLog() {
+56:     std::lock_guard<std::mutex> lock(g_logMutex);
+57:     if (g_logInit) return;
+58:     g_logInit = true;
+59: 
+60:     wchar_t moduleDir[MAX_PATH] = {};
+61:     if (g_selfModule) {
+62:         DWORD n = GetModuleFileNameW(g_selfModule, moduleDir, MAX_PATH);
+63:         if (n != 0 && n < MAX_PATH) {
+64:             for (DWORD i = n; i > 0; --i) {
+65:                 if (moduleDir[i - 1] == L'\\' || moduleDir[i - 1] == L'/') {
+66:                     moduleDir[i] = L'\0';
+67:                     break;
+68:                 }
+69:             }
+70:         }
+71:     }
+72: 
+73:     // The proxy is routinely loaded in several processes at once (the game plus its helper
+74:     // processes), and the engine may also create more than one device. A single shared log
+75:     // opened with "w" gets truncated and interleaved by every new loader, which destroys
+76:     // exactly the evidence needed to diagnose a startup failure. So the file name carries
+77:     // the PID, and the file is opened for append.
+78:     wchar_t name[MAX_PATH] = {};
+79:     swprintf_s(name, L"d3d11_proxy-%lu.log", GetCurrentProcessId());
+80: 
+81:     // Preferred location: next to the proxy DLL, which is where a user looks first.
+82:     if (moduleDir[0]) {
+83:         wchar_t path[MAX_PATH] = {};
+84:         wcsncpy_s(path, moduleDir, _TRUNCATE);
+85:         wcsncat_s(path, name, _TRUNCATE);
+86:         FILE* f = nullptr;
+87:         if (_wfopen_s(&f, path, L"a") == 0 && f) {
+88:             g_logFile = f;
+89:             wcsncpy_s(g_logPathUsed, path, _TRUNCATE);
+90:             return;
+91:         }
+92:     }
+93: 
+94:     // The game may live under Program Files, where a non-elevated process has no write
+95:     // access. Silently losing the log there means losing all diagnostics, so fall back to
+96:     // a per-user location that is always writable.
+97:     wchar_t fallback[MAX_PATH] = {};
+98:     DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", fallback, MAX_PATH);
+99:     if (n > 0 && n < MAX_PATH) {
+100:         wcsncat_s(fallback, L"\\", _TRUNCATE);
+101:         wcsncat_s(fallback, name, _TRUNCATE);
+102:         FILE* f = nullptr;
+103:         if (_wfopen_s(&f, fallback, L"w") == 0 && f) {
+104:             g_logFile = f;
+105:             wcsncpy_s(g_logPathUsed, fallback, _TRUNCATE);
+106:         }
+107:     }
+108: }
+109: 
+110: // ---------------------------------------------------------------------------
+111: // real d3d11.dll
+112: // ---------------------------------------------------------------------------
+113: struct ExportSlot {
+114:     const char* name;
+115:     PVOID* storage;
+116: };
+117: 
+118: #define SLOT(n) { #n, &g_pfn##n }
+119: 
+120: static const ExportSlot kExports[] = {

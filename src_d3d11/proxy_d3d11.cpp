@@ -25,6 +25,7 @@
 static std::mutex g_logMutex;
 static FILE* g_logFile = nullptr;
 static bool g_logInit = false;
+static bool g_aceQuiet = false;
 static wchar_t g_logPathUsed[MAX_PATH] = {};
 static HMODULE g_selfModule = nullptr;
 static bool g_realLoaded = false;
@@ -56,6 +57,8 @@ static void InitLog() {
     std::lock_guard<std::mutex> lock(g_logMutex);
     if (g_logInit) return;
     g_logInit = true;
+    g_aceQuiet = Cfg().aceQuiet != 0;
+    if (g_aceQuiet) return; // ace-quiet: no file on disk, Log() goes to OutputDebugStringA only
 
     wchar_t moduleDir[MAX_PATH] = {};
     if (g_selfModule) {
@@ -476,8 +479,9 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID) {
         ProxyConfigSetModule(hinstDLL);
         ProxyConfigSetIniName(L"d3d11_proxy.ini");
         // Register first so our recorder runs before the publisher SDK's handler and the
-        // engine's handler, and so the crash still gets a callstack.
-        InstallCrashRecorder(hinstDLL);
+        // engine's handler, and so the crash still gets a callstack. Skipped in ace-quiet
+        // mode: a first-in-line VEH is a highly visible anti-cheat surface.
+        if (Cfg().aceQuiet == 0) InstallCrashRecorder(hinstDLL);
         DisableThreadLibraryCalls(hinstDLL);
         // No file I/O here: the loader lock is held. Everything initialises lazily.
     } else if (fdwReason == DLL_PROCESS_DETACH) {

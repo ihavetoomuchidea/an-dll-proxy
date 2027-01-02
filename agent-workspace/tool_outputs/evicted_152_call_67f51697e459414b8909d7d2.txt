@@ -1,0 +1,48 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/crash_recorder.cpp (lines 56..100; 0.01 MB, use start_line/end_line or byte_offset to read more) ---
+56: static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
+57:                                      char* frame, int frameSize) {
+58:     HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+59:     if (!ntdll) { Append("  (ntdll unavailable)\r\n"); return; }
+60: 
+61:     PFN_LookupFunctionEntry lookup =
+62:         (PFN_LookupFunctionEntry)(void*)GetProcAddress(ntdll, "RtlLookupFunctionEntry");
+63:     PFN_VirtualUnwind unwind =
+64:         (PFN_VirtualUnwind)(void*)GetProcAddress(ntdll, "RtlVirtualUnwind");
+65:     if (!lookup || !unwind) { Append("  (unwind API unavailable)\r\n"); return; }
+66: 
+67:     CONTEXT c = *ctx;
+68:     ULONG64 est = 0;
+69:     for (int depth = 0; depth < 40; ++depth) {
+70:         const DWORD64 pc = c.Rip;
+71:         if (!pc) break;
+72: 
+73:         DescribeAddress((ULONG_PTR)pc, frame, (size_t)frameSize);
+74:         wsprintfA(line, "  [%02d] %s", depth, frame);
+75:         Append(line);
+76:         Append("\r\n");
+77: 
+78:         DWORD64 imageBase = 0;
+79:         PRUNTIME_FUNCTION fn = lookup(pc, &imageBase, nullptr);
+80:         if (!fn) {
+81:             // Leaf function: the return address sits at the top of the stack.
+82:             if (!c.Rsp) break;
+83:             const ULONG64 ret = *(ULONG64*)c.Rsp;
+84:             if (ret <= pc || ret == 0) break;
+85:             c.Rip = ret;
+86:             c.Rsp += 8;
+87:             continue;
+88:         }
+89: 
+90:         PVOID handlerData = nullptr;
+91:         ULONG64 establisher = 0;
+92:         const ULONG64 oldRip = c.Rip;
+93:         const ULONG64 oldRsp = c.Rsp;
+94:         // UNW_FLAG_NHANDLER (0): just unwind, do not run any language handler.
+95:         unwind(0 /*HandlerType*/, imageBase, pc, fn, &c, &handlerData, &establisher, nullptr);
+96:         if (c.Rip == oldRip && c.Rsp == oldRsp) break;  // no progress, avoid a loop
+97:     }
+98: }
+99: 
+100: #else

@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t9): created=[], updated=["src/device_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/device_hook.cpp' (no re-read needed)]:
+@@ L335..L343 @@
+335:     UINT FeatureSupportDataSize)
+336: {
+337:     if (!g_originalCheckFeatureSupport) return E_FAIL;
+338: 
+339:     const ProxyConfig& cfg = Cfg();
+340: 
+341:     // FORMAT_SUPPORT carries caller input; remember it so the log line stays readable.
+342:     UINT inFormat = 0;
+343:     const bool isFormatQuery = (Feature == D3D12_FEATURE_FORMAT_SUPPORT);

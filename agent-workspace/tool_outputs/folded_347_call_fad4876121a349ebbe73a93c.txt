@@ -1,0 +1,74 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 940..1010; 0.05 MB, use start_line/end_line or byte_offset to read more) ---
+940:     return hr;
+941: }
+942: 
+943: static HRESULT STDMETHODCALLTYPE Hook_CheckFormatSupport(
+944:     ID3D11Device* self, DXGI_FORMAT format, UINT* outSupport)
+945: {
+946:     if (!g_origCheckFormatSupport) return E_FAIL;
+947:     TraceCall("CheckFormatSupport fmt=%u", (unsigned)format);
+948:     HRESULT hr = g_origCheckFormatSupport(self, format, outSupport);
+949:     if (Cfg().logFormatSupport && SUCCEEDED(hr) && outSupport) {
+950:         Log("CheckFormatSupport(fmt=%u) -> 0x%X typedUAV=%s rawUAV=%s",
+951:             (unsigned)format, *outSupport,
+952:             (*outSupport & D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW) ? "Y" : "N",
+953:             (*outSupport & D3D11_FORMAT_SUPPORT_BUFFER) ? "buf" : "-");
+954:     }
+955:     return hr;
+956: }
+957: 
+958: static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
+959:     ID3D11Device* self, D3D11_FEATURE feature, void* data, UINT dataSize)
+960: {
+961:     if (!g_origCheckFeatureSupport) return E_FAIL;
+962:     TraceCall("CheckFeatureSupport %s size=%u", D3D11FeatureName(feature), dataSize);
+963:     HRESULT hr = g_origCheckFeatureSupport(self, feature, data, dataSize);
+964:     const ProxyConfig& cfg = Cfg();
+965:     if (cfg.logLevel < 1) return hr;
+966: 
+967:     Log("CheckFeatureSupport(%s, size=%u) -> hr=0x%08X",
+968:         D3D11FeatureName(feature), dataSize, (unsigned)hr);
+969: 
+970:     // Deliberately read-only: on D3D11 the engine's feature decisions are tightly coupled
+971:     // to what the driver reports, and inventing capabilities is what produces failures in
+972:     // unrelated code much later. Log the shape, never rewrite it.
+973:     if (SUCCEEDED(hr) && data && cfg.logLevel >= 2) {
+974:         if (feature == D3D11_FEATURE_D3D11_OPTIONS &&
+975:             dataSize >= sizeof(D3D11_FEATURE_DATA_D3D11_OPTIONS)) {
+976:             auto* o = reinterpret_cast<D3D11_FEATURE_DATA_D3D11_OPTIONS*>(data);
+977:             Log("  OPTIONS: OutputMergerLogicOp=%d UAVOnlyRenderingForcedSampleCount=%d "
+978:                 "DiscardAPIsSeenByDriver=%d FlagsForUpdateAndCopySeenByDriver=%d "
+979:                 "ClearView=%d CopyWithOverlap=%d ConstantBufferPartialUpdate=%d "
+980:                 "ConstantBufferOffsetting=%d MapNoOverwriteOnDynamicConstantBuffer=%d "
+981:                 "MapNoOverwriteOnDynamicBufferSRV=%d MultisampleRTVWithForcedSampleCountOne=%d "
+982:                 "SAD4ShaderInstructions=%d ExtendedDoublesShaderInstructions=%d "
+983:                 "ExtendedResourceSharing=%d",
+984:                 (int)o->OutputMergerLogicOp, (int)o->UAVOnlyRenderingForcedSampleCount,
+985:                 (int)o->DiscardAPIsSeenByDriver, (int)o->FlagsForUpdateAndCopySeenByDriver,
+986:                 (int)o->ClearView, (int)o->CopyWithOverlap,
+987:                 (int)o->ConstantBufferPartialUpdate, (int)o->ConstantBufferOffsetting,
+988:                 (int)o->MapNoOverwriteOnDynamicConstantBuffer,
+989:                 (int)o->MapNoOverwriteOnDynamicBufferSRV,
+990:                 (int)o->MultisampleRTVWithForcedSampleCountOne,
+991:                 (int)o->SAD4ShaderInstructions, (int)o->ExtendedDoublesShaderInstructions,
+992:                 (int)o->ExtendedResourceSharing);
+993:         }
+994:     }
+995:     return hr;
+996: }
+997: 
+998: // ---------------------------------------------------------------------------
+999: // installation
+1000: // ---------------------------------------------------------------------------
+1001: void InstallD3D11DeviceHook(ID3D11Device* device) {
+1002:     if (!device) return;
+1003:     std::lock_guard<std::mutex> lock(g_hookMutex);
+1004: 
+1005:     if (Cfg().d3d11DisableVtableHook) {
+1006:         Log("hook: vtable patching disabled by config (pure forwarder mode); "
+1007:             "UAV repairs are inactive");
+1008:         return;
+1009:     }
+1010: 

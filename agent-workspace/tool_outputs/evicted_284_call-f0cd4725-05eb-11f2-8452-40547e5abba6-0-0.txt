@@ -1,0 +1,20 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'LoadLibraryExW': 0 matches ---
+
+--- GREP 'System32': 0 matches ---
+
+--- GREP 'GetSystemDirectory' (2 match(es) in 1 file(s)) ---
+src/dllmain.cpp (2 match(es)):
+    144: return;
+    145: }
+    146: } else {
+    147: // Default d3d12.dll proxy: load system d3d12.dll
+    148: wchar_t sysDir[MAX_PATH] = {};
+  149: UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
+  150: if (n == 0 || n >= MAX_PATH) { Log("GetSystemDirectoryW failed"); return; }
+    151: wchar_t realPath[MAX_PATH] = {};
+    152: wcsncat_s(realPath, sysDir, _TRUNCATE);
+    153: wcsncat_s(realPath, L"\\d3d12.dll", _TRUNCATE);
+    154: g_realD3D12 = TryLoad(realPath);
+    155: if (!g_realD3D12) return;

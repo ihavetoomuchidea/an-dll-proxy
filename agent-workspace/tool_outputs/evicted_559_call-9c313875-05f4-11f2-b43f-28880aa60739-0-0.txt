@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798851855679_122.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   a25b50f..77bde12  main -> main
+
+head=77bde12
+BUILD: completed/failure run=53155970842
+ERR: D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\proxy_d3d11.cpp(248,5): error C2065: 'factory4': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+ERR: D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\proxy_d3d11.cpp(247,10): error C2065: 'factory4': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+ERR: D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\proxy_d3d11.cpp(241,24): error C2065: 'factory4': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+ERR: D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\proxy_d3d11.cpp(239,69): error C2065: 'factory4': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+ERR: D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\proxy_d3d11.cpp(239,44): error C2065: 'IDXGIFactory4': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+ERR: D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\proxy_d3d11.cpp(238,20): error C2065: 'factory4': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+ERR: D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\proxy_d3d11.cpp(238,5): error C2065: 'IDXGIFactory4': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+[stderr]
+warning: in the working copy of 'src_d3d11/proxy_d3d11.cpp', LF will be replaced by CRLF the next time Git touches it

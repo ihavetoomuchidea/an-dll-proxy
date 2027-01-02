@@ -1,0 +1,13 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$h=@{'User-Agent'='ps'}; $r = Invoke-RestMethod -Uri "https://api.github.com/repos/ihavetoomuchidea/an-dll-proxy/actions/runs?per_page=3" -Headers $h; $r.workflow_runs | Select-Object id,@{n='sha';e={$_.head_sha.Substring(0,7)}},status,conclusion | Format-Table -AutoSize` (exit 0, 4294ms) ---
+Invoke-RestMethod : {"message":"API rate limit exceeded for 103.224.168.92. (But here's the good news: Authenticated 
+requests get a higher rate limit. Check out the documentation for more 
+details.)","documentation_url":"https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting"}
+At line:1 char:145
++ ... 'ps'}; $r = Invoke-RestMethod -Uri "https://api.github.com/repos/ihav ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.Net.HttpWebRequest:HttpWebRequest) [Invoke-RestMethod], WebExc 
+   eption
+    + FullyQualifiedErrorId : WebCmdletWebResponseException,Microsoft.PowerShell.Commands.InvokeRestMethodCommand
+

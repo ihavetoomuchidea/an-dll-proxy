@@ -1,0 +1,22 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798907586083_416.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   438e45f..c21a245  main -> main
+
+head=c21a245
+BUILD: completed/failure run=53260724353
+2027-01-02T06:33:52.2772492Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(502,31): error C2555: 'WarpAdapterWrapper::UnregisterHardwareContentProtectionTeardownStatus': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterHardwareContentProtectionTeardownStatus' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:33:52.3399368Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(504,31): error C2555: 'WarpAdapterWrapper::UnregisterVideoMemoryBudgetChangeNotification': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterVideoMemoryBudgetChangeNotification' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:33:53.9102322Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(502,31): error C2555: 'WarpAdapterWrapper::UnregisterHardwareContentProtectionTeardownStatus': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterHardwareContentProtectionTeardownStatus' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T06:33:53.9154875Z D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(504,31): error C2555: 'WarpAdapterWrapper::UnregisterVideoMemoryBudgetChangeNotification': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterVideoMemoryBudgetChangeNotification' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T06:33:59.5347014Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(502,31): error C2555: 'WarpAdapterWrapper::UnregisterHardwareContentProtectionTeardownStatus': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterHardwareContentProtectionTeardownStatus' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:33:59.5358698Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(504,31): error C2555: 'WarpAdapterWrapper::UnregisterVideoMemoryBudgetChangeNotification': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterVideoMemoryBudgetChangeNotification' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12.vcxproj]
+2027-01-02T06:33:59.5363754Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(502,31): error C2555: 'WarpAdapterWrapper::UnregisterHardwareContentProtectionTeardownStatus': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterHardwareContentProtectionTeardownStatus' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]
+2027-01-02T06:33:59.5368158Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src\dllmain.cpp(504,31): error C2555: 'WarpAdapterWrapper::UnregisterVideoMemoryBudgetChangeNotification': overriding virtual function return type differs and is not covariant from 'IDXGIAdapter3::UnregisterVideoMemoryBudgetChangeNotification' [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d12core.vcxproj]

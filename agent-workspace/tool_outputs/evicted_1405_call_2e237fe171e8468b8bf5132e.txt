@@ -1,0 +1,33 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+still running: False
+=== dx12_rotating: cube sweep over FL 12.0/12.1/12.2 (hw + WARP) ===
+
+=== HARDWARE FL 12_2 ===
+  D3D12CreateDevice: hr=0x887A0004 FAIL
+
+=== HARDWARE FL 12_1 ===
+  D3D12CreateDevice: hr=0x887A0004 FAIL
+
+=== HARDWARE FL 12_0 ===
+  D3D12CreateDevice: hr=0x887A0004 FAIL
+
+=== WARP FL 12_2 ===
+  D3D12CreateDevice: hr=0x887A0004 FAIL
+
+=== WARP FL 12_1 ===
+  D3D12CreateDevice: hr=0x00000000 OK
+  fps=62.0 (frames=62)
+  fps=60.0 (frames=60)
+  fps=58.0 (frames=58)
+  RESULT: 180 frames in 3.01s (59.9 fps) ��' survived
+
+=== WARP FL 12_0 ===
+  D3D12CreateDevice: hr=0x00000000 OK
+  fps=62.0 (frames=62)
+  fps=61.0 (frames=61)
+  fps=59.0 (frames=59)
+  RESULT: 182 frames in 3.01s (60.5 fps) ��' survived
+
+=== summary: 2 device(s) created, 2 config(s) survived 3s ===

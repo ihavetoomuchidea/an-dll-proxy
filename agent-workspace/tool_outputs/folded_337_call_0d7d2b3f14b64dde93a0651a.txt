@@ -1,0 +1,57 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== previous run 2344 timeline (fixes at 23:48) ==='
+Select-String -Path "$g\d3d11_proxy-2344.log" -Pattern 'CreateTexture2D FIX|CreateUnorderedAccessView FIX|map|level|Map|VERDICT' | Select -First 8 | ForEach-Object Line
+'=== line counts: 2344 vs 5456 ==='
+'{0} 2344' -f (Get-Content "$g\d3d11_proxy-2344.log" | Measure-Object).Count
+'{0} 5456' -f (Get-Content "$g\d3d11_proxy-5456.log" | Measure-Object).Count
+'=== 5456: entries around 00:17:26 (last before gap) ==='
+Get-Content "$g\d3d11_proxy-5456.log" | Where-Object { $_ -match '^\[00:17:26' } | Select -Last 10
+'=== 5456: entries at 00:17:36 ==='
+Get-Content "$g\d3d11_proxy-5456.log" | Where-Object { $_ -match '^\[00:17:36' } | Select -First 20` (exit 0, 4539ms) ---
+=== previous run 2344 timeline (fixes at 23:48) ===
+[23:48:27.626] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[23:48:27.627]     requested feature levels: [11_1,11_0]
+[23:48:27.647]   created: device=0000000010CA97B0 context=000000002AD9F6D8 featureLevel=11_1 driverType=UNKNOWN
+[23:48:27.653]     requested feature levels: [11_1,11_0]
+[23:48:27.661]   created: device=000000002AD80C10 context=000000002AD86948 featureLevel=11_1 driverType=UNKNOWN
+[23:48:28.039]     requested feature levels: [11_1]
+[23:48:28.053]   created: device=000000002AD65820 context=000000002AB48118 featureLevel=11_1 driverType=UNKNOWN
+[23:48:28.149]   OPTIONS: OutputMergerLogicOp=1 UAVOnlyRenderingForcedSampleCount=1 DiscardAPIsSeenByDriver=1 FlagsForUpdateAndCopySeenByDriver=1 ClearView=1 CopyWithOverlap=1 ConstantBufferPartialUpdate=1 ConstantBufferOffsetting=1 MapNoOverwriteOnDynamicConstantBuffer=1 MapNoOverwriteOnDynamicBufferSRV=1 MultisampleRTVWithForcedSampleCountOne=1 SAD4ShaderInstructions=1 ExtendedDoublesShaderInstructions=1 ExtendedResourceSharing=1
+=== line counts: 2344 vs 5456 ===
+647 2344
+647 5456
+=== 5456: entries around 00:17:26 (last before gap) ===
+[00:17:26.258] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=704 stride=16)
+[00:17:26.258]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:26.258] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=240 stride=16)
+[00:17:26.258]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:26.259] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=48 stride=16)
+[00:17:26.259]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:26.259] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[00:17:26.259]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:26.259] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=128 stride=16)
+[00:17:26.260]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+=== 5456: entries at 00:17:36 ===
+[00:17:36.034] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=4)
+[00:17:36.036]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=4
+[00:17:36.037] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4096 stride=16)
+[00:17:36.037]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:36.037] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=64 stride=4)
+[00:17:36.037]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=4
+[00:17:36.037] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=256 stride=16)
+[00:17:36.037]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:36.191] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+[00:17:36.191]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=4
+[00:17:36.191] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+[00:17:36.191]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=4
+[00:17:36.193] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[00:17:36.193]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:36.218] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[00:17:36.218]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[00:17:36.226] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=8 stride=8)
+[00:17:36.226]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=8
+[00:17:36.248] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[00:17:36.250] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+

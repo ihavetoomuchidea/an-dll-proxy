@@ -1,0 +1,27 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== check what loads alongside game (AntiCheatExpert ACE) ==='
+Get-ChildItem "$g\..\.." -Recurse -Filter '*ACE*' -ErrorAction SilentlyContinue | Select -First 6 FullName
+Get-ChildItem 'C:\Program Files\AntiCheatExpert' -Recurse -ErrorAction SilentlyContinue | Select -First 6 FullName
+'=== strings around offset 0x58B1C6 ==='
+$b=[IO.File]::ReadAllBytes("$g\SilverPalaceClient-Win64-ShippingBase.dll")
+$lo=[Math]::Max(0,0x58B1C6-160); $len=360
+$chunk=[Text.Encoding]::ASCII.GetString($b,$lo,$len) -replace '[^\x20-\x7E]','.'
+$chunk` (exit 0, 7632ms) ---
+=== check what loads alongside game (AntiCheatExpert ACE) ===
+
+FullName                                                                                                               
+--------                                                                                                               
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipp...
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipp...
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\AntiCheatExpert\ACE-Base.dat     
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\AntiCheatExpert\ACE-BASE.sys     
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\AntiCheatExpert\ACE-Base64.dll   
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\AntiCheatExpert\ACE-CORE.sys     
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\AntiCheatExpert                  
+=== strings around offset 0x58B1C6 ===
+..........0?Z?............@?Z?............P?Z?............X?Z?............\?Z?............h?Z?............p?Z?............x?Z?............??Z?............ALL.TRACE...INIT....TLS.TLS_CIPHER..CONF........ENGINE_TABLE....ENGINE_REF_COUNT........PKCS5V2.PKCS12_KEYGEN...PKCS12_DECRYPT..X509V3_POLICY...BN_CTX..CMP.STORE.......DECODER.ENCODER.REF_COUNT...HTTP....DE
+
+
+

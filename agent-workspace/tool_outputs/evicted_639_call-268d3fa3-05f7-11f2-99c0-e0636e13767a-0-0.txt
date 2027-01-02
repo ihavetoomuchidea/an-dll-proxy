@@ -1,0 +1,31 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src_d3d11/uav_hook.cpp': expected lines not found:
+// Adds D3D11_BIND_UNORDERED_ACCESS to a texture descriptor when the format really supports
+// typed UAVs. Guarded by a format-support query so we never turn a working texture into a
+// failing one.
+/// Adds D3D11_BIND_UNORDERED_ACCESS to a texture descriptor when the format really supports
+--- ACTUAL DISK LINES AROUND L381 (use these exact lines to retry apply_patch without extra read_file) ---
+369: 
+370:     HRESULT hr = g_origCreateBuffer(self, changed ? &d : desc, initialData, outBuffer);
+371:     if (FAILED(hr) && cfg.logLevel >= 1) {
+372:         FormatBindFlags(desc->BindFlags, binds, sizeof(binds));
+373:         FormatMiscFlags(desc->MiscFlags, misc, sizeof(misc));
+374:         Log("CreateBuffer FAILED hr=0x%08X ByteWidth=%u Usage=%s BindFlags=0x%X(%s) MiscFlags=0x%X(%s) stride=%u",
+375:             (unsigned)hr, desc->ByteWidth, UsageName(desc->Usage),
+376:             desc->BindFlags, binds, desc->MiscFlags, misc, desc->StructureByteStride);
+377:     }
+378:     return hr;
+379: }
+380: 
+381: // Adds D3D11_BIND_UNORDERED_ACCESS to a texture descriptor when the format really supports
+382: // typed UAVs. Guarded by a format-support query so we never turn a working texture into a
+383: // failing one.
+384: static bool MaybeAddTextureUav(ID3D11Device* self, DXGI_FORMAT format, UINT miscFlags,
+385:                                UINT sampleCount, UINT* bindFlags, const char* what) {
+386:     const ProxyConfig& cfg = Cfg();
+387:     if (!cfg.d3d11InjectUavOnTextures) return false;
+388:     if ((*bindFlags & D3D11_BIND_UNORDERED_ACCESS) != 0) return false;
+389:     if (sampleCount > 1) return false;                        // no MSAA UAVs in D3D11
+390:     if (miscFlags & D3D11_RESOURCE_MISC_TEXTURECUBE) return false;
+391:     if (!g_origCheckFormatSupport) return false;
+392: 
+393:     UINT support = 0;

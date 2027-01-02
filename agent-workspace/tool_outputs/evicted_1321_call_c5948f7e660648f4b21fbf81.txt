@@ -1,0 +1,94 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content 'c:\Users\SnyX\Downloads\dllproxy\samples\spin_cube.cpp' | Select -Skip 250 -First 90` (exit 0, 3637ms) ---
+        ComPtr<ID3DBlob> rsBlob, rsErr;
+        ThrowIfFailed(D3D12SerializeRootSignature(&rsDesc, D3D_ROOT_SIGNATURE_VERSION_1, &rsBlob, &rsErr), "SerializeRootSignature");
+        ComPtr<ID3D12RootSignature> rootSig;
+        ThrowIfFailed(device->CreateRootSignature(0, rsBlob->GetBufferPointer(), rsBlob->GetBufferSize(), IID_PPV_ARGS(&rootSig)), "CreateRootSignature");
+
+        // Shaders
+        const char* hlsl = R"HLSL(
+cbuffer CB : register(b0) { float4x4 mvp; };
+struct VSIn { float3 pos : POSITION; float4 col : COLOR; };
+struct PSIn { float4 pos : SV_POSITION; float4 col : COLOR; };
+PSIn VSMain(VSIn i) { PSIn o; o.pos = mul(float4(i.pos,1), mvp); o.col = i.col; return o; }
+float4 PSMain(PSIn i) : SV_TARGET { return i.col; }
+)HLSL";
+        ComPtr<ID3DBlob> vs = CompileShader(hlsl, "VSMain", "vs_5_0");
+        ComPtr<ID3DBlob> ps = CompileShader(hlsl, "PSMain", "ps_5_0");
+
+        D3D12_INPUT_ELEMENT_DESC input[] = {
+            { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+            { "COLOR",    0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+        };
+
+        D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
+        psoDesc.pRootSignature = rootSig.Get();
+        psoDesc.VS = { vs->GetBufferPointer(), vs->GetBufferSize() };
+        psoDesc.PS = { ps->GetBufferPointer(), ps->GetBufferSize() };
+        psoDesc.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+        psoDesc.SampleMask = UINT_MAX;
+        psoDesc.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
+        psoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+        psoDesc.RasterizerState.FrontCounterClockwise = FALSE;
+        psoDesc.RasterizerState.DepthClipEnable = TRUE;
+        psoDesc.InputLayout = { input, _countof(input) };
+        psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+        psoDesc.NumRenderTargets = 1;
+        psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+        psoDesc.SampleDesc.Count = 1;
+        ComPtr<ID3D12PipelineState> pso;
+        ThrowIfFailed(device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso)), "CreateGraphicsPipelineState");
+
+        ComPtr<ID3D12GraphicsCommandList> cmdList;
+        ThrowIfFailed(device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, allocator.Get(), pso.Get(), IID_PPV_ARGS(&cmdList)), "CreateCommandList");
+        ThrowIfFailed(cmdList->Close(), "Close cmdList");
+
+        // Cube vertices (36 verts, pos+color)
+        Vertex cubeVerts[] = {
+            // Front (+Z) red
+            {{-1,-1, 1},{1,0,0,1}}, {{-1, 1, 1},{1,0,0,1}}, {{ 1, 1, 1},{1,0,0,1}},
+            {{-1,-1, 1},{1,0,0,1}}, {{ 1, 1, 1},{1,0,0,1}}, {{ 1,-1, 1},{1,0,0,1}},
+            // Back (-Z) green
+            {{ 1,-1,-1},{0,1,0,1}}, {{ 1, 1,-1},{0,1,0,1}}, {{-1, 1,-1},{0,1,0,1}},
+            {{ 1,-1,-1},{0,1,0,1}}, {{-1, 1,-1},{0,1,0,1}}, {{-1,-1,-1},{0,1,0,1}},
+            // Left (-X) blue
+            {{-1,-1,-1},{0,0,1,1}}, {{-1, 1,-1},{0,0,1,1}}, {{-1, 1, 1},{0,0,1,1}},
+            {{-1,-1,-1},{0,0,1,1}}, {{-1, 1, 1},{0,0,1,1}}, {{-1,-1, 1},{0,0,1,1}},
+            // Right (+X) yellow
+            {{ 1,-1, 1},{1,1,0,1}}, {{ 1, 1, 1},{1,1,0,1}}, {{ 1, 1,-1},{1,1,0,1}},
+            {{ 1,-1, 1},{1,1,0,1}}, {{ 1, 1,-1},{1,1,0,1}}, {{ 1,-1,-1},{1,1,0,1}},
+            // Top (+Y) cyan
+            {{-1, 1, 1},{0,1,1,1}}, {{-1, 1,-1},{0,1,1,1}}, {{ 1, 1,-1},{0,1,1,1}},
+            {{-1, 1, 1},{0,1,1,1}}, {{ 1, 1,-1},{0,1,1,1}}, {{ 1, 1, 1},{0,1,1,1}},
+            // Bottom (-Y) magenta
+            {{-1,-1,-1},{1,0,1,1}}, {{-1,-1, 1},{1,0,1,1}}, {{ 1,-1, 1},{1,0,1,1}},
+            {{-1,-1,-1},{1,0,1,1}}, {{ 1,-1, 1},{1,0,1,1}}, {{ 1,-1,-1},{1,0,1,1}},
+        };
+        const UINT vbSize = sizeof(cubeVerts);
+
+        D3D12_HEAP_PROPERTIES uploadHeap = {};
+        uploadHeap.Type = D3D12_HEAP_TYPE_UPLOAD;
+        D3D12_RESOURCE_DESC bufDesc = {};
+        bufDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+        bufDesc.Width = vbSize;
+        bufDesc.Height = 1;
+        bufDesc.DepthOrArraySize = 1;
+        bufDesc.MipLevels = 1;
+        bufDesc.SampleDesc.Count = 1;
+        bufDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+        ComPtr<ID3D12Resource> vertexBuffer;
+        ThrowIfFailed(device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &bufDesc,
+            D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&vertexBuffer)), "CreateCommittedResource VB");
+        void* mapped = nullptr;
+        D3D12_RANGE readRange = { 0, 0 };
+        ThrowIfFailed(vertexBuffer->Map(0, &readRange, &mapped), "Map VB");
+        memcpy(mapped, cubeVerts, vbSize);
+        vertexBuffer->Unmap(0, nullptr);
+
+        D3D12_VERTEX_BUFFER_VIEW vbView = {};
+        vbView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
+        vbView.StrideInBytes = sizeof(Vertex);
+        vbView.SizeInBytes = vbSize;
+

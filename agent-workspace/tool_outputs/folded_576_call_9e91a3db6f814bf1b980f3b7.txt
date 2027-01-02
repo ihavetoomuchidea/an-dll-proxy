@@ -1,0 +1,41 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+before: 0x44
+after: 0xCC (int3 patched)
+=== verify the .orig backup exists ===
+[stderr]
+Copy-Item : Access to the path 'C:\Program Files\SilverPalaceLauncherGlobal\Silver 
+Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-ShippingBase.dll.orig' is denied.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798863392028_256.ps1:6 char:1
++ Copy-Item "$g\SilverPalaceClient-Win64-ShippingBase.dll" "$g\SilverPa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Program File...hippingBase.dll:FileInfo) [Copy-Item], Unauthorized 
+   AccessException
+    + FullyQualifiedErrorId : CopyFileInfoItemUnauthorizedAccessError,Microsoft.PowerShell.Commands.CopyItemCommand
+ 
+Copy-Item : Access to the path 'C:\Program Files\SilverPalaceLauncherGlobal\Silver 
+Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-ShippingBase.dll.orig' is denied.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798863392028_256.ps1:6 char:1
++ Copy-Item "$g\SilverPalaceClient-Win64-ShippingBase.dll" "$g\SilverPa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Copy-Item], UnauthorizedAccessException
+    + FullyQualifiedErrorId : System.UnauthorizedAccessException,Microsoft.PowerShell.Commands.CopyItemCommand
+ 
+Exception calling "WriteAllBytes" with "2" argument(s): "Access to the path 'C:\Program 
+Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-ShippingBase.dll' 
+is denied."
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798863392028_256.ps1:8 char:1
++ [IO.File]::WriteAllBytes("$g\SilverPalaceClient-Win64-ShippingBase.dl ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : UnauthorizedAccessException
+ 
+Get-Item : Cannot find path 'C:\Program Files\SilverPalaceLauncherGlobal\Silver 
+Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-ShippingBase.dll.orig' because it does not exist.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798863392028_256.ps1:11 char:1
++ Get-Item "$g\SilverPalaceClient-Win64-ShippingBase.dll.orig" | Select ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Program File...ngBase.dll.orig:String) [Get-Item], ItemNotFoundExcep 
+   tion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand

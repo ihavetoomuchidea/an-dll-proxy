@@ -1,0 +1,120 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'ID3D11Device** ppDevice' (2 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (2 match(es)):
+    332: HMODULE Software,
+    333: UINT Flags,
+    334: const D3D_FEATURE_LEVEL* pFeatureLevels,
+    335: UINT FeatureLevels,
+    336: UINT SDKVersion,
+  337: ID3D11Device** ppDevice,
+    338: D3D_FEATURE_LEVEL* pFeatureLevel,
+    339: ID3D11DeviceContext** ppImmediateContext)
+    340: {
+    341: EnsureInit();
+    342: const ProxyConfig& cfg = Cfg();
+    397: const D3D_FEATURE_LEVEL* pFeatureLevels,
+    398: UINT FeatureLevels,
+    399: UINT SDKVersion,
+    400: const DXGI_SWAP_CHAIN_DESC* pSwapChainDesc,
+    401: IDXGISwapChain** ppSwapChain,
+  402: ID3D11Device** ppDevice,
+    403: D3D_FEATURE_LEVEL* pFeatureLevel,
+    404: ID3D11DeviceContext** ppImmediateContext)
+    405: {
+    406: EnsureInit();
+    407: const ProxyConfig& cfg = Cfg();
+
+--- GREP 'return hr' (2 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (2 match(es)):
+    384: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+    385: } else {
+    386: Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
+    387: DriverTypeName(useDriverType), (void*)useAdapter, Flags);
+    388: }
+  389: return hr;
+    390: }
+    391: 
+    392: extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
+    393: IDXGIAdapter* pAdapter,
+    394: D3D_DRIVER_TYPE DriverType,
+    449: (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
+    450: pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+    451: DriverTypeName(useDriverType));
+    452: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+    453: }
+  454: return hr;
+    455: }
+    456: 
+    457: // ---------------------------------------------------------------------------
+    458: // DllMain
+    459: // ---------------------------------------------------------------------------
+
+--- GREP 'vtable': 0 matches ---
+
+--- GREP 'wrap' (3 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (3 match(es)):
+  1: // d3d11.dll proxy: forwards every export to the real System32\d3d11.dll, wraps the two
+    2: // device-creation entry points, and installs the device interception in uav_hook.cpp.
+    3: //
+    4: // Goal: let an engine that was written for D3D12/FL12 run its D3D11 path at FL 11_1 / SM 5.1,
+    5: // repairing the specific resource-creation mistakes that make UAV creation fail, and giving
+    6: // up loudly (not silently) on anything that genuinely cannot be substituted.
+    164: SLOT(EnableFeatureLevelUpgrade),
+    165: SLOT(OpenAdapter10),
+    166: SLOT(OpenAdapter10_2),
+    167: };
+    168: 
+  169: // Resolved separately because these two are wrapped, not thunked.
+    170: static decltype(&D3D11CreateDevice) g_realD3D11CreateDevice = nullptr;
+    171: static decltype(&D3D11CreateDeviceAndSwapChain) g_realD3D11CreateDeviceAndSwapChain = nullptr;
+    172: 
+    173: static void LoadRealD3D11() {
+    174: if (g_realLoaded) return;
+    322: }
+    323: return written;
+    324: }
+    325: 
+    326: // ---------------------------------------------------------------------------
+  327: // wrapped entry points
+    328: // ---------------------------------------------------------------------------
+    329: extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
+    330: IDXGIAdapter* pAdapter,
+    331: D3D_DRIVER_TYPE DriverType,
+    332: HMODULE Software,
+
+--- GREP 'Proxy_' (3 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (3 match(es)):
+    12: #include <dxgi1_4.h>   // IDXGIFactory4::EnumWarpAdapter
+    13: #include <cstdio>
+    14: #include <cstdarg>
+    15: #include <mutex>
+    16: 
+  17: #include "proxy_config.h"
+    18: #include "uav_hook.h"
+    19: #include "crash_recorder.h"
+    20: #include "call_trace.h"
+    21: #include "d3d11_pfn.inc"
+    22: 
+    324: }
+    325: 
+    326: // ---------------------------------------------------------------------------
+    327: // wrapped entry points
+    328: // ---------------------------------------------------------------------------
+  329: extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
+    330: IDXGIAdapter* pAdapter,
+    331: D3D_DRIVER_TYPE DriverType,
+    332: HMODULE Software,
+    333: UINT Flags,
+    334: const D3D_FEATURE_LEVEL* pFeatureLevels,
+    387: DriverTypeName(useDriverType), (void*)useAdapter, Flags);
+    388: }
+    389: return hr;
+    390: }
+    391: 
+  392: extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
+    393: IDXGIAdapter* pAdapter,
+    394: D3D_DRIVER_TYPE DriverType,
+    395: HMODULE Software,
+    396: UINT Flags,
+    397: const D3D_FEATURE_LEVEL* pFeatureLevels,

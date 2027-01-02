@@ -1,0 +1,34 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== 1784: device creation trace ==='
+Select-String -Path "$g\d3d11_proxy-1784.log" -Pattern 'DeviceAndSwapChain|CreateDevice ->|created:' | Select -First 10 | ForEach-Object Line
+'=== 1784 tail ==='
+Get-Content "$g\d3d11_proxy-1784.log" -Tail 10
+'=== 1784 timestamps ==='
+Get-Content "$g\d3d11_proxy-1784.log" | ForEach-Object { if ($_ -match '^\[(\d+:\d+:\d+)\.') { $Matches[1] } } | Select -Unique` (exit 0, 4051ms) ---
+=== 1784: device creation trace ===
+[10:15:17.954] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[10:15:17.980]   D3D11CreateDevice -> hr=0x00000000
+[10:15:17.980]   created: device=0000000010C8D140 context=0000000031DE34F8 featureLevel=11_1 driverType=UNKNOWN
+[10:15:17.994]   D3D11CreateDevice -> hr=0x00000000
+[10:15:17.994]   created: device=0000000010C8BE90 context=0000000031DE34F8 featureLevel=11_1 driverType=UNKNOWN
+[10:15:18.363]   D3D11CreateDevice -> hr=0x00000000
+[10:15:18.363]   created: device=0000000013BFC800 context=0000000031BD4E28 featureLevel=11_1 driverType=UNKNOWN
+=== 1784 tail ===
+[10:15:27.884] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=256 stride=16)
+[10:15:28.085] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+[10:15:28.086] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4 stride=4)
+[10:15:28.086] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[10:15:28.116] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[10:15:28.124] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=8 stride=8)
+[10:15:28.142] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[10:15:28.142] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[10:15:28.143] CreateShaderResourceView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[10:15:28.157] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+=== 1784 timestamps ===
+10:15:17
+10:15:18
+10:15:27
+10:15:28
+

@@ -1,0 +1,13 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$l = "$env:LOCALAPPDATA\d3d12_proxy.log"
+if (Test-Path $l) { $i = Get-Item $l; "d3d12 log: $($i.Length) bytes, $($i.LastWriteTime)"; Get-Content $l -Tail 40 } else { 'no d3d12_proxy.log in LOCALAPPDATA' }
+Get-ChildItem 'C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64' -Filter 'd3d12*.log' -ErrorAction SilentlyContinue | Select Name,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 4654ms) ---
+no d3d12_proxy.log in LOCALAPPDATA
+
+Name            Length LastWriteTime      
+----            ------ -------------      
+d3d12_proxy.log   5664 1/2/2027 1:06:49 AM
+
+
+

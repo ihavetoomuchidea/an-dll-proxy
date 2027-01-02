@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBA3N2YB1C3F4KYNSCS154JQ_t11): created=[], updated=["src_d3d11/call_trace.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/call_trace.cpp' (no re-read needed)]:
+@@ L35..L43 @@
+35: void TraceDumpRecent(TraceAppendFn append, unsigned count) {
+36:     if (!append || g_seq == 0) return;
+37:     if (count > kRingSize) count = kRingSize;
+38: 
+39:     // Entries can be up to kTextSize-1 characters, so the line buffer must be able to
+40:     // hold the sequence number plus a full entry. A too-small buffer here would corrupt
+41:     // the crash handler's own stack - exactly when evidence matters most.
+42:     char line[kTextSize + 32];
+43:     wsprintfA(line, "recent proxy calls (newest last, seq up to %lu):\r\n", g_seq);

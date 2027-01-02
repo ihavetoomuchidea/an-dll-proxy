@@ -1,0 +1,31 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src_d3d11/proxy_d3d11.cpp': expected lines not found:
+    HRESULT hr = g_realD3D11CreateDeviceAndSwapChain(useAdapter, useDriverType,
+        useAdapter ? nullptr : Software, Flags, requestLevels, requestCount, SDKVersion,
+        pSwapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppImmediateContext);
+    if (FAILED(hr)) {
+--- ACTUAL DISK LINES AROUND L451 (use these exact lines to retry apply_patch without extra read_file) ---
+439:     D3D_FEATURE_LEVEL clamped[16] = {};
+440:     const D3D_FEATURE_LEVEL* requestLevels = pFeatureLevels;
+441:     UINT requestCount = FeatureLevels;
+442:     if (pFeatureLevels && FeatureLevels > 0) {
+443:         requestCount = ClampFeatureLevelList(pFeatureLevels, FeatureLevels, clamped);
+444:         requestLevels = clamped;
+445:         if (requestCount == 0) {
+446:             requestLevels = nullptr;
+447:             requestCount = 0;
+448:         }
+449:     }
+450: 
+451:     HRESULT hr = g_realD3D11CreateDeviceAndSwapChain(
+452:         useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags, requestLevels, requestCount, SDKVersion,
+453:         pSwapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppImmediateContext);
+454:     Log("  D3D11CreateDeviceAndSwapChain -> hr=0x%08X", (unsigned)hr);
+455:     if (SUCCEEDED(hr)) {
+456:         Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
+457:             (void*)(ppDevice ? *ppDevice : nullptr),
+458:             (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
+459:             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+460:             DriverTypeName(useDriverType));
+461:         if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+462: if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+463:     }

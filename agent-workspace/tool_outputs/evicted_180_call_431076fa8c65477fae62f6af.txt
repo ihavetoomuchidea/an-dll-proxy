@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MBA4CXAEXE5MCKKAAF7HH0BN_t6): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L774..L782 @@
+774:             translated.Format = fmt;
+775:             useDesc = &translated;
+776:         }
+777:     }
+778:     const HRESULT hr = g_origCreateSRV(self, resource, useDesc, outView);
+779:     TraceCall("CreateSRV exit hr=0x%08X out=%p", (unsigned)hr,
+780:               outView ? (void*)*outView : nullptr);
+781:     return hr;
+782: }
+@@ L380..L388 @@
+380:         Log("CreateBuffer FAILED hr=0x%08X ByteWidth=%u Usage=%s BindFlags=0x%X(%s) MiscFlags=0x%X(%s) stride=%u",
+381:             (unsigned)hr, desc->ByteWidth, UsageName(desc->Usage),
+382:             desc->BindFlags, binds, desc->MiscFlags, misc, desc->StructureByteStride);
+383:     }
+384:     return hr;
+385: }
+386: 
+387: // Adds D3D11_BIND_UNORDERED_ACCESS to a texture descriptor when the format really supports
+388: // typed UAVs. Guarded by a format-support query so we never turn a working texture into a

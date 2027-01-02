@@ -1,0 +1,36 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 400..432; 0.03 MB, use start_line/end_line or byte_offset to read more) ---
+400: static void MaybeHookDevice(REFIID /*riid*/, void** ppDevice) {
+401:     if (!ppDevice || !*ppDevice) return;
+402:     // Always QI for ID3D12Device so we work regardless of which version IID was requested.
+403:     ID3D12Device* dev = nullptr;
+404:     if (SUCCEEDED(reinterpret_cast<IUnknown*>(*ppDevice)->QueryInterface(__uuidof(ID3D12Device), (void**)&dev)) && dev) {
+405:         InstallDeviceHook(dev);
+406:         dev->Release();
+407:     } else {
+408:         // Fallback: treat the returned pointer as a device.
+409:         InstallDeviceHook(reinterpret_cast<ID3D12Device*>(*ppDevice));
+410:     }
+411: }
+412: 
+413: extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
+414:     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
+415: {
+416:     EnsureInit();
+417:     const ProxyConfig& cfg = Cfg();
+418:     const D3D_FEATURE_LEVEL requestedFL = MinimumFeatureLevel;
+419:     Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p",
+420:         FLName(requestedFL), (unsigned)requestedFL, ppDevice);
+421:     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
+422: 
+423:     if (cfg.useD3D12On11) {
+424:         HRESULT hrW = CreateWrapperDeviceStack(D3D_DRIVER_TYPE_HARDWARE, requestedFL, riid, ppDevice);
+425:         if (SUCCEEDED(hrW)) {
+426:             return hrW;
+427:         }
+428:         Log("  d3d12on11 path failed (hr=0x%08X); falling back to real D3D12", (unsigned)hrW);
+429:     }
+430: 
+431:     D3D_FEATURE_LEVEL tryFL = requestedFL;
+432:     if (cfg.forceDeviceCreateLevel && requestedFL > cfg.deviceCreateLevel) {

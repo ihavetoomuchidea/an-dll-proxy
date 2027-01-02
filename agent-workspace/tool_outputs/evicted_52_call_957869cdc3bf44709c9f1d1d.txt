@@ -1,0 +1,252 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/crash_recorder.cpp (lines 1..249; 249 lines) ---
+1: #include "crash_recorder.h"
+2: 
+3: #include <cstdio>
+4: #include <cwchar>
+5: 
+6: static HANDLE g_crashLog = INVALID_HANDLE_VALUE;
+7: static HMODULE g_selfModule = nullptr;
+8: static volatile LONG g_inHandler = 0;
+9: static PVOID g_handler = nullptr;
+10: 
+11: static void AppendRaw(const char* text, DWORD len) {
+12:     if (g_crashLog == INVALID_HANDLE_VALUE || !text || len == 0) return;
+13:     DWORD written = 0;
+14:     WriteFile(g_crashLog, text, len, &written, nullptr);
+15:     FlushFileBuffers(g_crashLog);
+16: }
+17: 
+18: static void Append(const char* text) {
+19:     if (!text) return;
+20:     AppendRaw(text, (DWORD)lstrlenA(text));
+21: }
+22: 
+23: static void DescribeAddress(ULONG_PTR address, char* out, size_t count);
+24: 
+25: // ---------------------------------------------------------------------------
+26: // stack unwinding
+27: // ---------------------------------------------------------------------------
+28: // x64 unwinding needs the RUNTIME_FUNCTION table, which lives in the exception directory of
+29: // the module that owns the address. RtlLookupFunctionEntry consults it; RtlVirtualUnwind
+30: // then produces the caller's frame. This is the only way to recover the real call chain of
+31: // a fault, since the handler itself runs on the dispatcher's stack.
+32: 
+33: #if defined(_M_X64) || defined(__x86_64__)
+34: #define CRASH_RECORDER_X64 1
+35: #endif
+36: 
+37: #ifdef CRASH_RECORDER_X64
+38: 
+39: // Declared dynamically because the exact prototypes are not exposed by every SDK version.
+40: // The signatures must match ntdll exactly - getting them wrong yields a single bogus frame
+41: // instead of a call chain, which is exactly the failure mode that wastes debugging time.
+42: //
+43: //   PRUNTIME_FUNCTION RtlLookupFunctionEntry(DWORD64 ControlPc, PDWORD64 ImageBase,
+44: //                                           PUNWIND_HISTORY_TABLE HistoryTable);
+45: //   PEXCEPTION_ROUTINE RtlVirtualUnwind(ULONG HandlerType, DWORD64 ImageBase,
+46: //                                       DWORD64 ControlPc, PRUNTIME_FUNCTION FunctionEntry,
+47: //                                       PCONTEXT ContextRecord, PVOID* HandlerData,
+48: //                                       PDWORD64 EstablisherFrame,
+49: //                                       PKNONVOLATILE_CONTEXT_POINTERS ContextPointers);
+50: typedef PRUNTIME_FUNCTION(NTAPI* PFN_LookupFunctionEntry)(DWORD64, PDWORD64, PVOID);
+51: typedef PEXCEPTION_ROUTINE(NTAPI* PFN_VirtualUnwind)(
+52:     ULONG, DWORD64, DWORD64, PRUNTIME_FUNCTION, PCONTEXT,
+53:     PVOID*, PDWORD64, PVOID);
+54: 
+55: static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
+56:                                      char* frame, int frameSize) {
+57:     HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+58:     if (!ntdll) { Append("  (ntdll unavailable)\r\n"); return; }
+59: 
+60:     PFN_LookupFunctionEntry lookup =
+61:         (PFN_LookupFunctionEntry)(void*)GetProcAddress(ntdll, "RtlLookupFunctionEntry");
+62:     PFN_VirtualUnwind unwind =
+63:         (PFN_VirtualUnwind)(void*)GetProcAddress(ntdll, "RtlVirtualUnwind");
+64:     if (!lookup || !unwind) { Append("  (unwind API unavailable)\r\n"); return; }
+65: 
+66:     CONTEXT c = *ctx;
+67:     ULONG64 est = 0;
+68:     for (int depth = 0; depth < 40; ++depth) {
+69:         const DWORD64 pc = c.Rip;
+70:         if (!pc) break;
+71: 
+72:         DescribeAddress((ULONG_PTR)pc, frame, (size_t)frameSize);
+73:         wsprintfA(line, "  [%02d] %s", depth, frame);
+74:         Append(line);
+75:         Append("\r\n");
+76: 
+77:         DWORD64 imageBase = 0;
+78:         PRUNTIME_FUNCTION fn = lookup(pc, &imageBase, nullptr);
+79:         if (!fn) {
+80:             // Leaf function: the return address sits at the top of the stack.
+81:             if (!c.Rsp) break;
+82:             const ULONG64 ret = *(ULONG64*)c.Rsp;
+83:             if (ret <= pc || ret == 0) break;
+84:             c.Rip = ret;
+85:             c.Rsp += 8;
+86:             continue;
+87:         }
+88: 
+89:         PVOID handlerData = nullptr;
+90:         ULONG64 establisher = 0;
+91:         const ULONG64 oldRip = c.Rip;
+92:         const ULONG64 oldRsp = c.Rsp;
+93:         // UNW_FLAG_NHANDLER (0): just unwind, do not run any language handler.
+94:         unwind(0 /*HandlerType*/, imageBase, pc, fn, &c, &handlerData, &establisher, nullptr);
+95:         if (c.Rip == oldRip && c.Rsp == oldRsp) break;  // no progress, avoid a loop
+96:     }
+97: }
+98: 
+99: #else
+100: 
+101: static void WalkStackFromContextImpl(CONTEXT*, char* line, int lineSize,
+102:                                      char* frame, int frameSize) {
+103:     Append("  (unwinding implemented for x64 only)\r\n");
+104: }
+105: 
+106: #endif
+107: 
+108: static void WalkStackFromContext(CONTEXT* ctx, char* line, int lineSize,
+109:                                  char* frame, int frameSize) {
+110:     if (!ctx) { Append("  (no context record)\r\n"); return; }
+111:     WalkStackFromContextImpl(ctx, line, lineSize, frame, frameSize);
+112: }
+113: 
+114: void OpenCrashLog() {
+115:     if (g_crashLog != INVALID_HANDLE_VALUE) return;
+116: 
+117:     wchar_t dir[MAX_PATH] = {};
+118:     if (g_selfModule) {
+119:         DWORD n = GetModuleFileNameW(g_selfModule, dir, MAX_PATH);
+120:         if (n != 0 && n < MAX_PATH) {
+121:             for (DWORD i = n; i > 0; --i) {
+122:                 if (dir[i - 1] == L'\\' || dir[i - 1] == L'/') { dir[i] = L'\0'; break; }
+123:             }
+124:         }
+125:     }
+126: 
+127:     wchar_t path[MAX_PATH] = {};
+128:     if (dir[0]) {
+129:         swprintf_s(path, L"%sd3d11_proxy-crash.log", dir);
+130:         g_crashLog = CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+131:                                  nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+132:         if (g_crashLog != INVALID_HANDLE_VALUE) return;
+133:     }
+134: 
+135:     wchar_t fallback[MAX_PATH] = {};
+136:     DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", fallback, MAX_PATH);
+137:     if (n > 0 && n < MAX_PATH) {
+138:         swprintf_s(path, L"%s\\d3d11_proxy-crash.log", fallback);
+139:         g_crashLog = CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+140:                                  nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+141:     }
+142: }
+143: 
+144: // Resolves an address to "module+offset", or "(unresolved)" when it is not inside any module.
+145: static void DescribeAddress(ULONG_PTR address, char* out, size_t count) {
+146:     out[0] = '\0';
+147:     HMODULE mod = nullptr;
+148:     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+149:                             GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+150:                             (LPCWSTR)address, &mod) || !mod) {
+151:         wsprintfA(out, "0x%p (unresolved)", (void*)address);
+152:         return;
+153:     }
+154: 
+155:     wchar_t modPath[MAX_PATH] = {};
+156:     GetModuleFileNameW(mod, modPath, MAX_PATH);
+157:     const wchar_t* base = modPath;
+158:     for (const wchar_t* p = modPath; *p; ++p) {
+159:         if (*p == L'\\' || *p == L'/') base = p + 1;
+160:     }
+161: 
+162:     char modName[MAX_PATH] = {};
+163:     WideCharToMultiByte(CP_ACP, 0, base, -1, modName, MAX_PATH, nullptr, nullptr);
+164:     const ULONG_PTR offset = address - (ULONG_PTR)mod;
+165:     // wsprintfA has no 64-bit length modifier, so the offset is emitted in two 32-bit halves.
+166:     // Module-relative offsets fit in 32 bits for any real DLL, but printing both keeps it
+167:     // correct even for an enormous image.
+168:     const unsigned long lo = (unsigned long)(offset & 0xFFFFFFFFu);
+169:     const unsigned long hi = (unsigned long)(offset >> 32);
+170:     if (hi != 0) {
+171:         wsprintfA(out, "0x%p %s+0x%lX%08lX", (void*)address, modName, hi, lo);
+172:     } else {
+173:         wsprintfA(out, "0x%p %s+0x%lX", (void*)address, modName, lo);
+174:     }
+175: }
+176: 
+177: static LONG CALLBACK CrashHandler(EXCEPTION_POINTERS* info) {
+178:     if (!info || !info->ExceptionRecord) return EXCEPTION_CONTINUE_SEARCH;
+179: 
+180:     const DWORD code = info->ExceptionRecord->ExceptionCode;
+181:     // Only record genuine faults; C++ exceptions and debug prints flow through VEH constantly.
+182:     if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
+183:         code != EXCEPTION_IN_PAGE_ERROR && code != EXCEPTION_STACK_OVERFLOW &&
+184:         code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_INT_DIVIDE_BY_ZERO) {
+185:         return EXCEPTION_CONTINUE_SEARCH;
+186:     }
+187: 
+188:     // Block re-entry: a fault inside this handler must not recurse.
+189:     if (InterlockedExchange(&g_inHandler, 1) != 0) return EXCEPTION_CONTINUE_SEARCH;
+190: 
+191:     char line[512];
+192:     char where[320];
+193:     char frame[320];
+194: 
+195:     wsprintfA(line, "\r\n=== CRASH RECORDER ===\r\n");
+196:     Append(line);
+197: 
+198:     wsprintfA(line, "exception code : 0x%08lX", code);
+199:     Append(line);
+200:     const char* kind = "";
+201:     switch (code) {
+202:     case EXCEPTION_ACCESS_VIOLATION: kind = " (EXCEPTION_ACCESS_VIOLATION)"; break;
+203:     case EXCEPTION_ILLEGAL_INSTRUCTION: kind = " (ILLEGAL_INSTRUCTION)"; break;
+204:     case EXCEPTION_IN_PAGE_ERROR: kind = " (IN_PAGE_ERROR)"; break;
+205:     case EXCEPTION_STACK_OVERFLOW: kind = " (STACK_OVERFLOW)"; break;
+206:     case EXCEPTION_PRIV_INSTRUCTION: kind = " (PRIV_INSTRUCTION)"; break;
+207:     case EXCEPTION_INT_DIVIDE_BY_ZERO: kind = " (INT_DIVIDE_BY_ZERO)"; break;
+208:     default: break;
+209:     }
+210:     Append(kind);
+211:     Append("\r\n");
+212: 
+213:     DescribeAddress((ULONG_PTR)info->ExceptionRecord->ExceptionAddress, where, sizeof(where));
+214:     wsprintfA(line, "fault address  : %s", where);
+215:     Append(line);
+216:     Append("\r\n");
+217: 
+218:     // For an AV, Argument 0 says read/write/execute and Argument 1 is the address touched.
+219:     if (code == EXCEPTION_ACCESS_VIOLATION && info->ExceptionRecord->NumberParameters >= 2) {
+220:         const ULONG_PTR op = info->ExceptionRecord->ExceptionInformation[0];
+221:         const ULONG_PTR addr = info->ExceptionRecord->ExceptionInformation[1];
+222:         const char* opName = (op == 0) ? "read" : (op == 1) ? "write" : (op == 8) ? "execute" : "?";
+223:         wsprintfA(line, "access         : %s at 0x%p", opName, (void*)addr);
+224:         Append(line);
+225:         Append("\r\n");
+226:     }
+227: 
+228:     wsprintfA(line, "thread id      : %lu", GetCurrentThreadId());
+229:     Append(line);
+230:     Append("\r\n");
+231: 
+232:     // Walk the *faulting* stack. RtlCaptureStackBackTrace captures the handler's own stack,
+233:     // where the exception dispatcher and every registered VEH sit on top of the real frames,
+234:     // so it shows dispatch machinery instead of the faulting call chain. Unwinding from the
+235:     // CONTEXT record of the fault gives the genuine sequence of callers.
+236:     Append("stack (unwound from faulting context):\r\n");
+237:     WalkStackFromContext(info->ContextRecord, line, sizeof(line), frame, sizeof(frame));
+238: 
+239:     Append("=== END CRASH RECORDER ===\r\n");
+240: 
+241:     // Let the engine's and the publisher SDK's handlers run unchanged.
+242:     return EXCEPTION_CONTINUE_SEARCH;
+243: }
+244: 
+245: void InstallCrashRecorder(HMODULE selfModule) {
+246:     g_selfModule = selfModule;
+247:     if (g_handler) return;
+248:     g_handler = AddVectoredExceptionHandler(1 /* first */, CrashHandler);
+249: }

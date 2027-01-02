@@ -1,0 +1,65 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'TranslatedResourceFormat()' (8 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (8 match(es)):
+    405: // 90 B8G8R8A8_UNORM_SRGB, 91 B8G8R8X8_TYPELESS, 92 B8G8R8X8_UNORM_SRGB
+    406: return f >= 87 && f <= 92;
+    407: }
+    408: 
+    409: static DXGI_FORMAT TranslatedViewFormat() { return DXGI_FORMAT_R8G8B8A8_UNORM; }        // 28
+  410: static DXGI_FORMAT TranslatedResourceFormat() { return DXGI_FORMAT_R8G8B8A8_TYPELESS; }  // 27
+    411: 
+    412: // Actual format of an existing resource, or UNKNOWN when it cannot be queried.
+    413: static DXGI_FORMAT ResourceFormat(ID3D11Resource* resource) {
+    414: if (!resource) return DXGI_FORMAT_UNKNOWN;
+    415: D3D11_RESOURCE_DIMENSION dim = D3D11_RESOURCE_DIMENSION_UNKNOWN;
+    464: {
+    465: if (!Cfg().d3d11TranslateBgraUav) return requested;
+    466: if (!resource || !IsBgraFamily(requested)) return requested;
+    467: 
+    468: const DXGI_FORMAT actual = ResourceFormat(resource);
+  469: if (actual != TranslatedResourceFormat()) return requested;
+    470: 
+    471: const DXGI_FORMAT translated = TranslatedViewFormat();
+    472: if (g_origCheckFormatSupport) {
+    473: UINT support = 0;
+    474: if (SUCCEEDED(g_origCheckFormatSupport(self, translated, &support)) &&
+    513: D3D11_TEXTURE2D_DESC d = *desc;
+    514: bool changed = false;
+    515: 
+    516: if (ShouldTranslateResourceFormat(d.BindFlags, d.Format) && d.SampleDesc.Count <= 1) {
+    517: Log("CreateTexture2D FIX: format %u (BGRA) -> %u (RGBA) so a typed UAV is possible "
+  518: "(%ux%u, UAV bind present)", (unsigned)d.Format, (unsigned)TranslatedResourceFormat(),
+    519: d.Width, d.Height);
+  520: d.Format = TranslatedResourceFormat();
+    521: changed = true;
+    522: }
+    523: 
+    524: if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, d.SampleDesc.Count,
+    525: &d.BindFlags, "Texture2D")) changed = true;
+    546: 
+    547: D3D11_TEXTURE1D_DESC d = *desc;
+    548: bool changed = false;
+    549: if (ShouldTranslateResourceFormat(d.BindFlags, d.Format)) {
+    550: Log("CreateTexture1D FIX: format %u (BGRA) -> %u (RGBA) for typed UAV support",
+  551: (unsigned)d.Format, (unsigned)TranslatedResourceFormat());
+  552: d.Format = TranslatedResourceFormat();
+    553: changed = true;
+    554: }
+    555: if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture1D")) changed = true;
+    556: HRESULT hr = g_origCreateTexture1D(self, changed ? &d : desc, initialData, outTexture);
+    557: if (FAILED(hr)) TraceCall("CreateTexture1D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+    574: 
+    575: D3D11_TEXTURE3D_DESC d = *desc;
+    576: bool changed = false;
+    577: if (ShouldTranslateResourceFormat(d.BindFlags, d.Format)) {
+    578: Log("CreateTexture3D FIX: format %u (BGRA) -> %u (RGBA) for typed UAV support",
+  579: (unsigned)d.Format, (unsigned)TranslatedResourceFormat());
+  580: d.Format = TranslatedResourceFormat();
+    581: changed = true;
+    582: }
+    583: if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture3D")) changed = true;
+    584: HRESULT hr = g_origCreateTexture3D(self, changed ? &d : desc, initialData, outTexture);
+    585: if (FAILED(hr)) TraceCall("CreateTexture3D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+
+--- GREP 'static D3D11_TEXTURE2D_DESC': 0 matches ---

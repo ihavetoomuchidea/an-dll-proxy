@@ -1,0 +1,22 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798899952107_353.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   40fe368..29a602b  main -> main
+
+head=29a602b
+BUILD: completed/success run=53248003364
+exit=2
+[stderr]
+Select-Object : A parameter cannot be found that matches parameter name 'Object'.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798899952107_353.ps1:37 char:49
++     Get-Content "$test\dx12_probe.log" | Select -Object -Skip 55
++                                                 ~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Select-Object], ParameterBindingException
+    + FullyQualifiedErrorId : NamedParameterNotFound,Microsoft.PowerShell.Commands.SelectObjectCommand

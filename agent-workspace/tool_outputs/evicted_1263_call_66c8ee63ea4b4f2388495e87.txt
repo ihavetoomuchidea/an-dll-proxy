@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798902584389_377.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   3e1112c..d920376  main -> main
+
+head=d920376
+BUILD: completed/failure run=53252363510
+2027-01-02T05:10:37.7154689Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(142,1): error C2001: newline in string literal [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7161425Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(142,1): error C2015: too many characters in constant [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7163245Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(144,1): error C2001: newline in string literal [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7171555Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(144,1): error C2015: too many characters in constant [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7192212Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(144,1): error C2143: syntax error: missing ';' before 'constant' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7193971Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(145,5): error C2275: 'HRESULT': expected an expression instead of a type [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7196510Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(145,5): error C2146: syntax error: missing ')' before identifier '_h' [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7199476Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(145,5): error C2065: '_h': undeclared identifier [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7204565Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(146,5): error C2447: '{': missing function header (old-style formal list?) [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+2027-01-02T05:10:37.7206171Z D:\a\an-dll-proxy\an-dll-proxy\samples\dx12_stress.cpp(147,5): error C2447: '{': missing function header (old-style formal list?) [D:\a\an-dll-proxy\an-dll-proxy\build\dx12_stress.vcxproj]
+[stderr]
+warning: in the working copy of '.github/workflows/build.yml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'samples/dx12_stress.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'samples/vk_probe.cpp', LF will be replaced by CRLF the next time Git touches it

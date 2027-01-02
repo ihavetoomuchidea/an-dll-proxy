@@ -1,0 +1,16 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'InstallContextHook' (1 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (1 match(es)):
+    391: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+  392: if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+    393: } else {
+
+--- GREP 'InstallD3D11DeviceHook' (2 match(es) in 1 file(s)) ---
+src_d3d11/proxy_d3d11.cpp (2 match(es)):
+    390: DriverTypeName(useDriverType));
+  391: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+    392: if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+    459: DriverTypeName(useDriverType));
+  460: if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+    461: }

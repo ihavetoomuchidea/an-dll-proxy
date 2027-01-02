@@ -1,0 +1,176 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <cstdio>
+#include <cwchar>
+#include <mutex>
+
+#include "proxy_config.h"
+
+void Log(const char* fmt, ...);
+const char* FLName(D3D_FEATURE_LEVEL fl);
+
+static std::mutex g_cfgMutex;
+static ProxyConfig g_cfg;
+static bool g_cfgLoaded = false;
+static HMODULE g_selfModule = nullptr;
+
+void ProxyConfigSetModule(HMODULE self) { g_selfModule = self; }
+
+static void SelfDir(wchar_t* out, size_t count) {
+    out[0] = L'\0';
+    if (!g_selfModule || count == 0) return;
+    DWORD n = GetModuleFileNameW(g_selfModule, out, (DWORD)count);
+    if (n == 0 || n >= count) { out[0] = L'\0'; return; }
+    for (DWORD i = n; i > 0; --i) {
+        if (out[i - 1] == L'\\' || out[i - 1] == L'/') { out[i] = L'\0'; return; }
+    }
+    out[0] = L'\0';
+}
+
+D3D_FEATURE_LEVEL ParseFeatureLevel(const wchar_t* s, D3D_FEATURE_LEVEL fallback) {
+    if (!s || !s[0]) return fallback;
+    static const struct { const wchar_t* name; D3D_FEATURE_LEVEL v; } kMap[] = {
+        { L"11_0", D3D_FEATURE_LEVEL_11_0 },
+        { L"11_1", D3D_FEATURE_LEVEL_11_1 },
+        { L"12_0", D3D_FEATURE_LEVEL_12_0 },
+        { L"12_1", D3D_FEATURE_LEVEL_12_1 },
+        { L"12_2", D3D_FEATURE_LEVEL_12_2 },
+        { L"10_0", D3D_FEATURE_LEVEL_10_0 },
+        { L"10_1", D3D_FEATURE_LEVEL_10_1 },
+    };
+    for (const auto& e : kMap) {
+        if (_wcsicmp(s, e.name) == 0) return e.v;
+    }
+    // Allow hex/numeric input like "0xb100".
+    wchar_t* end = nullptr;
+    unsigned long v = wcstoul(s, &end, 0);
+    if (end && end != s && v != 0) return (D3D_FEATURE_LEVEL)v;
+    return fallback;
+}
+
+D3D_SHADER_MODEL ParseShaderModel(const wchar_t* s, D3D_SHADER_MODEL fallback) {
+    if (!s || !s[0]) return fallback;
+    static const struct { const wchar_t* name; D3D_SHADER_MODEL v; } kMap[] = {
+        { L"5_1", D3D_SHADER_MODEL_5_1 },
+        { L"6_0", D3D_SHADER_MODEL_6_0 },
+        { L"6_1", D3D_SHADER_MODEL_6_1 },
+        { L"6_2", D3D_SHADER_MODEL_6_2 },
+        { L"6_3", D3D_SHADER_MODEL_6_3 },
+        { L"6_4", D3D_SHADER_MODEL_6_4 },
+        { L"6_5", D3D_SHADER_MODEL_6_5 },
+        { L"6_6", D3D_SHADER_MODEL_6_6 },
+        { L"6_7", D3D_SHADER_MODEL_6_7 },
+        { L"6_8", D3D_SHADER_MODEL_6_8 },
+    };
+    for (const auto& e : kMap) {
+        if (_wcsicmp(s, e.name) == 0) return e.v;
+    }
+    wchar_t* end = nullptr;
+    unsigned long v = wcstoul(s, &end, 0);
+    if (end && end != s && v != 0 && v <= 0xFF) return (D3D_SHADER_MODEL)v;
+    return fallback;
+}
+
+static void WriteDefaultIni(const wchar_t* path) {
+    // Only used when the ini is missing, so the user has something to edit.
+    struct KV { const wchar_t* key; const wchar_t* val; };
+    static const KV defaults[] = {
+        { L"LogLevel",               L"1"    },
+        { L"ClampFeatureLevel",      L"1"    },
+        { L"ClampShaderModel",       L"1"    },
+        { L"ClampOptions",           L"1"    },
+        { L"MaxFeatureLevel",        L"11_1" },
+        { L"MaxShaderModel",         L"5_1"  },
+        { L"ZeroUnknownFeatures",    L"1"    },
+        { L"FailUnknownFeatures",    L"0"    },
+        { L"ForceDeviceCreateLevel", L"0"    },
+        { L"DeviceCreateLevel",      L"11_1" },
+        { L"DowngradeReportSuccess", L"1"    },
+        { L"LogFormatSupport",       L"0"    },
+        { L"LogAllQueries",          L"0"    },
+    };
+    for (const auto& kv : defaults) {
+        WritePrivateProfileStringW(L"d3d12_proxy", kv.key, kv.val, path);
+    }
+}
+
+static void LoadFromIni(ProxyConfig& c, const wchar_t* path) {
+    auto getInt = [&](const wchar_t* key, int def) {
+        return (int)GetPrivateProfileIntW(L"d3d12_proxy", key, def, path);
+    };
+    auto getStr = [&](const wchar_t* key, const wchar_t* def, wchar_t* out, DWORD outCount) {
+        out[0] = L'\0';
+        GetPrivateProfileStringW(L"d3d12_proxy", key, def, out, outCount, path);
+    };
+
+    c.logLevel = getInt(L"LogLevel", c.logLevel);
+    c.clampFeatureLevel = getInt(L"ClampFeatureLevel", c.clampFeatureLevel ? 1 : 0) != 0;
+    c.clampShaderModel = getInt(L"ClampShaderModel", c.clampShaderModel ? 1 : 0) != 0;
+    c.clampOptions = getInt(L"ClampOptions", c.clampOptions ? 1 : 0) != 0;
+    c.zeroUnknownFeatures = getInt(L"ZeroUnknownFeatures", c.zeroUnknownFeatures ? 1 : 0) != 0;
+    c.failUnknownFeatures = getInt(L"FailUnknownFeatures", c.failUnknownFeatures ? 1 : 0) != 0;
+    c.forceDeviceCreateLevel = getInt(L"ForceDeviceCreateLevel", c.forceDeviceCreateLevel ? 1 : 0) != 0;
+    c.downgradeReportSuccess = getInt(L"DowngradeReportSuccess", c.downgradeReportSuccess ? 1 : 0) != 0;
+    c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
+    c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
+
+    wchar_t buf[MAX_PATH] = {};
+    getStr(L"MaxFeatureLevel", L"11_1", buf, MAX_PATH);
+    c.maxFeatureLevel = ParseFeatureLevel(buf, c.maxFeatureLevel);
+    getStr(L"MaxShaderModel", L"5_1", buf, MAX_PATH);
+    c.maxShaderModel = ParseShaderModel(buf, c.maxShaderModel);
+    getStr(L"DeviceCreateLevel", L"11_1", buf, MAX_PATH);
+    c.deviceCreateLevel = ParseFeatureLevel(buf, c.deviceCreateLevel);
+
+    if (c.zeroUnknownFeatures && c.failUnknownFeatures) {
+        // Both set is contradictory; zeroing is the historically-tested path.
+        c.failUnknownFeatures = false;
+        Log("CONFIG: ZeroUnknownFeatures and FailUnknownFeatures both set; using ZeroUnknownFeatures");
+    }
+}
+
+static void LoadLocked() {
+    if (g_cfgLoaded) return;
+    g_cfgLoaded = true;
+
+    wchar_t dir[MAX_PATH] = {};
+    SelfDir(dir, MAX_PATH);
+
+    wchar_t iniPath[MAX_PATH] = {};
+    if (dir[0]) {
+        wcsncat_s(iniPath, dir, _TRUNCATE);
+        wcsncat_s(iniPath, L"d3d12_proxy.ini", _TRUNCATE);
+    }
+
+    if (iniPath[0] && GetFileAttributesW(iniPath) != INVALID_FILE_ATTRIBUTES) {
+        LoadFromIni(g_cfg, iniPath);
+        wcsncat_s(g_cfg.sourcePath, iniPath, _TRUNCATE);
+        g_cfg.loadedFromFile = true;
+        Log("CONFIG loaded from: %ls", iniPath);
+    } else {
+        Log("CONFIG: no ini found next to proxy (using built-in defaults)");
+        if (iniPath[0]) {
+            // Creating it makes tuning possible without a rebuild next run.
+            WriteDefaultIni(iniPath);
+            if (GetFileAttributesW(iniPath) != INVALID_FILE_ATTRIBUTES) {
+                wcsncat_s(g_cfg.sourcePath, iniPath, _TRUNCATE);
+                Log("CONFIG: wrote default ini -> %ls", iniPath);
+            }
+        }
+    }
+
+    Log("CONFIG: LogLevel=%d ClampFeatureLevel=%d ClampShaderModel=%d ClampOptions=%d MaxFL=%s MaxSM=0x%X "
+        "ZeroUnknown=%d FailUnknown=%d ForceDeviceFL=%d DeviceFL=%s DowngradeOK=%d LogFormatSupport=%d LogAllQueries=%d",
+        g_cfg.logLevel,
+        (int)g_cfg.clampFeatureLevel, (int)g_cfg.clampShaderModel, (int)g_cfg.clampOptions,
+        FLName(g_cfg.maxFeatureLevel), (unsigned)g_cfg.maxShaderModel,
+        (int)g_cfg.zeroUnknownFeatures, (int)g_cfg.failUnknownFeatures,
+        (int)g_cfg.forceDeviceCreateLevel, FLName(g_cfg.deviceCreateLevel),
+        (int)g_cfg.downgradeReportSuccess, (int)g_cfg.logFormatSupport, (int)g_cfg.logAllQueries);
+}
+
+const ProxyConfig& Cfg() {
+    std::lock_guard<std::mutex> lock(g_cfgMutex);
+    LoadLocked();
+    return g_cfg;
+}

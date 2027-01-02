@@ -1,0 +1,24 @@
+Changes applied (dry_run=false, backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t7): created=[], updated=["src/dllmain.cpp", "src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L420..L428 @@
+420:         FLName(requestedFL), (unsigned)requestedFL, ppDevice);
+421:     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
+422: 
+423:     if (cfg.useD3D12On11) {
+424:         HRESULT hrW = CreateWrapperDeviceStack(D3D_DRIVER_TYPE_HARDWARE, requestedFL, riid, ppDevice);
+425:         if (SUCCEEDED(hrW)) {
+426:             return hrW;
+427:         }
+428:         Log("  d3d12on11 path failed (hr=0x%08X); falling back to real D3D12", (unsigned)hrW);
+
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L420..L428 @@
+420:         FLName(requestedFL), (unsigned)requestedFL, ppDevice);
+421:     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
+422: 
+423:     if (cfg.useD3D12On11) {
+424:         HRESULT hrW = CreateWrapperDeviceStack(D3D_DRIVER_TYPE_HARDWARE, requestedFL, riid, ppDevice);
+425:         if (SUCCEEDED(hrW)) {
+426:             return hrW;
+427:         }
+428:         Log("  d3d12on11 path failed (hr=0x%08X); falling back to real D3D12", (unsigned)hrW);

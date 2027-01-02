@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$root='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'
+'=== ThirdParty dir search for dxcompiler/dxil ==='
+Get-ChildItem $root -Recurse -Include 'dxcompiler.dll','dxil.dll','dxilconv.dll' -ErrorAction SilentlyContinue | Select FullName,Length
+'=== D3D12 folder ==='
+Get-ChildItem "$root\Binaries\Win64\D3D12" | Select Name,Length
+'=== search whole game dir for DXC-ish files ==='
+Get-ChildItem $root -Recurse -Filter 'dx*.dll' -ErrorAction SilentlyContinue | Select FullName,Length
+'=== check engine binary: does it import dxcompiler dynamically? ==='
+$exe = "$root\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe"
+$bytes=[IO.File]::ReadAllBytes($exe)
+$ascii=[Text.Encoding]::ASCII.GetString($bytes)
+foreach ($s in @('dxcompiler.dll','D3DCompile','DxcCreateInstance','dxil.dll','D3D12SerializeRootSignature')) {
+  $i = $ascii.IndexOf($s)
+  '{0,-28} @ 0x{1:X}' -f $s, $i
+}` (exit -2, 60294ms) ---
+command timed out after 60s (process tree terminated)

@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t25): created=[], updated=["samples/dx12_stress.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L145..L153 @@
+145: 
+146:     // --- device via the proxy (ForceWARP=1 routes to WARP); fallback: real WARP adapter
+147:     HRESULT hr;
+148:     {
+149:         // spin_cube's proven path: HARDWARE adapter at FL 11_0 (the Intel Broadwell
+150:         // D3D12 driver renders at 60fps there). WARP itself device-removes at first
+151:         // Present on this machine, so it must NOT be used for the burn-in.
+152:         {
+153:             IDXGIFactory4* f = nullptr;

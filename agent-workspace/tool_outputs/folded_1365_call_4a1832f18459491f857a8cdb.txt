@@ -1,0 +1,24 @@
+Changes applied (dry_run=false, backup_id=job_01MBBHVCD6718HN9C2TG2QF7JC_t4): created=[], updated=["samples/dx12_stress.cpp", "samples/dx12_stress.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L80..L88 @@
+80: // Stage-1 pixel shader: proves present/swapchain/PSO without any heavy math.
+81: static const char* kPSSimple = R"(
+82: struct VOut { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+83: float4 main(VOut i) : SV_Target {
+84:     // Debug stripes: 20px-ish checker + horizontal gradient. If you see stripes, the
+85:     // draw pipeline works; if the whole frame blinks cyan/magenta, Present works too.
+86:     float stripe = frac(i.uv.x * 10.0) < 0.5 ? 1.0 : 0.2;
+87:     float stripeY = frac(i.uv.y * 10.0) < 0.5 ? 1.0 : 0.2;
+88:     float3 c = lerp(float3(0.1,0.2,0.9), float3(0.9,0.6,0.1), i.uv.x * 0.5);
+
+[POST-PATCH DISK CONFIRMATION 'samples/dx12_stress.cpp' (no re-read needed)]:
+@@ L80..L88 @@
+80: // Stage-1 pixel shader: proves present/swapchain/PSO without any heavy math.
+81: static const char* kPSSimple = R"(
+82: struct VOut { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+83: float4 main(VOut i) : SV_Target {
+84:     // Debug stripes: 20px-ish checker + horizontal gradient. If you see stripes, the
+85:     // draw pipeline works; if the whole frame blinks cyan/magenta, Present works too.
+86:     float stripe = frac(i.uv.x * 10.0) < 0.5 ? 1.0 : 0.2;
+87:     float stripeY = frac(i.uv.y * 10.0) < 0.5 ? 1.0 : 0.2;
+88:     float3 c = lerp(float3(0.1,0.2,0.9), float3(0.9,0.6,0.1), i.uv.x * 0.5);

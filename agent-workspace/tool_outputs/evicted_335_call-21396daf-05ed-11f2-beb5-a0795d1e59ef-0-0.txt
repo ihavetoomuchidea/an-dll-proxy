@@ -1,0 +1,26 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$dump = "c:\Users\SnyX\Downloads\dllproxy\tools\dump-exports.ps1"
+$exe = "C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe"
+"=== exe exports (Agility SDK opt-in marker) ==="
+& $dump $exe 2>&1 | Select-String -Pattern "D3D12SDK|exported by name|no export" 
+""
+"=== does the Base dll reference D3D12SDKVersion? ==="
+$bb = [IO.File]::ReadAllBytes("C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-ShippingBase.dll")
+$bt = [Text.Encoding]::ASCII.GetString($bb)
+foreach ($n in @('D3D12SDKVersion','D3Drain','D3D12Core','d3d12')) { "{0,-18} = {1}" -f $n, ([regex]::Matches($bt,[regex]::Escape($n))).Count }` (exit 0, 3732ms) ---
+=== exe exports (Agility SDK opt-in marker) ===
+
+=== does the Base dll reference D3D12SDKVersion? ===
+D3D12SDKVersion    = 0
+D3Drain            = 0
+D3D12Core          = 0
+d3d12              = 0
+& : File C:\Users\SnyX\Downloads\dllproxy\tools\dump-exports.ps1 cannot be loaded because running scripts is disabled 
+on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:4 char:3
++ & $dump $exe 2>&1 | Select-String -Pattern "D3D12SDK|exported by name ...
++   ~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+

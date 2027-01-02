@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+src_d3d11\d3d11_thunks.asm : len=9949 bom=False nonascii=0 first=3B 20 41
+src_d3d11\d3d11.def : len=3329 bom=False nonascii=0 first=4C 49 42
+src_d3d11\d3d11_pfn.inc : len=2939 bom=False nonascii=0 first=2F 2F 20
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798846995847_38.ps1:10 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   98a03b6..0287ca7  main -> main
+[stderr]
+warning: in the working copy of 'src_d3d11/d3d11.def', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src_d3d11/d3d11_pfn.inc', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src_d3d11/d3d11_thunks.asm', LF will be replaced by CRLF the next time Git touches it

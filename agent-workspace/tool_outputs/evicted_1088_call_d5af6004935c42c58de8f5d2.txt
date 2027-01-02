@@ -1,0 +1,44 @@
+Changes applied (dry_run=false, backup_id=job_01MBBBKVWTW2FPTHZYPRM27A09_t11): created=[], updated=["src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp", "src/wrapper_d3d12on11.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/wrapper_d3d12on11.cpp' (no re-read needed)]:
+@@ L31..L39 @@
+31: // outer interface (ID3D12Resource, ID3D12Device, ...); QueryInterface accepts the whole
+32: // ancestor chain of that interface, which is exactly how D3D12 COM behaves.
+33: // ---------------------------------------------------------------------------
+34: template <typename I>
+35: class ComObjectBase : public I {
+36: public:
+37:     ULONG STDMETHODCALLTYPE AddRef() override { return ++m_refs; }
+38:     ULONG STDMETHODCALLTYPE Release() override {
+39:         const ULONG r = --m_refs;
+@@ L53..L61 @@
+53:     HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, UINT*, void*) override { return E_NOTIMPL; }
+54:     HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, UINT, const void*) override { return S_OK; }
+55:     HRESULT STDMETHODCALLTYPE SetName(LPCWSTR) override { return S_OK; }
+56:     HRESULT STDMETHODCALLTYPE SetPrivateDataInterface(REFGUID, const IUnknown*) override { return S_OK; }
+57: protected:
+58:     std::atomic<ULONG> m_refs{1};
+59: };
+60: 
+61: // Adds the ID3D12DeviceChild::GetDevice leg for every interface that has it (ID3D12Device
+
+[POST-PATCH DISK CONFIRMATION 'src/wrapper_d3d12on11.cpp' (no re-read needed)]:
+@@ L31..L39 @@
+31: // outer interface (ID3D12Resource, ID3D12Device, ...); QueryInterface accepts the whole
+32: // ancestor chain of that interface, which is exactly how D3D12 COM behaves.
+33: // ---------------------------------------------------------------------------
+34: template <typename I>
+35: class ComObjectBase : public I {
+36: public:
+37:     ULONG STDMETHODCALLTYPE AddRef() override { return ++m_refs; }
+38:     ULONG STDMETHODCALLTYPE Release() override {
+39:         const ULONG r = --m_refs;
+@@ L53..L61 @@
+53:     HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, UINT*, void*) override { return E_NOTIMPL; }
+54:     HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, UINT, const void*) override { return S_OK; }
+55:     HRESULT STDMETHODCALLTYPE SetName(LPCWSTR) override { return S_OK; }
+56:     HRESULT STDMETHODCALLTYPE SetPrivateDataInterface(REFGUID, const IUnknown*) override { return S_OK; }
+57: protected:
+58:     std::atomic<ULONG> m_refs{1};
+59: };
+60: 
+61: // Adds the ID3D12DeviceChild::GetDevice leg for every interface that has it (ID3D12Device

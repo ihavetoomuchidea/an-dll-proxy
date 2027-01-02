@@ -1,0 +1,136 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== exe dir d3d files ==='
+Get-ChildItem $g -Filter 'd3d1*' | Select Name,Length,LastWriteTime | Format-Table -AutoSize
+'=== D3D12 subfolder ==='
+Get-ChildItem "$g\D3D12" | Select Name,Length,LastWriteTime | Format-Table -AutoSize
+'=== d3d11 ini ==='
+Get-Content "$g\d3d11_proxy.ini" -ErrorAction SilentlyContinue
+'=== d3d12 ini ==='
+Get-Content "$g\d3d12_proxy.ini" -ErrorAction SilentlyContinue` (exit 0, 4288ms) ---
+=== exe dir d3d files ===
+
+Name                  Length LastWriteTime       
+----                  ------ -------------       
+D3D12                        1/2/2027 2:31:55 AM 
+d3d11.dll             248320 1/1/2027 7:37:20 PM 
+d3d11_proxy-208.log   52134  1/1/2027 11:27:49 PM
+d3d11_proxy-2344.log  52137  1/1/2027 11:48:38 PM
+d3d11_proxy-2768.log  1281   1/2/2027 1:39:31 AM 
+d3d11_proxy-3040.log  49691  1/2/2027 2:03:56 AM 
+d3d11_proxy-3204.log  65734  1/1/2027 10:26:10 PM
+d3d11_proxy-3224.log  52221  1/2/2027 12:24:01 AM
+d3d11_proxy-3812.log  1707   1/2/2027 1:46:45 AM 
+d3d11_proxy-3880.log  52137  1/1/2027 10:34:02 PM
+d3d11_proxy-4036.log  52137  1/1/2027 11:41:22 PM
+d3d11_proxy-4596.log  52221  1/2/2027 1:15:31 AM 
+d3d11_proxy-5456.log  52137  1/2/2027 12:17:36 AM
+d3d11_proxy-5704.log  48795  1/1/2027 11:58:38 PM
+d3d11_proxy-5944.log  49691  1/2/2027 2:39:57 AM 
+d3d11_proxy-6224.log  52221  1/2/2027 12:37:52 AM
+d3d11_proxy-6600.log  2648   1/2/2027 12:03:28 AM
+d3d11_proxy-6988.log  52137  1/1/2027 11:35:58 PM
+d3d11_proxy-7040.log  52221  1/2/2027 1:33:25 AM 
+d3d11_proxy-7044.log  52221  1/2/2027 1:07:00 AM 
+d3d11_proxy-7348.log  1707   1/2/2027 1:59:48 AM 
+d3d11_proxy-7840.log  52221  1/2/2027 12:59:19 AM
+d3d11_proxy-7880.log  52221  1/2/2027 12:32:58 AM
+d3d11_proxy-crash.log 2093   1/2/2027 2:39:51 AM 
+d3d11_proxy.ini       3621   1/1/2027 7:36:38 PM 
+d3d11_proxy.log       65702  1/1/2027 10:15:04 PM
+d3d12.dll             210432 1/1/2027 7:37:18 PM 
+D3D12Core.dll         199680 1/1/2027 7:37:18 PM 
+d3d12_proxy.ini       114    1/2/2027 2:21:28 AM 
+d3d12_proxy.log       2957   1/2/2027 2:39:47 AM 
+
+
+=== D3D12 subfolder ===
+
+Name                Length LastWriteTime       
+----                ------ -------------       
+D3D12Core.dll       199680 1/1/2027 7:37:18 PM 
+D3D12Core.dll.real 5908408 1/1/2027 9:51:15 PM 
+d3d12SDKLayers.dll 9525272 1/1/2020 12:00:00 AM
+
+
+=== d3d11 ini ===
+; ============================================================================
+; d3d11 proxy configuration
+; ============================================================================
+; Put this file next to the proxy d3d11.dll, i.e. in the game's exe folder
+; (UE5: <Game>\Binaries\Win64\). If it is missing, defaults are written on first run.
+; Everything the proxy does is logged to d3d11_proxy.log in the same folder.
+; ============================================================================
+
+[d3d12_proxy]
+
+; 0 = only failures, 1 = normal, 2 = verbose (feature-support struct dumps, patched descs)
+LogLevel=1
+
+; ---- capability ceiling (shared with the d3d12 proxy) ----
+; The requested D3D_FEATURE_LEVEL list is clamped down to MaxFeatureLevel.
+; 11_0, 11_1, 12_0, 12_1, 12_2
+ClampFeatureLevel=1
+MaxFeatureLevel=11_1
+
+; Shader model is a driver capability: D3D11 cannot exceed what the GPU reports.
+; Kept here so both proxies read the same key. Changing it does not create SM6.
+MaxShaderModel=5_1
+
+; ---- UAV repairs: the actual purpose of this proxy ----
+; Each flag fixes one specific cause of
+;   "CreateUnorderedAccessView failed with E_INVALIDARG".
+; Both bind flags and misc flags are immutable after a resource exists, so they can only
+; be injected at creation time - which is exactly where these hooks sit.
+
+; Add D3D11_BIND_UNORDERED_ACCESS to structured buffers created without it.
+; This is the most common cause on engines that assume FL12 UAV guarantees.
+D3D11InjectUavOnStructuredBuffers=1
+
+; A structured buffer with StructureByteStride=0 cannot take a structured UAV.
+; Repair by giving it stride 4 and D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS.
+D3D11FixRawViewStride=1
+
+; Add D3D11_BIND_UNORDERED_ACCESS to textures whose format genuinely supports typed UAVs
+; (verified with CheckFormatSupport before touching the descriptor). Off by default:
+; adding bind flags to textures can change driver memory layout decisions.
+D3D11InjectUavOnTextures=0
+
+; Translate BGRA textures that need a UAV into the RGBA family.
+;
+; Some 8-bit-era GPUs have no typed UAV support for B8G8R8A8 (measured: Intel HD 5500 says
+; typedUAV=NO for format 87) while R8G8B8A8_UNORM does. Both layouts are 4 bytes per pixel,
+; so the texture is created as R8G8B8A8_TYPELESS and every view (SRV/RTV/UAV) is translated
+; to R8G8B8A8_UNORM. Because all views agree, the float4 values a shader writes and reads
+; are unchanged - only the byte labelling differs, and that is invisible.
+;
+; Caveat: sRGB variants lose sRGB behaviour, since only the UNORM RGBA format supports
+; typed UAVs on such hardware. Expect a slight gamma difference on the affected targets.
+D3D11TranslateBgraUav=1
+
+; ---- diagnostics ----
+; Log every CheckFormatSupport result (noisy; enable when chasing a format problem).
+LogFormatSupport=0
+
+; ---- software rasterizer ----
+; 1 = force D3D_DRIVER_TYPE_WARP even if the engine asked for HARDWARE.
+; Same meaning as the d3d12 proxy's ForceWARP. Slow, but has the full feature set.
+;
+; Required when the GPU driver lacks typed UAV support for a format the engine uses.
+; Measured example: Intel HD 5500 (Broadwell) rejects typed UAV views on BGRA formats
+; (CheckFormatSupport(B8G8R8A8_UNORM) has no TYPED_UNORDERED_ACCESS_VIEW bit), while the
+; same view succeeds on WARP. Engines that write to a BGRA target from a compute shader,
+; or use a BGRA render target as a UAV, fail with E_INVALIDARG from
+; CreateUnorderedAccessView in that case - and no descriptor repair can help, because the
+; limit is in the driver.
+ForceWARP=0
+=== d3d12 ini ===
+[d3d12_proxy]
+LogLevel=2
+UseD3D12On11=1
+ClampFeatureLevel=1
+MaxFeatureLevel=11_1
+DisableDebugLayer=1
+ForceWARP=0
+

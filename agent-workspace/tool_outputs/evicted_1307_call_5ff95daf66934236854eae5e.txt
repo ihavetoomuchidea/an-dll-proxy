@@ -1,0 +1,76 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== spin_cube: swapchain + present + root sig details ==='
+Get-Content 'c:\Users\SnyX\Downloads\dllproxy\samples\spin_cube.cpp' | Select -Skip 180 -First 70` (exit 0, 3619ms) ---
+=== spin_cube: swapchain + present + root sig details ===
+        }
+
+        // Log/query a few features (this exercises CheckFeatureSupport, which the proxy hooks)
+        {
+            D3D12_FEATURE_DATA_FEATURE_LEVELS levels = {};
+            D3D_FEATURE_LEVEL requested[] = { D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0, D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
+            levels.NumFeatureLevels = _countof(requested);
+            levels.pFeatureLevelsRequested = requested;
+            HRESULT hr = device->CheckFeatureSupport(D3D12_FEATURE_FEATURE_LEVELS, &levels, sizeof(levels));
+            Logf("CheckFeatureSupport(FEATURE_LEVELS) hr=0x%08X Max=0x%x", (unsigned)hr, (unsigned)levels.MaxSupportedFeatureLevel);
+            D3D12_FEATURE_DATA_SHADER_MODEL sm = { D3D_SHADER_MODEL_6_6 };
+            hr = device->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &sm, sizeof(sm));
+            Logf("CheckFeatureSupport(SHADER_MODEL) hr=0x%08X Highest=0x%x", (unsigned)hr, (unsigned)sm.HighestShaderModel);
+            D3D12_FEATURE_DATA_D3D12_OPTIONS opts = {};
+            hr = device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS, &opts, sizeof(opts));
+            Logf("CheckFeatureSupport(OPTIONS) hr=0x%08X ResourceBindingTier=%d ResourceHeapTier=%d", (unsigned)hr, (int)opts.ResourceBindingTier, (int)opts.ResourceHeapTier);
+        }
+
+        // Command queue
+        D3D12_COMMAND_QUEUE_DESC qdesc = {};
+        qdesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+        ComPtr<ID3D12CommandQueue> queue;
+        ThrowIfFailed(device->CreateCommandQueue(&qdesc, IID_PPV_ARGS(&queue)), "CreateCommandQueue");
+
+        // Swap chain
+        DXGI_SWAP_CHAIN_DESC1 scDesc = {};
+        scDesc.BufferCount = kFrameCount;
+        scDesc.Width = kWidth;
+        scDesc.Height = kHeight;
+        scDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        scDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        scDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+        scDesc.SampleDesc.Count = 1;
+
+        ComPtr<IDXGISwapChain1> swapChain1;
+        ThrowIfFailed(factory->CreateSwapChainForHwnd(queue.Get(), hwnd, &scDesc, nullptr, nullptr, &swapChain1), "CreateSwapChainForHwnd");
+        ThrowIfFailed(factory->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER), "MakeWindowAssociation");
+        ComPtr<IDXGISwapChain3> swapChain;
+        ThrowIfFailed(swapChain1.As(&swapChain), "SwapChain As");
+
+        UINT frameIndex = swapChain->GetCurrentBackBufferIndex();
+
+        // RTV heap
+        D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
+        rtvHeapDesc.NumDescriptors = kFrameCount;
+        rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+        ComPtr<ID3D12DescriptorHeap> rtvHeap;
+        ThrowIfFailed(device->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&rtvHeap)), "CreateDescriptorHeap RTV");
+        UINT rtvStride = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+
+        ComPtr<ID3D12Resource> renderTargets[kFrameCount];
+        for (UINT i = 0; i < kFrameCount; ++i) {
+            ThrowIfFailed(swapChain->GetBuffer(i, IID_PPV_ARGS(&renderTargets[i])), "GetBuffer");
+            D3D12_CPU_DESCRIPTOR_HANDLE rtv = rtvHeap->GetCPUDescriptorHandleForHeapStart();
+            rtv.ptr += (SIZE_T)i * rtvStride;
+            device->CreateRenderTargetView(renderTargets[i].Get(), nullptr, rtv);
+        }
+
+        ComPtr<ID3D12CommandAllocator> allocator;
+        ThrowIfFailed(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&allocator)), "CreateCommandAllocator");
+
+        // Root signature with one CBV
+        D3D12_ROOT_PARAMETER param = {};
+        param.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+        param.Descriptor.ShaderRegister = 0;
+        param.ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+        D3D12_ROOT_SIGNATURE_DESC rsDesc = {};
+        rsDesc.NumParameters = 1;
+        rsDesc.pParameters = &param;
+        rsDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+

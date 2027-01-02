@@ -1,0 +1,21 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src_d3d11/uav_hook.cpp (lines 1058..1075; 0.06 MB, use start_line/end_line or byte_offset to read more) ---
+1058:     }
+1059:     return hr;
+1060: }
+1061: 
+1062: static void STDMETHODCALLTYPE Hook_GetImmediateContext(ID3D11Device* self, ID3D11DeviceContext** out) {
+1063:     g_origGetImmediateContext(self, out);
+1064:     if (out && *out) InstallContextHook(*out);
+1065: }
+1066: 
+1067: // Full-signature wrappers for the two slots whose real argument lists exceed the
+1068: // register window; a generic passthrough would drop their 5th+ arguments.
+1069: typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateInputLayout)(
+1070:     ID3D11Device*, const D3D11_INPUT_ELEMENT_DESC*, UINT, const void*, SIZE_T, ID3D11InputLayout**);
+1071: static HRESULT STDMETHODCALLTYPE Hook_CreateInputLayout(
+1072:     ID3D11Device* self, const D3D11_INPUT_ELEMENT_DESC* elements, UINT count,
+1073:     const void* bytecode, SIZE_T size, ID3D11InputLayout** out)
+1074: {
+1075:     TraceCall("CreateInputLayout count=%u bytecode=%p size=%llu",

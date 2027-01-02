@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t17): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L409..L417 @@
+409:         InstallDeviceHook(reinterpret_cast<ID3D12Device*>(*ppDevice));
+410:     }
+411: }
+412: 
+413: // ---------------------------------------------------------------------------
+414: // Adapter wrapper: tames DXGI_MEMORY_SEGMENT_GROUP_LOCAL budget queries.
+415: // ---------------------------------------------------------------------------
+416: // UE's WindowsD3D12Device calls IDxgiAdapter3::SetVideoMemoryReservation with
+417: // FMath::Min(AvailableForReservation, GTotalGraphicsMemory). On WARP the swapchain

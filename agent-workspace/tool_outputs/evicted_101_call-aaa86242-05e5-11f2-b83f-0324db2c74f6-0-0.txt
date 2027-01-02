@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t21): created=[], updated=["src/dllmain.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/dllmain.cpp' (no re-read needed)]:
+@@ L223..L231 @@
+223:         Log("HARDWARE PROBE RESULT: no D3D12 feature level succeeded; GPU is not D3D12 capable");
+224:     }
+225: }
+226: 
+227: static void EnsureInit() {
+228:     InitLog();
+229:     LoadRealD3D12();
+230:     // Touching Cfg() here loads (or creates) d3d12_proxy.ini next to the proxy DLL
+231:     // and logs the effective settings on the first call into the proxy.

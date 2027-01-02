@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t28): created=[], updated=["README.md"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'README.md' (no re-read needed)]:
+@@ L86..L94 @@
+86: - The capability clamp is intentionally conservative. Some games may need per-feature tweaks (the log will show which feature is being queried when it fails).
+87: - Agility SDK: the proxy forwards `D3D12SDKVersion` and core exports, but if a game uses a newer/extra export not in `d3d12core.def`, it may fail to load — send the missing export name and I can add it.
+88: - Some games/anti-cheat may block local DLL proxies. Use at your own risk.
+89: 
+90: ## Runtime configuration (`d3d12_proxy.ini`)
+91: 
+92: The proxy reads `d3d12_proxy.ini` from the folder it was loaded from (the game exe folder).
+93: If the file is absent it is created with default values on first run, so no rebuild is
+94: needed to change behaviour. Every decision is written to `d3d12_proxy.log`.

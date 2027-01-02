@@ -1,0 +1,26 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `'=== find the actual game client process (Shipping exe) ==='
+Get-Process | Where-Object { $_.Path -like '*Silver Palace*' } | Select Name,Id,Path | Format-List
+'=== all processes launched recently ==='
+Get-Process | Sort StartTime -Descending -ErrorAction SilentlyContinue | Select -First 12 Name,Id,StartTime,Path | Format-Table -AutoSize` (exit 1, 3830ms) ---
+=== find the actual game client process (Shipping exe) ===
+=== all processes launched recently ===
+
+Name                         Id StartTime            Path                                                              
+----                         -- ---------            ----                                                              
+conhost                    8168 1/1/2027 11:52:32 PM C:\Windows\system32\conhost.exe                                   
+powershell                 4912 1/1/2027 11:52:32 PM C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe         
+SilverPalaceMonitorGlobal  8088 1/1/2027 11:26:53 PM                                                                   
+SilverPalaceLauncherGlobal 4256 1/1/2027 11:26:53 PM                                                                   
+msedgewebview2             3608 1/1/2027 11:04:22 PM C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0....
+conhost                    7804 1/1/2027 11:03:59 PM C:\Windows\system32\conhost.exe                                   
+powershell                 5244 1/1/2027 11:03:59 PM C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe         
+msedgewebview2             1740 1/1/2027 11:01:05 PM C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0....
+msedgewebview2             1472 1/1/2027 9:01:48 PM  C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0....
+msedgewebview2             6588 1/1/2027 8:57:53 PM  C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0....
+msedgewebview2             1096 1/1/2027 8:57:52 PM  C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0....
+msedgewebview2             7876 1/1/2027 8:57:52 PM  C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0....
+
+
+

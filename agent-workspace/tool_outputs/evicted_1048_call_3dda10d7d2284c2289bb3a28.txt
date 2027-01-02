@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+remaining: 0
+
+    void STDMETHODCALLTYPE DrawInstanced(UINT vc, UINT inst, UINT sv, UINT si) override {
+        Cmd c{}; c.type = kCmdDrawInstanced;
+        c.u1 = vc; c.u2 = inst; c.u3 = sv; c.u4 = si;
+        m_cmds.push_back(c);
+    }
+    void STDMETHODCALLTYPE DrawIndexedInstanced(UINT ic, UINT inst, UINT ie, INT bv, UINT si) override {
+        Cmd c{}; c.type = kCmdDrawIndexedInstanced;
+        c.u1 = ic; c.u2 = inst; c.u3 = ie; c.i1 = bv; c.u4 = si;
+        m_cmds.push_back(c);
+    }
+    void STDMETHODCALLTYPE Dispatch(UINT x, UINT y, UINT z) override {
+        Cmd c{}; c.type = kCmdDispatch; c.u1 = x; c.u2 = y; c.u3 = z;
+        m_cmds.push_back(c);

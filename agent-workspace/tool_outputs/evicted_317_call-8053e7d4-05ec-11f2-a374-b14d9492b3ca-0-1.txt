@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t5): created=[], updated=["README.md"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'README.md' (no re-read needed)]:
+@@ L162..L170 @@
+162: | `DeviceCreateLevel` | `11_1` | Feature level used when forcing |
+163: | `DowngradeReportSuccess` | `1` | Return `S_OK` even if only a lower level could be created |
+164: | `LogFormatSupport` | `0` | Log every `FORMAT_SUPPORT` probe with its `support1`/`support2` flags |
+165: | `LogAllQueries` | `0` | Log forwarded queries too |
+166: | `DisableDebugLayer` | `0` | Make `D3D12GetDebugInterface` report the SDK component missing, so the Agility SDK debug layer is never loaded |
+167: 
+168: ### Reading the log
+169: 
+170: On the first call the proxy logs a hardware probe, which is ground truth and ignores all clamps:

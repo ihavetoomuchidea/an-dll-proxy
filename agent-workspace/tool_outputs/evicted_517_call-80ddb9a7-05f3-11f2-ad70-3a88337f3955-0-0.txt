@@ -1,0 +1,9 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+[21:51:34.235] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.ini
+[21:51:34.259] hook: replacement ID3D11Device vtable built (orig=00007FFB3C039148 ours=0000000008CC19C0)
+[21:51:34.259] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CheckFormatSupport, CheckFeatureSupport
+[21:51:34.261] hook: device 0000000033572CF0 switched to intercepting vtable
+[21:51:34.273] hook: device 000000003354CBD0 switched to intercepting vtable
+[21:51:34.669] hook: device 000000003355CA20 switched to intercepting vtable

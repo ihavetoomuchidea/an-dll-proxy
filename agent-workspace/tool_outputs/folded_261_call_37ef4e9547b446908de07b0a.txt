@@ -1,0 +1,24 @@
+Changes applied (dry_run=false, backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t6): created=[], updated=["src_d3d11/uav_hook.cpp", "src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L560..L568 @@
+560:     }
+561:     if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture1D")) changed = true;
+562:     HRESULT hr = g_origCreateTexture1D(self, changed ? &d : desc, initialData, outTexture);
+563:     if (FAILED(hr)) TraceCall("CreateTexture1D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+564:     if (SUCCEEDED(hr) && outTexture && *outTexture) {
+565:         TraceCall("CreateTexture1D exit hr=S_OK out=%p fmt=%u->%u",
+566:                   (void*)*outTexture, (unsigned)desc->Format, (unsigned)d.Format);
+567:         if (changed) RecordMasquerade(*outTexture, desc->Format);
+568:     }
+
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L560..L568 @@
+560:     }
+561:     if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture1D")) changed = true;
+562:     HRESULT hr = g_origCreateTexture1D(self, changed ? &d : desc, initialData, outTexture);
+563:     if (FAILED(hr)) TraceCall("CreateTexture1D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
+564:     if (SUCCEEDED(hr) && outTexture && *outTexture) {
+565:         TraceCall("CreateTexture1D exit hr=S_OK out=%p fmt=%u->%u",
+566:                   (void*)*outTexture, (unsigned)desc->Format, (unsigned)d.Format);
+567:         if (changed) RecordMasquerade(*outTexture, desc->Format);
+568:     }

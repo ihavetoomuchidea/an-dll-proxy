@@ -1,0 +1,20 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798863118377_254.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   ac5f894..fba8a95  main -> main
+
+head=fba8a95
+BUILD: completed/success run=53178612324
+2027-01-01T18:12:23.8558631Z ##[group]Run cmake -S . -B build -A x64 -DBUILD_SPIN_CUBE=ON -DBUILD_LAUNCHER=ON -DBUILD_D3D12ON11=ON
+2027-01-01T18:12:23.8559256Z [36;1mcmake -S . -B build -A x64 -DBUILD_SPIN_CUBE=ON -DBUILD_LAUNCHER=ON -DBUILD_D3D12ON11=ON[0m
+2027-01-01T18:12:38.3878328Z -- d3d12on11 candidates: [C:/Program Files (x86)/Windows Kits/10/Lib/10.0.26100.0/um/x64/d3d12.lib]
+2027-01-01T18:12:38.3878808Z -- d3d12on11.lib not found - building without the D3D12On11 wrapper
+[stderr]
+warning: in the working copy of 'CMakeLists.txt', LF will be replaced by CRLF the next time Git touches it

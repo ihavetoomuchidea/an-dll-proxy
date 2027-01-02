@@ -1,0 +1,21 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content 'C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d12_proxy.ini'
+'=== clampOptions currently 0 — nhưng OPTIONS trả zeros? pass-through logic: clampsActive = !forceWarp; forceWarp=1 → clampsActive=false → return hr ngay. Vậy zeros là từ đâu? ==='
+'=== search log: OPTIONS17+OPTIONS đầu run — hr=0 nghĩa là REAL device trả S_OK rồi proxy return luôn. Giá trị zeros là do DUMP "in :" không phải out. Xem DumpWords(out:) có không? LogAllQueries=0 nên out không dump. Vậy caps thật của WARP là gì? Check bằng test riêng ==='` (exit 0, 3338ms) ---
+[d3d12_proxy]
+LogLevel=2
+; WARP FL12_1 + SM6.7 (dx12_rotating: 60fps survived). Force every device request to
+; FL 12_1 so the engine takes the SM6 shader path and validates the shipped SM6 shader
+; maps instead of trying to compile from source (shipping has no HLSL source -> fatal).
+ForceWARP=1
+ForceDeviceCreateLevel=1
+DeviceCreateLevel=12_1
+UseD3D12On11=0
+ClampFeatureLevel=0
+ClampShaderModel=0
+ClampOptions=0
+DisableDebugLayer=1
+=== clampOptions currently 0 — nhưng OPTIONS trả zeros? pass-through logic: clampsActive = !forceWarp; forceWarp=1 → clampsActive=false → return hr ngay. Vậy zeros là từ đâu? ===
+=== search log: OPTIONS17+OPTIONS đầu run — hr=0 nghĩa là REAL device trả S_OK rồi proxy return luôn. Giá trị zeros là do DUMP "in :" không phải out. Xem DumpWords(out:) có không? LogAllQueries=0 nên out không dump. Vậy caps thật của WARP là gì? Check bằng test riêng ===
+

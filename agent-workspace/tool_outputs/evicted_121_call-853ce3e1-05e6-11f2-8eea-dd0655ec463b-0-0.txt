@@ -1,0 +1,21 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$out = "$env:TEMP\dxdiag_probe.txt"; Start-Process -FilePath dxdiag -ArgumentList "/t $out" -Wait -WindowStyle Hidden; if (Test-Path $out) { Select-String -Path $out -Pattern "Card name|Manufacturer|Chip type|Display Memory|Driver Version|Feature Levels|DDI Version|Driver Model|Miracast|Hybrid" | ForEach-Object { $_.Line.Trim() } } else { "dxdiag output missing" }` (exit 0, 32154ms) ---
+System Manufacturer: Acer
+Miracast: Available, with HDCP
+Microsoft Graphics Hybrid: Not Supported
+Card name: Intel(R) HD Graphics 5500
+Manufacturer: Intel Corporation
+Chip type: Intel(R) HD Graphics Family
+Display Memory: 4181 MB
+Driver Version: 20.19.15.5171
+DDI Version: 12
+Feature Levels: 11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE
+Driver Model: WDDM 2.0
+Miracast: Supported
+Hybrid Graphics GPU: Integrated
+Manufacturer ID: N/A
+Driver Version: 10.0.26100.9818 (English)
+Driver Version: 10.0.26100.9818 (English)
+mcrecv:, {FA6D33D4-9405-4BA5-9983-12604AC8E77A}, Miracast Sink Scheme Handler, Preferred
+

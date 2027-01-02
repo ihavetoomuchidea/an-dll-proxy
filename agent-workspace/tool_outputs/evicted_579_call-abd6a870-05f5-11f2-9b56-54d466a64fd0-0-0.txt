@@ -1,0 +1,72 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== HeSDK CrashReportLogs ===
+
+Attach attached: SilverPalace_19ab506d6d034e1bb46cc2ec9ff398ae, size: 2048
+[HeSDK] SharedMemory heEpicEnv present=0 value=""
+[SDK]AddCrashHandler successed
+CmdLine key not found: -ClickId= (CmdLine: -Key=WA74vPt5qjyt1vBr2RZ6BEz71n7b28ZZqkCRyuaX8JVYwEzobWcVgHfN0Ru1Gi01 -ClickId)
+ClickId from cmd failed : 
+launcher ipc connected, process=C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe, pipeNameLen=52
+launcher ipc write ok, bytes=84
+launcher ipc send ok, type=1, requestId=1, sequence=1, frame=84
+launcher ipc read ok, bytes=84
+launcher ipc read frame ok, type=2, requestId=1, payload=36
+launcher ipc handshake ok
+appid = silver--silver_pcen_prod--windows_oversea_release
+Meta JSON written: C:/Program Files/SilverPalaceLauncherGlobal/1.2.8.2345/hesdk_monitor_meta.json (shutdown=0, pid=5748)
+ReadChannelConfig: module = C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe
+ReadChannelConfig: FindResourceW failed (both orders), err=1813
+Failed to read file 'C:/Program Files/SilverPalaceLauncherGlobal/Silver Palace/SilverPalace/Saved/HeSDKGlobal/hesdk_windows_oversea_release_products_info' error.
+[DyConfigManager] No product cache file found: hesdk_windows_oversea_release_products_info
+[DcConfig] built-in config not found: ../../../SilverPalace/Plugins/HeSDK/Config/Windows/Config/windows_oversea_release/windows_oversea_release_dc_config.json
+[DcConfig] no local/built-in config available.
+[DcConfig][7345C353] POST https://dyconfigsg.happyelements.com/api/dynamicDcConfig/getDynamicDcConfig body=appId=silver&configVersion=0&platform=windows_oversea_release
+Loaded File: Successful
+FileManipulation: Found string ea5294fd-3fd1-7684-5ea6-ab51e8f4629a
+FileManipulation: Found string 0
+FileManipulation: Found string ea5294fd-3fd1-7684-5ea6-ab51e8f4629a
+FileManipulation: Found string 0
+Loaded File: Successful
+FileManipulation: Found string ea5294fd-3fd1-7684-5ea6-ab51e8f4629a
+FileManipulation: Found string 0
+FileManipulation: Found string ea5294fd-3fd1-7684-5ea6-ab51e8f4629a
+FileManipulation: Found string 0
+This is the OsVersion: Windows 11 (26H2) [10.0.26300.10253]
+context is: 100
+Loaded File: Successful
+FileManipulation: Found string ea5294fd-3fd1-7684-5ea6-ab51e8f4629a
+FileManipulation: Found string 0
+FileManipulation: Found string ea5294fd-3fd1-7684-5ea6-ab51e8f4629a
+FileManipulation: Found string 0
+Appsflyer = 3bMeHwqcoJwjajhvdvFHZX--com.elementagames.silverpalace.pc
+StartSendCrashMultipart url:https://log.elementagames.com/crash/crashreport/v2 fileParts:1 bodySize:4011
+[ProductInfoManager] Initialized: HasFetcher=0, AutoRefreshInterval=600.0s, ProductCache=1
+[ProductInfoManager] Starting auto-refresh timer (interval=600s)
+StartSendCrashMultipart url:https://log.elementagames.com/crash/crashreport/v2 fileParts:1 bodySize:4011
+[I18n] Network monitor started
+[I18n] Start: no complete cached bundle meta, loading default
+[I18n] BuildTables: version=v20261210009 clientType=pc langs=[zh_hans,zh_hant,en,ja,ko,th,de,fr,it,es,esla,pl,pt_br,tr,ar,ru,id]
+[I18n] LoadDefault succeeded, path=../../../SilverPalace/Plugins/HeSDK/Config/Windows/Config/windows_oversea_release/windows_oversea_release_global_localization.bin bytes=668828
+[I18n] Tables swapped, langs=12
+[I18n] Start internal. Start fetching current version i18n.
+[I18n] RequestCurrentVersion url=https://client-support.happyelements.com/api/v3/localization/getCurrentVersion body={"appId":"silver","platform":"windows_oversea_release","clientType":"pc","clientIp":"192.168.1.101"}
+InitHeSDKBridge ClientVersion : 1.0.1.0
+USPLuaGameInstance::Init
+USPLuaGameInstance::Init start VersionUpdate
+USPLuaGameInstance::VersionUpdate - Start Performing Start Up Update
+[StartupUpdate] Config cached - PackageEnv: Release, Region: glb_release, IPRegion: SG, IsCNRegion: False, Version: 1.0.1.0, Platform: Win64
+[StartupUpdate] Requesting client URL: https://pd-release-os-globalurlsvr.silverpalacegame.com/1.0/Release/query_client_url?branch=1.0&tag=Release&plat=Win64&env=Release&ver=1.0.1.0&region=glb_release&platform=windows_oversea_release
+Loading Cursor '../../../SilverPalace/Content/UI/PC/Cursors/img_keyboard_mouse_1.png'.
+Updating window title bar state: overlay mode, drag disabled, window buttons hidden, title bar hidden
+Enhanced Input local player subsystem has initalized the user settings!
+Game Engine Initialized.
+
+=== UE logs (newest) ===
+
+Name                                      Length LastWriteTime       
+----                                      ------ -------------       
+Automation.log                                 3 1/1/2027 10:10:33 PM
+cef3.log                                    2998 1/1/2027 10:10:32 PM
+Automation-backup-2027.01.02-01.02.34.log      3 1/1/2027 10:02:34 PM

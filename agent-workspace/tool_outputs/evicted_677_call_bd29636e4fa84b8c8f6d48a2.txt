@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798864879105_267.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   046ef28..6381aa3  main -> main
+
+head=6381aa3
+BUILD: completed/failure run=53182256432
+2027-01-01T18:42:01.8236815Z D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\uav_hook.cpp(1119,6): error C2712: Cannot use __try in functions that require object unwinding [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+2027-01-01T18:42:04.5917276Z ##[error]D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\uav_hook.cpp(1119,6): error C2712: Cannot use __try in functions that require object unwinding [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
+[stderr]
+warning: in the working copy of 'src_d3d11/uav_hook.cpp', LF will be replaced by CRLF the next time Git touches it

@@ -1,0 +1,102 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897485991_323.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   a415aa5..5d865f8  main -> main
+
+head=5d865f8
+BUILD: completed/success run=53243824762
+exit=2
+d3d12_probe v2 start
+
+=== DXGI adapter ===
+PASS dxgi.adapter0                              hr=0x00000000 "Intel(R) HD Graphics 5500" vidmem=128MB
+PASS dxgi.driverversion                         hr=0x00000000 ver=0x140013000F1433
+PASS dxcompiler.dll                             hr=0x00000000 present
+FAIL dxil.dll                                   hr=0x8007007E absent
+
+=== D3D11 ===
+PASS d3d11.device.hardware                      hr=0x00000000 FL=45312
+
+=== D3D11 feature queries ===
+PASS feat.D3D11_OPTIONS                         hr=0x00000000 tileBased=1
+PASS feat.D3D11_OPTIONS1                        hr=0x00000000 tiledResTier=0
+PASS feat.D3D11_OPTIONS2                        hr=0x00000000 typedUAVLoadExtra=0
+PASS feat.D3D11_OPTIONS3                        hr=0x00000000
+PASS feat.ARCHITECTURE_INFO                     hr=0x00000000 tileBased=0
+PASS feat.D3D10_X_HW                            hr=0x00000000
+
+=== D3D11 shader creation (SM5_0, d3dcompiler) ===
+PASS vs_5_0                                     hr=0x00000000 compile ok
+PASS d3d11.createVS                             hr=0x00000000
+PASS ps_5_0                                     hr=0x00000000 compile ok
+PASS d3d11.createPS                             hr=0x00000000
+PASS cs_5_0                                     hr=0x00000000 compile ok
+PASS d3d11.createCS                             hr=0x00000000
+PASS d3d11.blendstate                           hr=0x00000000
+PASS d3d11.depthstencilstate                    hr=0x00000000
+PASS d3d11.rasterizerstate                      hr=0x00000000
+PASS d3d11.samplerstate                         hr=0x00000000
+PASS d3d11.query.occlusion                      hr=0x00000000
+
+=== D3D11 game warmup sequence (2x2, fmt 90/91) ===
+PASS warmup.tex2x2.fmt90.bind0x28               hr=0x00000000
+PASS warmup.rtv.fmt91                           hr=0x00000000
+PASS warmup.srv.fmt91                           hr=0x00000000
+FAIL warmup.uav.fmt91                           hr=0x80070057 (stock: E_INVALIDARG; proxy: S_OK via translate)
+
+=== D3D11 buffer misc-flag combos (Broadwell rejection hunt) ===
+PASS structured                                 hr=0x00000000
+PASS structured.uav                             hr=0x00000000
+PASS raw                                        hr=0x00000000
+FAIL raw.uav                                    hr=0x80070057
+FAIL structured+raw                             hr=0x80070057
+
+=== D3D11 swapchain ===
+PASS swapchain.create                           hr=0x00000000 FL=45312
+PASS swapchain.getparent.factory                hr=0x00000000
+PASS swapchain.backbuffer                       hr=0x00000000
+PASS swapchain.present                          hr=0x00000000
+PASS swapchain.resizebuffers                    hr=0x00000000
+
+=== D3D12 ===
+PASS d3d12.device.create                        hr=0x00000000 FL=11_1
+PASS d3d12.feat.shadermodel                     hr=0x00000000 highest=0x51
+
+=== D3D12 full feature ladder ===
+FAIL OPTIONS                                    hr=0x80070057 
+FAIL OPTIONS1                                   hr=0x80070057 
+FAIL OPTIONS2                                   hr=0x80070057 
+FAIL OPTIONS3                                   hr=0x80070057 
+FAIL OPTIONS4                                   hr=0x80070057 
+FAIL OPTIONS5                                   hr=0x80070057 
+FAIL OPTIONS6                                   hr=0x80070057 
+FAIL OPTIONS7                                   hr=0x80070057 
+FAIL ARCHITECTURE                               hr=0x80070057 
+FAIL ARCHITECTURE1                              hr=0x80070057 
+FAIL PROTECTED_RES                              hr=0x80070057 
+
+=== ID3D12Device QI ladder ===
+FAIL d3d12.qi.Device1                           hr=0x80004002
+FAIL d3d12.qi.Device2                           hr=0x80004002
+FAIL d3d12.qi.Device3                           hr=0x80004002
+FAIL d3d12.qi.Device4                           hr=0x80004002
+FAIL d3d12.qi.Device5                           hr=0x80004002
+FAIL d3d12.qi.Device6                           hr=0x80004002
+FAIL d3d12.qi.Device7                           hr=0x80004002
+FAIL d3d12.qi.Device8                           hr=0x80004002
+FAIL d3d12.qi.Device9                           hr=0x80004002
+FAIL d3d12.qi.Device10                          hr=0x80004002
+FAIL d3d12.qi.Device11                          hr=0x80004002
+
+=== D3D12 descriptors + fence + cmd ===
+PASS d3d12.heap.cbuvsrvuav                      hr=0x00000000
+PASS d3d12.incrementsize.cbuvsrvuav             hr=0x00000000 inc=64
+FAIL d3d12.heap.rtv                             hr=0x80070057
+done: 36 pass, 27 fail

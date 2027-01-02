@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t7): created=[], updated=["src/proxy_config.h"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/proxy_config.h' (no re-read needed)]:
+@@ L49..L57 @@
+49:     // Path the config was loaded from (empty if defaults are in use).
+50:     wchar_t sourcePath[MAX_PATH] = {};
+51:     bool loadedFromFile = false;
+52: 
+53:     // ---------------------------------------------------------------------
+54:     // d3d11 proxy only (no effect on the d3d12 proxy)
+55:     // ---------------------------------------------------------------------
+56:     // Each repair targets one specific, provable cause of
+57:     // "CreateUnorderedAccessView failed with E_INVALIDARG".

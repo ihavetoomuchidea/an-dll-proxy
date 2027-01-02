@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== how does UE5 pick RHI on Windows: search for RHI selection strings ==='
+$fs=[IO.File]::OpenRead("$g\SilverPalaceClient-Win64-Shipping.exe")
+$buf=New-Object byte[] (4MB); $hits=@{}
+$needles=@('DefaultGraphicsRHI','D3D12','D3D11','VulkanRHI','ForceGraphicsRHI','GraphicsRHI')
+while (($n=$fs.Read($buf,0,$buf.Length)) -gt 0) {
+  $s=[Text.Encoding]::ASCII.GetString($buf,0,$n)
+  foreach ($q in $needles) { if (-not $hits[$q] -and $s.Contains($q)) { $hits[$q]=$true } }
+}
+$fs.Close()
+$hits.Keys | ForEach-Object { "$_ : found" }
+'=== check saved config for RHI ==='
+$root='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'
+Get-ChildItem "$root\Saved\Config" -Recurse -Filter '*.ini' -ErrorAction SilentlyContinue | ForEach-Object {
+  $m = Select-String -Path $_.FullName -Pattern 'RHI|Vulkan' -ErrorAction SilentlyContinue
+  if ($m) { "$($_.Name):"; $m | Select -First 4 | ForEach-Object { "  $($_.Line.Trim())" } }
+}` (exit 0, 8376ms) ---
+=== how does UE5 pick RHI on Windows: search for RHI selection strings ===
+D3D12 : found
+VulkanRHI : found
+D3D11 : found
+=== check saved config for RHI ===
+Engine.ini:
+  ; Feature level 11_1 hardware cannot run the D3D12/SM6 path, so use the DX11 RHI, which
+  ; needs only SM5. The d3d11.dll proxy repairs the UAV creation that fails in D3D11RHI.
+  DefaultGraphicsRHI=DefaultGraphicsRHI_DX11
+

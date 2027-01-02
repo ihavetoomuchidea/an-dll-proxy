@@ -1,0 +1,38 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== CrashTimestamp.ini ===
+1798851754
+
+=== .crash file (22:02 run) ===
+Fatal error: [File:E:\PC_1.0_official_Weekly_Global_Game\Engine\Engine\Source\Runtime\Windows\D3D11RHI\Private\D3D11Util.cpp] [Line: 209] 
+Device->CreateUnorderedAccessView(D3DResource, &UAVDesc, View.GetInitReference()) failed with error E_INVALIDARG
+ at E:\PC_1.0_official_Weekly_Global_Game\Engine\Engine\Source\Runtime\Windows\D3D11RHI\Private\D3D11UAV.cpp:112
+
+"stack traceback:"0x0000000142f5e729 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000142f5db69 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430f381f SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430dd305 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430e30c1 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141ebedab SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141286e3e SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014128d9c0 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000142df61cd SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430f26ed SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00000001430ea41e SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000143153a17 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000143156408 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000142c9b2b5 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000142c7c2bb SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014316e4b4 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014317e092 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141286e3e SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014318a862 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014318ace7 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x000000014144f027 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x0000000141448f91 SilverPalaceClient-Win64-Shipping.exe!UnknownFunction []
+0x00007ffb4140dda7 KERNEL32.DLL!UnknownFunction []
+0x00007ffb423f9c6c ntdll.dll!UnknownFunction []
+
+=== compare with 21:57 crash: identical? ===
+same hash: True

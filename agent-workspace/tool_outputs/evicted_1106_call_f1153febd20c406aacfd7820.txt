@@ -1,0 +1,44 @@
+[REQUESTED CONTEXT]
+
+--- FILE: samples/dx12_probe.cpp (lines 420..460; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+420: 
+421: // ---------------------------------------------------------------------------
+422: static void ProbeD3D12FeatureLadder() {
+423:     fprintf(g_log, "\n=== D3D12 full feature ladder ===\n");
+424:     if (!g_d3d12) return;
+425: 
+426:     struct { D3D12_FEATURE feat; const char* name; UINT size; } feats[] = {
+427:         { D3D12_FEATURE_D3D12_OPTIONS,       "OPTIONS",       sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS) },
+428:         { D3D12_FEATURE_D3D12_OPTIONS1,      "OPTIONS1",      sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS1) },
+429:         { D3D12_FEATURE_D3D12_OPTIONS2,      "OPTIONS2",      sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS2) },
+430:         { D3D12_FEATURE_D3D12_OPTIONS3,      "OPTIONS3",      sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS3) },
+431:         { D3D12_FEATURE_D3D12_OPTIONS4,      "OPTIONS4",      sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS4) },
+432:         { D3D12_FEATURE_D3D12_OPTIONS5,      "OPTIONS5",      sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS5) },
+433:         { D3D12_FEATURE_D3D12_OPTIONS6,      "OPTIONS6",      sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS6) },
+434:         { D3D12_FEATURE_D3D12_OPTIONS7,      "OPTIONS7",      sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS7) },
+435:         { D3D12_FEATURE_ARCHITECTURE,        "ARCHITECTURE",  sizeof(D3D12_FEATURE_DATA_ARCHITECTURE) },
+436:         { D3D12_FEATURE_ARCHITECTURE1,       "ARCHITECTURE1", sizeof(D3D12_FEATURE_DATA_ARCHITECTURE1) },
+437:         { D3D12_FEATURE_PROTECTED_RESOURCE_SESSION_SUPPORT, "PROTECTED_RES", sizeof(D3D12_FEATURE_DATA_PROTECTED_RESOURCE_SESSION_SUPPORT) },
+438:     };
+439:     for (auto& f : feats) {
+440:         UINT8 buf[256] = {};
+441:         // PROTECTED_RESOURCE_SESSION_SUPPORT has a NodeIndex first; safe: zero-fill then call.
+442:         HRESULT hr = g_d3d12->CheckFeatureSupport(f.feat, buf, f.size);
+443:         char detail[64] = {};
+444:         Step(hr, f.name, detail);
+445:     }
+446: 
+447:     // QI ladder: which ID3D12DeviceN does the driver actually expose?
+448:     fprintf(g_log, "\n=== ID3D12Device QI ladder ===\n");
+449:     // (list kept in sync with d3d12.h GUIDs)
+450:     // Device1  {708e863c-3d85-42e1-8bdc-2444a1bb2d6a}
+451:     // Device2  {4c35261c-0318-4d9c-b293-69d8d6bc4100}
+452:     // Device3  {344efe32-e2e6-43ad-bf72-4478fd032078}
+453:     // Device4  {e865df17-a960-4338-a3a5-a009b6ae81d1}
+454:     // Device5  {0688d937-499f-4168-8bc3-b8ecb0f7c3ce}
+455:     // Device6  {3675193f-2f68-4a9b-97a2-dcb7fca21471}
+456:     // Device7  {74e14a86-e5ad-4b52-9e19-1f2d5c8b8b4a}
+457:     // Device8  {b3ca70ca-e97c-438d-a46c-08b27a2e0a3c}
+458:     // Device9  {e9eb7fb0-e54a-43a4-8cb1-53a63d8a1af2}
+459:     // Device10 {0eb14f2c-263d-4c1c-a71f-a39b86164a41}
+460:     // Device11 {d20cba4c-5933-4696-bb30-0e12f1d05cf8}

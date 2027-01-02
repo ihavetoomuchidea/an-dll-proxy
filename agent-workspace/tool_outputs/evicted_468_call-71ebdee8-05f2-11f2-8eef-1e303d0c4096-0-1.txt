@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t10): created=[], updated=["tools/uninstall-from-game.ps1"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'tools/uninstall-from-game.ps1' (no re-read needed)]:
+@@ L48..L56 @@
+48:     Remove-Item -LiteralPath $d3d11 -Force
+49:     Write-Host 'Removed d3d11.dll' -ForegroundColor Green
+50: }
+51: 
+52: # Restore the saved original (fixed name written by the installer).
+53: $originalD3d11 = Join-Path $win64 'd3d11.dll.original'
+54: if (Test-Path -LiteralPath $originalD3d11) {
+55:     Copy-Item -LiteralPath $originalD3d11 -Destination $d3d11 -Force
+56:     Remove-Item -LiteralPath $originalD3d11 -Force

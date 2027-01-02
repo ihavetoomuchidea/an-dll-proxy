@@ -1,0 +1,69 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== d3d12 log tail (non-query lines) ==='
+Get-Content "$g\d3d12_proxy.log" | Where-Object { $_ -notmatch 'CheckFeatureSupport|^\s+in :' } | Select -Last 30
+'=== shader-related lines ==='
+Select-String -Path "$g\d3d12_proxy.log" -Pattern 'PixelShader|VertexShader|RootSignature|PSO|GraphicsPipeline|CreateCompute|shader' | Select -First 20 | ForEach-Object Line
+'=== newest UE log? ==='
+Get-ChildItem 'C:\Users\SnyX\AppData\Local\SilverPalace' -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 3 FullName,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 4909ms) ---
+=== d3d12 log tail (non-query lines) ===
+[13:51:36.656][tid 6680]   in : 0000000A 00000000 00000000 
+[13:51:36.658][tid 6680]   in : 0000000A 00000000 00000000 
+[13:51:36.659][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.660][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.662][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.663][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.664][tid 6680]   in : 0000000A 00000000 00000000 
+[13:51:36.665][tid 6680]   in : 0000000A 00000000 00000000 
+[13:51:36.666][tid 6680]   in : 0000000A 00000000 00000000 
+[13:51:36.667][tid 6680]   in : 0000000A 00000000 00000000 
+[13:51:36.669][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.670][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.671][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.672][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.674][tid 6680]   in : 00000002 00000000 00000000 
+[13:51:36.676][tid 6680]   in : 0000001B 00000000 00000000 
+[13:51:36.677][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.679][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.681][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.681][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.683][tid 6680]   in : 00000032 00000000 00000000 
+[13:51:36.683][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.685][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.686][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.687][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.688][tid 7548]   in : 00000029 00000000 00000000 
+[13:51:36.689][tid 6680]   in : 0000001A 00000000 00000000 
+[13:51:36.691][tid 7548]   in : 0000001A 00000000 00000000 
+[13:51:36.693][tid 7548]   in : 0000001A 00000000 00000000 
+[13:51:36.694][tid 7548]   in : 0000001A 00000000 00000000 
+=== shader-related lines ===
+[13:44:27.992][tid 3640] CONFIG: LogLevel=2 ClampFeatureLevel=0 ClampShaderModel=0 ClampOptions=0 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=0 LogAllQueries=0
+[13:44:28.100][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:44:28.128][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:44:29.466][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:44:29.484][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:44:29.555][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:44:29.568][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:44:29.639][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:44:29.888][tid 3640] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:23.450][tid 7476] CONFIG: LogLevel=2 ClampFeatureLevel=0 ClampShaderModel=0 ClampOptions=0 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=0 LogAllQueries=0
+[13:51:23.611][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:23.646][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:25.347][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:25.364][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:25.430][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:25.444][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:25.492][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+[13:51:25.695][tid 7476] CheckFeatureSupport(SHADER_MODEL, size=4) -> hr=0x00000000
+=== newest UE log? ===
+
+FullName                                                                                      Length LastWriteTime     
+--------                                                                                      ------ -------------     
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7404_20270102.log   7594 1/2/2027 1:51:4...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7264_20270102.log   8126 1/2/2027 1:44:5...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_3196_20270102.log    976 1/2/2027 1:39:5...
+
+
+

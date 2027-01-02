@@ -1,0 +1,21 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+2027-01-01T19:17:54.5967911Z       'HRESULT ID3D12Device::CreateSharedHandle(ID3D12DeviceChild *,const SECURITY_ATTRIBUTES *,DWORD,LPCWSTR,HANDLE *)': is abstract
+2027-01-01T19:17:54.5968947Z       see declaration of 'ID3D12Device::CreateSharedHandle'
+2027-01-01T19:17:54.5969740Z       'HRESULT ID3D12Device::OpenSharedHandle(HANDLE,const IID &,void **)': is abstract
+2027-01-01T19:17:54.5970610Z       see declaration of 'ID3D12Device::OpenSharedHandle'
+2027-01-01T19:17:54.5971393Z       'HRESULT ID3D12Device::OpenSharedHandleByName(LPCWSTR,DWORD,HANDLE *)': is abstract
+2027-01-01T19:17:54.5972277Z       see declaration of 'ID3D12Device::OpenSharedHandleByName'
+2027-01-01T19:17:54.5973074Z       'HRESULT ID3D12Device::MakeResident(UINT,ID3D12Pageable *const *)': is abstract
+2027-01-01T19:17:54.5974149Z       see declaration of 'ID3D12Device::MakeResident'
+2027-01-01T19:17:54.5974850Z       'HRESULT ID3D12Device::Evict(UINT,ID3D12Pageable *const *)': is abstract
+2027-01-01T19:17:54.5975728Z       see declaration of 'ID3D12Device::Evict'
+2027-01-01T19:17:54.5976561Z       'HRESULT ID3D12Device::CreateFence(UINT64,D3D12_FENCE_FLAGS,const IID &,void **)': is abstract
+2027-01-01T19:17:54.5977408Z       see declaration of 'ID3D12Device::CreateFence'
+2027-01-01T19:17:54.5978373Z       'HRESULT ID3D12Device::GetDeviceRemovedReason(void)': is abstract
+2027-01-01T19:17:54.5979817Z       see declaration of 'ID3D12Device::GetDeviceRemovedReason'
+2027-01-01T19:17:54.5980824Z       'void ID3D12Device::GetCopyableFootprints(const D3D12_RESOURCE_DESC *,UINT,UINT,UINT64,D3D12_PLACED_SUBRESOURCE_FOOTPRINT *,UINT *,UINT64 *,UINT64 *)': is abstract
+2027-01-01T19:17:54.5981918Z       see declaration of 'ID3D12Device::GetCopyableFootprints'
+2027-01-01T19:17:54.5982661Z       'HRESULT ID3D12Device::SetStablePowerState(BOOL)': is abstract
+2027-01-01T19:17:54.5983631Z       see declaration of 'ID3D12Device::SetStablePowerState'

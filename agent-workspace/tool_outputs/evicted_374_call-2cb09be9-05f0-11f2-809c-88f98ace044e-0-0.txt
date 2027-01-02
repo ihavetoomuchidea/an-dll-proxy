@@ -1,0 +1,30 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `"=== proxy logs (mới nhất) ==="
+Get-ChildItem "C:\Program Files\SilverPalaceLauncherGlobal" -Recurse -Include "d3d12_proxy.log","d3d11_proxy.log","*.ini" -ErrorAction SilentlyContinue |
+  Select-Object FullName,Length,LastWriteTime | Format-Table -AutoSize -Wrap
+"=== D3D12 folder hiện tại ==="
+Get-ChildItem "C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\D3D12" |
+  Select-Object Name,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 4519ms) ---
+=== proxy logs (mới nhất) ===
+
+FullName                                                                                              Length LastWriteT
+                                                                                                             ime       
+--------                                                                                              ------ ----------
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.ini   2358 1/1/2027  
+                                                                                                             9:28:52 PM
+C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Env\LaunchEnv.ini            52 1/1/2020  
+                                                                                                             12:00:00  
+                                                                                                             AM        
+
+
+=== D3D12 folder hiện tại ===
+
+Name                Length LastWriteTime         
+----                ------ -------------         
+D3D12Core.dll       198656 1/1/2027 2:15:20 PM   
+D3D12Core_real.dll 3512808 11/20/2026 11:50:26 PM
+d3d12SDKLayers.dll 9525272 1/1/2020 12:00:00 AM  
+
+
+

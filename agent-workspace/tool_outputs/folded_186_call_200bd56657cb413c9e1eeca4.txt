@@ -1,0 +1,56 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+powershell.exe : 
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798857963356_203.ps1:30 char:1
++ & powershell -NoProfile -ExecutionPolicy Bypass -File "$tmp\boom.ps1" ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Unhandled Exception: System.AccessViolationException: Attempted to read or write protected memory. This is often an 
+indication that other memory is corrupt.
+   at U6.Go(String p)
+   at CallSite.Target(Closure , CallSite , Type , Object )
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute2[T0,T1,TRet](CallSite site, T0 arg0, T1 arg1)
+   at System.Management.Automation.Interpreter.DynamicInstruction`3.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.Interpreter.Run(InterpretedFrame frame)
+   at System.Management.Automation.Interpreter.LightLambda.RunVoid1[T0](T0 arg0)
+   at System.Management.Automation.DlrScriptCommandProcessor.RunClause(Action`1 clause, Object dollarUnderbar, Object 
+inputToProcess)
+   at System.Management.Automation.DlrScriptCommandProcessor.Complete()
+   at System.Management.Automation.CommandProcessorBase.DoComplete()
+   at System.Management.Automation.Internal.PipelineProcessor.DoCompleteCore(CommandProcessorBase 
+commandRequestingUpstreamCommandsToStop)
+   at System.Management.Automation.Internal.PipelineProcessor.SynchronousExecuteEnumerate(Object input)
+   at System.Management.Automation.Runspaces.LocalPipeline.InvokeHelper()
+   at System.Management.Automation.Runspaces.LocalPipeline.InvokeThreadProc()
+   at System.Management.Automation.Runspaces.PipelineThread.WorkerProc()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, 
+Object state, Boolean preserveSyncCtx)
+   at System.Threading.ExecutionContext.Run(ExecutionContext executionContext, ContextCallback callback, Object state, 
+Boolean preserveSyncCtx)
+   at System.Threading.ExecutionContext.Run(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.ThreadHelper.ThreadStart()
+
+--- crash log ---
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB3BE9AD10 d3d11.dll+0x3AD10
+access         : write at 0x0000731AABAC84A9
+thread id      : 3892
+trace seq      : 2
+recent proxy calls (newest last, seq up to 2):
+  1 D3D11CreateDevice enter adapter=0000000000000000 dt=1 flags=0x20
+  2 D3D11CreateDevice exit hr=0x00000000
+stack (unwound from faulting context):
+  [00] 0x00007FFB3BE9AD10 d3d11.dll+0x3AD10
+  [01] 0x00007FFB3BE9C748 d3d11.dll+0x3C748
+  [02] 0x00007FFACA0567D7 (unresolved)
+  [03] 0x00007FFACA0561F3 (unresolved)
+  [04] 0x00007FFAC99F0FF0 (unresolved)
+  [05] 0x00007FFB2883E44A System.Core.ni.dll+0x5EE44A
+  [06] 0x00007FFAC9D8AEE8 (unresolved)

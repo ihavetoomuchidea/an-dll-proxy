@@ -1,0 +1,15 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+=== installed proxy behaviour ===
+device FL=0xB100 | CreateBuffer OK | UAV OK
+=== where did the log go? ===
+absent: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.log
+FOUND C:\Users\SnyX\AppData\Local\d3d11_proxy.log (1724 bytes)
+--- log excerpt ---
+[21:50:40.427] === d3d11 proxy loaded; log file: C:\Users\SnyX\AppData\Local\d3d11_proxy.log ===
+[21:50:40.439] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+[21:50:40.441] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.ini
+[21:50:40.489] CreateBuffer FIX: StructureByteStride 0 -> 4 (ByteWidth=4096, structured buffer kept raw-view free)
+[21:50:40.489] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=4096 stride=4)
+[21:50:40.489]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=4

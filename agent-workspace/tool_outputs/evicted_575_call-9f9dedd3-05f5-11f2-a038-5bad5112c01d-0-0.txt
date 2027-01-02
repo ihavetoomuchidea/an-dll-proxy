@@ -1,0 +1,56 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+total lines: 826
+
+=== device creation / WARP ===
+
+[22:10:23.775] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 
+D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[22:10:23.779] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 
+ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=1 LogFormatSupport=1 LogAllQueries=0
+[22:10:23.779] === D3D11CreateDevice ===
+[22:10:23.779]   args: adapter=0000000032A21140 driverType=UNKNOWN(0x0) flags=0x21
+[22:10:23.784] WARP adapter resolved: "Microsoft Basic Render Driver" VendorId=0x1414 DeviceId=0x008C
+[22:10:23.784]   ForceWARP=1: replacing adapter 0000000032A21140 (driverType=UNKNOWN) with the WARP adapter
+[22:10:23.792]   D3D11CreateDevice -> hr=0x00000000
+[22:10:23.792]   created: device=0000000011D1D0A0 context=0000000032ABF7D8 featureLevel=11_1 driverType=UNKNOWN
+[22:10:23.796] === D3D11CreateDevice ===
+[22:10:23.796]   args: adapter=0000000032A2EB80 driverType=UNKNOWN(0x0) flags=0x21
+[22:10:23.796]   ForceWARP=1: replacing adapter 0000000032A2EB80 (driverType=UNKNOWN) with the WARP adapter
+[22:10:23.805]   D3D11CreateDevice -> hr=0x00000000
+[22:10:23.805]   created: device=0000000011D1D0A0 context=0000000032ABF7D8 featureLevel=11_1 driverType=UNKNOWN
+[22:10:24.162] === D3D11CreateDevice ===
+[22:10:24.162]   args: adapter=0000000032A21140 driverType=UNKNOWN(0x0) flags=0x20
+[22:10:24.162]   ForceWARP=1: replacing adapter 0000000032A21140 (driverType=UNKNOWN) with the WARP adapter
+[22:10:24.170]   D3D11CreateDevice -> hr=0x00000000
+[22:10:24.170]   created: device=000000000F2EC840 context=0000000032A74F98 featureLevel=11_1 driverType=UNKNOWN
+
+=== FAILED / VERDICT ===
+
+=== LAST 25 LINES ===
+[22:10:33.655] CheckFormatSupport(fmt=27) -> 0x1210F0 typedUAV=N rawUAV=-
+[22:10:33.655] CheckFormatSupport(fmt=35) -> 0x2F6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.655] CheckFormatSupport(fmt=49) -> 0x2F6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.655] CheckFormatSupport(fmt=24) -> 0x3FEF3F3 typedUAV=Y rawUAV=buf
+[22:10:33.655] CheckFormatSupport(fmt=27) -> 0x1210F0 typedUAV=N rawUAV=-
+[22:10:33.655] CheckFormatSupport(fmt=27) -> 0x1210F0 typedUAV=N rawUAV=-
+[22:10:33.657] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.657] CheckFormatSupport(fmt=61) -> 0x2F6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.657] CheckFormatSupport(fmt=62) -> 0x27251F3 typedUAV=Y rawUAV=buf
+[22:10:33.657] CheckFormatSupport(fmt=50) -> 0x27251F3 typedUAV=Y rawUAV=buf
+[22:10:33.659] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.659] CheckFormatSupport(fmt=61) -> 0x2F6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.659] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.659] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.663] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.663] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.664] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.664] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.664] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.664] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.669] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.669] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.669] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.671] CheckFormatSupport(fmt=26) -> 0x2E6F3F3 typedUAV=Y rawUAV=buf
+[22:10:33.673] CheckFormatSupport(fmt=87) -> 0x3FEF3F3 typedUAV=Y rawUAV=buf

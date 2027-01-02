@@ -1,0 +1,17 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798852727790_145.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   41b69d0..55b901b  main -> main
+
+55b901b docs: findings from Silver Palace on Broadwell (verified measurements, current blocker)
+41b69d0 d3d11: per-PID append-only log (multiple processes truncated the shared log)
+9b95c95 Docs: ForceWARP must swap the adapter when the engine passes UNKNOWN + explicit adapter
+[stderr]
+warning: in the working copy of 'docs/FINDINGS-silver-palace-broadwell.md', LF will be replaced by CRLF the next time Git touches it

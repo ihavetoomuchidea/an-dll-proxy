@@ -1,0 +1,30 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src_d3d11/proxy_d3d11.cpp': expected lines not found:
+    g_realLoaded = true;
+    ResolveAllExports();
+}
+--- ACTUAL DISK LINES AROUND L175 (use these exact lines to retry apply_patch without extra read_file) ---
+163:     SLOT(D3DPerformance_SetMarker),
+164:     SLOT(EnableFeatureLevelUpgrade),
+165:     SLOT(OpenAdapter10),
+166:     SLOT(OpenAdapter10_2),
+167: };
+168: 
+169: // Resolved separately because these two are wrapped, not thunked.
+170: static decltype(&D3D11CreateDevice) g_realD3D11CreateDevice = nullptr;
+171: static decltype(&D3D11CreateDeviceAndSwapChain) g_realD3D11CreateDeviceAndSwapChain = nullptr;
+172: 
+173: static void LoadRealD3D11() {
+174:     if (g_realLoaded) return;
+175:     g_realLoaded = true;
+176: 
+177:     wchar_t sysDir[MAX_PATH] = {};
+178:     UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
+179:     if (n == 0 || n >= MAX_PATH) {
+180:         Log("FATAL: GetSystemDirectoryW failed (%lu)", GetLastError());
+181:         return;
+182:     }
+183:     wchar_t realPath[MAX_PATH] = {};
+184:     wcsncpy_s(realPath, sysDir, _TRUNCATE);
+185:     wcsncat_s(realPath, L"\\d3d11.dll", _TRUNCATE);
+186: 
+187:     // Full path is mandatory: a bare "d3d11.dll" would resolve to this proxy again.

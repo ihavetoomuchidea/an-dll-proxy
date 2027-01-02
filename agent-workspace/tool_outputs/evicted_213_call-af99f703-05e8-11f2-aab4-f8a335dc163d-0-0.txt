@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t25): created=[], updated=[".github/workflows/build.yml"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION '.github/workflows/build.yml' (no re-read needed)]:
+@@ L22..L30 @@
+22:       - name: Checkout
+23:         uses: actions/checkout@v4
+24: 
+25:       - name: Show toolchain
+26:         shell: pwsh
+27:         run: |
+28:           cmake --version
+29:           Write-Host "MSVC env is provided by the windows-latest image (VS 2022, x64)"
+30: 
+@@ L36..L44 @@
+36: 
+37:       - name: Build (Release)
+38:         shell: pwsh
+39:         run: |
+40:           cmake --build build --config Release --parallel 2>&1 | Tee-Object -FilePath build.log
+41:           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+42: 
+43:       # Publish the compiler output where it can be read without repository admin rights.
+44:       - name: Publish build log (failure only)

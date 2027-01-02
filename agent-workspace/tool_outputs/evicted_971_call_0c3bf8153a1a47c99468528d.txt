@@ -1,0 +1,60 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+git : To https://github.com/ihavetoomuchidea/an-dll-proxy.git
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798896950463_313.ps1:4 char:1
++ git push origin main 2>&1 | Out-String
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (To https://gith...n-dll-proxy.git:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   4a8f704..2004166  main -> main
+
+head=2004166
+BUILD: completed/success run=53242920826
+exit=-1073741819
+d3d12_probe v2 start
+
+=== DXGI adapter ===
+PASS dxgi.adapter0                              hr=0x00000000 "Intel(R) HD Graphics 5500" vidmem=128MB
+PASS dxgi.driverversion                         hr=0x00000000 ver=0x140013000F1433
+PASS dxcompiler.dll                             hr=0x00000000 present
+FAIL dxil.dll                                   hr=0x8007007E absent
+
+=== D3D11 ===
+PASS d3d11.device.hardware                      hr=0x00000000 FL=45312
+
+=== D3D11 feature queries ===
+PASS feat.D3D11_OPTIONS                         hr=0x00000000 tileBased=1
+PASS feat.D3D11_OPTIONS1                        hr=0x00000000 tiledResTier=0
+PASS feat.D3D11_OPTIONS2                        hr=0x00000000 typedUAVLoadExtra=0
+PASS feat.D3D11_OPTIONS3                        hr=0x00000000
+PASS feat.ARCHITECTURE_INFO                     hr=0x00000000 tileBased=0
+PASS feat.D3D10_X_HW                            hr=0x00000000
+
+=== D3D11 shader creation (SM5_0, d3dcompiler) ===
+PASS vs_5_0                                     hr=0x00000000 compile ok
+PASS d3d11.createVS                             hr=0x00000000
+PASS ps_5_0                                     hr=0x00000000 compile ok
+PASS d3d11.createPS                             hr=0x00000000
+PASS cs_5_0                                     hr=0x00000000 compile ok
+PASS d3d11.createCS                             hr=0x00000000
+PASS d3d11.blendstate                           hr=0x00000000
+PASS d3d11.depthstencilstate                    hr=0x00000000
+PASS d3d11.rasterizerstate                      hr=0x00000000
+PASS d3d11.samplerstate                         hr=0x00000000
+PASS d3d11.query.occlusion                      hr=0x00000000
+
+=== D3D11 game warmup sequence (2x2, fmt 90/91) ===
+PASS warmup.tex2x2.fmt90.bind0x28               hr=0x00000000
+PASS warmup.rtv.fmt91                           hr=0x00000000
+PASS warmup.srv.fmt91                           hr=0x00000000
+FAIL warmup.uav.fmt91                           hr=0x80070057 (stock: E_INVALIDARG; proxy: S_OK via translate)
+
+=== D3D11 append/consume + counter UAV ===
+FAIL d3d11.appendconsume.buffer                 hr=0x80070057
+
+=== D3D11 swapchain ===
+PASS swapchain.create                           hr=0x00000000 FL=45312
+[stderr]
+warning: in the working copy of 'samples/dx12_probe.cpp', LF will be replaced by CRLF the next time Git touches it

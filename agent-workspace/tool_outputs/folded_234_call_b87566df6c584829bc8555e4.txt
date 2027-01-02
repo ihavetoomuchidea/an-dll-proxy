@@ -1,0 +1,28 @@
+[APPLY_PATCH ERROR]: failed to apply patch to 'src/proxy_config.cpp': expected lines not found:
+    Bind("D3D11InjectUavOnTextures", d3d11InjectUavOnTextures);
+--- ACTUAL DISK LINES AROUND L122 (use these exact lines to retry apply_patch without extra read_file) ---
+110:         { L"MaxShaderModel",         L"5_1"  },
+111:         { L"ZeroUnknownFeatures",    L"1"    },
+112:         { L"FailUnknownFeatures",    L"0"    },
+113:         { L"ForceDeviceCreateLevel", L"0"    },
+114:         { L"DeviceCreateLevel",      L"11_1" },
+115:         { L"DowngradeReportSuccess", L"1"    },
+116:         { L"ForceWARP",              L"0"    },
+117:         { L"DisableDebugLayer",      L"0"    },
+118:         { L"LogFormatSupport",       L"0"    },
+119:         { L"LogAllQueries",          L"0"    },
+120:         { L"D3D11InjectUavOnStructuredBuffers", L"1" },
+121:         { L"D3D11FixRawViewStride",             L"1" },
+122:         { L"D3D11InjectUavOnTextures",          L"0" },
+123:         { L"D3D11TranslateBgraUav",             L"1" },
+124:     };
+125:     for (const auto& kv : defaults) {
+126:         WritePrivateProfileStringW(L"d3d12_proxy", kv.key, kv.val, path);
+127:     }
+128: }
+129: 
+130: static void LoadFromIni(ProxyConfig& c, const wchar_t* path) {
+131:     auto getInt = [&](const wchar_t* key, int def) {
+132:         return (int)GetPrivateProfileIntW(L"d3d12_proxy", key, def, path);
+133:     };
+134:     auto getStr = [&](const wchar_t* key, const wchar_t* def, wchar_t* out, DWORD outCount) {

@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'; Get-ChildItem "$g\Saved\Logs" -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 5 Name,Length,LastWriteTime; Get-ChildItem "$g\Saved\Crashes" -ErrorAction SilentlyContinue | Select -First 5 Name,LastWriteTime` (exit 0, 4017ms) ---
+
+Name                                               Length LastWriteTime       
+----                                               ------ -------------       
+com.happyelemets.sdk.logs                                 1/1/2027 10:34:02 PM
+Automation.log                                     3      1/1/2027 10:34:02 PM
+cef3.log                                           304    1/1/2027 10:34:01 PM
+cef3-backup-2027.01.02-01.26.09.log                304    1/1/2027 10:26:09 PM
+Automation-backup-2027.01.02-01.26.09.log          3      1/1/2027 10:26:09 PM
+UECC-Windows-2E50208342051EFB46F58FBE62D2423F_0000        1/1/2027 10:02:34 PM
+UECC-Windows-4843A0C34621B8FD0CD0EA818BA250D0_0000        1/1/2027 10:02:40 PM
+UECC-Windows-B0B67B0249320286371E15AF42D9EFE1_0000        1/1/2027 10:02:34 PM
+UECC-Windows-C5A26F1A4F7E84257DFEF19EE4E2DAE6_0000        1/1/2027 9:57:43 PM 
+
+
+

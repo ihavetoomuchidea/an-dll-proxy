@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t22): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L147..L155 @@
+147:     case D3D11_FEATURE_D3D11_OPTIONS3: return "D3D11_OPTIONS3";
+148:     case D3D11_FEATURE_GPU_VIRTUAL_ADDRESS_SUPPORT: return "GPU_VIRTUAL_ADDRESS_SUPPORT";
+149:     case D3D11_FEATURE_D3D11_OPTIONS4: return "D3D11_OPTIONS4";
+150:     case D3D11_FEATURE_SHADER_CACHE: return "SHADER_CACHE";
+151: #ifdef D3D11_FEATURE_D3D11_OPTIONS5
+152:     case D3D11_FEATURE_D3D11_OPTIONS5: return "D3D11_OPTIONS5";
+153: #endif
+154:     default: return "UNKNOWN";
+155:     }
+@@ L112..L120 @@
+112:     if (flags & D3D11_CREATE_DEVICE_PREVENT_ALTERING_LAYER_SETTINGS_FROM_REGISTRY)
+113:         Log("    flag: PREVENT_ALTERING_LAYER_SETTINGS_FROM_REGISTRY");
+114: #ifdef D3D11_CREATE_DEVICE_VIDEO_SUPPORT
+115:     if (flags & D3D11_CREATE_DEVICE_VIDEO_SUPPORT) Log("    flag: VIDEO_SUPPORT");
+116: #endif
+117: 
+118:     if (!levels || levelCount == 0) {
+119:         Log("    requested feature levels: <none supplied; runtime default order>");
+120:         return;

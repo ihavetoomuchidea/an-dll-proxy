@@ -1,0 +1,25 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+    D3D11_FEATURE_DATA_D3D11_OPTIONS o = {};
+Step(g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS, &o, sizeof(o)),
+         "feat.D3D11_OPTIONS", "tileBased=%d", (int)o.TileBasedDeferredRenderer);
+
+    D3D11_FEATURE_DATA_D3D11_OPTIONS1 o1 = {};
+    Step(g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS1, &o1, sizeof(o1)),
+         "feat.D3D11_OPTIONS1", "tiledResTier=%d", (int)o1.TiledResourcesTier);
+
+    D3D11_FEATURE_DATA_D3D11_OPTIONS2 o2 = {};
+    HRESULT hr = g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS2, &o2, sizeof(o2));
+Step(hr, "feat.D3D11_OPTIONS2", "typedUAVLoadExtra=%d",
+         o2.TypedUAVLoadAdditionalFormats ? 1 : 0);
+
+    D3D11_FEATURE_DATA_D3D11_OPTIONS3 o3 = {};
+    hr = g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS3, &o3, sizeof(o3));
+    Step(hr, "feat.D3D11_OPTIONS3");
+D3D11_FEATURE_DATA_ARCHITECTURE_INFO arch = {};
+    hr = g_d3d11->CheckFeatureSupport(D3D11_FEATURE_ARCHITECTURE_INFO, &arch, sizeof(arch));
+    Step(hr, "feat.ARCHITECTURE_INFO", "tileBased=%d",
+         arch.TileBasedDeferredRenderer ? 1 : 0);
+
+    D3D11_FEATURE_DATA_D3D10_X_HARDWARE_OPTIONS hwo = {};

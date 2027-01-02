@@ -1,0 +1,54 @@
+[REQUESTED CONTEXT]
+
+--- FILE: samples/dx12_stress.cpp (lines 290..340; 0.02 MB, use start_line/end_line or byte_offset to read more) ---
+290:         // record
+291:         STEP(g_alloc->Reset(), "AllocReset")
+292:         STEP(g_cl->Reset(g_alloc, g_pso), "ClReset")
+293:         // The swapchain owns the back buffer rotation; guess the index and you draw to a
+294:         // buffer the presenter is not expecting.
+295:         g_frameIndex = g_sc->GetCurrentBackBufferIndex();
+296:         D3D12_CPU_DESCRIPTOR_HANDLE h = g_rtvHeap->GetCPUDescriptorHandleForHeapStart();
+297:         h.ptr += g_frameIndex * g_rtvSize;
+298:         // Back buffers from a FLIP swapchain sit in COMMON state after Present; D3D12
+299:         // requires an explicit transition to RENDER_TARGET before drawing. Hardware
+300:         // drivers tolerate the omission; WARP removes the device (observed).
+301:         D3D12_RESOURCE_BARRIER barrier = {};
+302:         barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+303:         barrier.Transition.pResource = g_rt[g_frameIndex];
+304:         barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
+305:         barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+306:         barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+307:         g_cl->ResourceBarrier(1, &barrier);
+308:         g_cl->OMSetRenderTargets(1, &h, FALSE, nullptr);
+309:         g_cl->RSSetViewports(1, &vp);
+310:         g_cl->RSSetScissorRects(1, &sr);
+311:         g_cl->DrawInstanced(3, 1, 0, 0);
+312:         D3D12_RESOURCE_BARRIER back = {};
+313:         back.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+314:         back.Transition.pResource = g_rt[g_frameIndex];
+315:         back.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+316:         back.Transition.StateAfter = D3D12_RESOURCE_STATE_COMMON;
+317:         back.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+318:         g_cl->ResourceBarrier(1, &back);
+319:         STEP(g_cl->Close(), "ClClose")
+320: 
+321:         ID3D12CommandList* lists[] = { g_cl };
+322:         g_q->ExecuteCommandLists(1, lists);
+323:         if (debug) {
+324:             const HRESULT r0 = g_dev->GetDeviceRemovedReason();
+325:             if (FAILED(r0)) Logf("device removed AFTER ExecuteCommandLists: 0x%08X", (unsigned)r0);
+326:         }
+327:         {
+328:             const HRESULT phr = g_sc->Present(1, 0);
+329:             if (phr == DXGI_ERROR_DEVICE_REMOVED || phr == DXGI_ERROR_DEVICE_RESET) {
+330:                 HRESULT reason = g_dev ? g_dev->GetDeviceRemovedReason() : E_FAIL;
+331:                 Logf("WARP device removed/reset at frame %u (present hr=0x%08X, removed reason=0x%08X)",
+332:                      frames, (unsigned)phr, (unsigned)reason);
+333:                 running = false;
+334:                 break;
+335:             }
+336:         }
+337: 
+338:         WaitGpu();
+339:         // stats
+340:         QueryPerformanceCounter(&f1);

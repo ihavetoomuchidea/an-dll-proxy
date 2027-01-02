@@ -1,0 +1,18 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64'
+'=== crash log ==='
+Get-Content "$g\d3d11_proxy-crash.log" -ErrorAction SilentlyContinue | Select -First 45
+'=== newest proxy logs ==='
+Get-ChildItem $g -Filter 'd3d11_proxy-*.log' | Sort LastWriteTime -Desc | Select -First 3 Name,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 4126ms) ---
+=== crash log ===
+=== newest proxy logs ===
+
+Name                 Length LastWriteTime      
+----                 ------ -------------      
+d3d11_proxy-6836.log  49791 1/2/2027 2:57:33 AM
+d3d11_proxy-972.log   49788 1/2/2027 2:54:08 AM
+d3d11_proxy-3300.log  49691 1/2/2027 2:46:33 AM
+
+
+

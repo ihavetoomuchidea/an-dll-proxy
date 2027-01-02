@@ -1,0 +1,74 @@
+[REQUESTED CONTEXT]
+
+--- FILE: src/dllmain.cpp (lines 470..540; 0.03 MB, use start_line/end_line or byte_offset to read more) ---
+470:     }
+471: 
+472:     if (downgraded) {
+473:         // The engine asked for a level this GPU cannot provide. It now holds a
+474:         // lower-level device; every capability query will be clamped to match.
+475:         Log("  DEVICE DOWNGRADED: requested %s, actual 11_1. Engine-side features that "
+476:             "require the requested level (~SM6, mesh shaders, enhanced barriers) are NOT available.",
+477:             FLName(requestedFL));
+478:         if (!cfg.downgradeReportSuccess) {
+479:             Log("  DowngradeReportSuccess=0 -> returning E_INVALIDARG instead of S_OK");
+480:             if (ppDevice && *ppDevice) {
+481:                 reinterpret_cast<IUnknown*>(*ppDevice)->Release();
+482:                 *ppDevice = nullptr;
+483:             }
+484:             return E_INVALIDARG;
+485:         }
+486:     }
+487: 
+488:     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppDevice);
+489:     return hr;
+490: }
+491: 
+492: extern "C" HRESULT WINAPI Proxy_D3D12GetDebugInterface(REFIID riid, void** ppvDebug) {
+493:     EnsureInit();
+494:     const ProxyConfig& cfg = Cfg();
+495:     Log("D3D12GetDebugInterface called (riid=%08lX-%04hX-...)",
+496:         (unsigned long)riid.Data1, riid.Data2);
+497: 
+498:     // DisableDebugLayer: refuse cleanly with the HRESULT the runtime itself returns when the
+499:     // debug layer component is not installed. Callers already handle this, whereas loading
+500:     // D3D12SDKLayers.dll would validate every D3D12 call and reject release-valid usage.
+501:     if (cfg.disableDebugLayer) {
+502:         Log("  DisableDebugLayer=1 -> returning DXGI_ERROR_SDK_COMPONENT_MISSING (debug layer stays off)");
+503:         if (ppvDebug) *ppvDebug = nullptr;
+504:         return static_cast<HRESULT>(0x887A002D);  // DXGI_ERROR_SDK_COMPONENT_MISSING
+505:     }
+506: 
+507:     if (!g_real_D3D12GetDebugInterface) return E_NOINTERFACE;
+508:     HRESULT hr = g_real_D3D12GetDebugInterface(riid, ppvDebug);
+509:     Log("  -> 0x%08X", (unsigned)hr);
+510:     if (SUCCEEDED(hr)) {
+511:         Log("  NOTE: debug layer granted. The Agility SDK debug layer (D3D12SDKLayers.dll) is now active:"
+512:             " expect heavy CPU cost and stricter validation. Set DisableDebugLayer=1 to keep it off.");
+513:     }
+514:     return hr;
+515: }
+516: 
+517: extern "C" HRESULT WINAPI Proxy_D3D12CreateRootSignatureDeserializer(
+518:     LPCVOID pSrcData, SIZE_T SrcDataSizeInBytes, REFIID pRootSignatureDeserializerInterface, void** ppRootSignatureDeserializer) {
+519:     EnsureInit(); if (!g_real_D3D12CreateRootSignatureDeserializer) return E_NOINTERFACE;
+520:     return g_real_D3D12CreateRootSignatureDeserializer(pSrcData, SrcDataSizeInBytes, pRootSignatureDeserializerInterface, ppRootSignatureDeserializer);
+521: }
+522: 
+523: extern "C" HRESULT WINAPI Proxy_D3D12SerializeRootSignature(
+524:     const D3D12_ROOT_SIGNATURE_DESC* pRootSignature, D3D_ROOT_SIGNATURE_VERSION Version, ID3DBlob** ppBlob, ID3DBlob** ppErrorBlob) {
+525:     EnsureInit(); if (!g_real_D3D12SerializeRootSignature) return E_NOINTERFACE;
+526:     return g_real_D3D12SerializeRootSignature(pRootSignature, Version, ppBlob, ppErrorBlob);
+527: }
+528: 
+529: extern "C" HRESULT WINAPI Proxy_D3D12SerializeVersionedRootSignature(
+530:     const D3D12_VERSIONED_ROOT_SIGNATURE_DESC* pRootSignature, ID3DBlob** ppBlob, ID3DBlob** ppErrorBlob) {
+531:     EnsureInit(); if (!g_real_D3D12SerializeVersionedRootSignature) return E_NOINTERFACE;
+532:     return g_real_D3D12SerializeVersionedRootSignature(pRootSignature, ppBlob, ppErrorBlob);
+533: }
+534: 
+535: extern "C" HRESULT WINAPI Proxy_D3D12GetInterface(REFCLSID rclsid, REFIID riid, void** ppvDebug) {
+536:     EnsureInit(); Log("D3D12GetInterface called");
+537:     if (!g_real_D3D12GetInterface) return E_NOINTERFACE;
+538:     HRESULT hr = g_real_D3D12GetInterface(rclsid, riid, ppvDebug);
+539:     Log("  -> 0x%08X", (unsigned)hr);
+540:     if (SUCCEEDED(hr)) MaybeHookDevice(riid, ppvDebug);

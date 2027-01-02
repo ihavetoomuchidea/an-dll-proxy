@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t43): created=[], updated=[".github/workflows/build.yml"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION '.github/workflows/build.yml' (no re-read needed)]:
+@@ L37..L45 @@
+37:       - name: Build (Release)
+38:         shell: pwsh
+39:         run: |
+40:           cmake --build build --config Release --parallel 2>&1 | Tee-Object -FilePath build.log
+41:           $code = $LASTEXITCODE
+42:           if ($code -ne 0) {
+43:             # Surface compiler diagnostics as check-run annotations, which are readable
+44:             # without repository admin rights.
+45:             $errs = Get-Content build.log |

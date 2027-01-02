@@ -1,0 +1,11 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content 'c:\Users\SnyX\Downloads\dllproxy\src\wrapper_d3d12on11.cpp' | Select -Skip 489 -First 3; '---'; Get-Content 'c:\Users\SnyX\Downloads\dllproxy\src\wrapper_d3d12on11.cpp' | Select -Skip 559 -First 3` (exit 0, 3696ms) ---
+    }
+    void STDMETHODCALLTYPE OMSetDepthBounds(FLOAT, FLOAT) override {}
+    void STDMETHODCALLTYPE ClearDepthStencilView(D3D12_CPU_DESCRIPTOR_HANDLE dsv,
+---
+                if (LookupDescriptor(c.dsvHandle.ptr, &e) && e.dsv)
+                    ctx->ClearDepthStencilView(e.dsv, c.u1, c.clear[0], c.u2, 0, nullptr);
+                break;
+

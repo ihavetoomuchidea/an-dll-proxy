@@ -1,0 +1,84 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content c:\Users\SnyX\Downloads\dllproxy\src\device_hook.cpp | Select -Skip 50 -First 80` (exit 0, 3604ms) ---
+    int written = 0;
+    for (UINT i = 0; i < count; ++i) {
+        int n = snprintf(line + written, sizeof(line) - (size_t)written, "%08X ", w[i]);
+        if (n <= 0) break;
+        written += n;
+        if (written >= (int)sizeof(line) - 12) {
+            Log("  %s %s", tag, line);
+            written = 0;
+            line[0] = '\0';
+        }
+    }
+    if (written > 0) Log("  %s %s", tag, line);
+}
+
+// Helper to safely check field is in bounds
+static bool InBounds(UINT offset, UINT size, UINT dataSize) {
+    return (offset + size) <= dataSize;
+}
+
+static void ClampOptions(void* p, UINT sz) {
+    if (!Cfg().clampOptions) return;
+    auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS*>(p);
+    if (!o || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS)) {
+        // Some callers might pass smaller; still try to clamp what fits.
+        if (!o) return;
+    }
+    // Conservative clamps for FL 11_1.
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, DoublePrecisionFloatShaderOps), sizeof(BOOL), sz))
+        o->DoublePrecisionFloatShaderOps = FALSE; // don't claim; safe
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, OutputMergerLogicOp), sizeof(BOOL), sz))
+        o->OutputMergerLogicOp = FALSE;
+    // MinPrecisionSupport: keep as-is (0 is safe anyway)
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, TiledResourcesTier), sizeof(D3D12_TILED_RESOURCES_TIER), sz)) {
+        // Tier 1 is broadly safe on FL11_1; clamp down to at most Tier 1.
+        if (o->TiledResourcesTier > D3D12_TILED_RESOURCES_TIER_1) {
+            Log("  clamp TiledResourcesTier: %d -> 1", (int)o->TiledResourcesTier);
+            o->TiledResourcesTier = D3D12_TILED_RESOURCES_TIER_1;
+        }
+    }
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ResourceBindingTier), sizeof(D3D12_RESOURCE_BINDING_TIER), sz)) {
+        // Tier 1 is safest.
+        if (o->ResourceBindingTier > D3D12_RESOURCE_BINDING_TIER_1) {
+            Log("  clamp ResourceBindingTier: %d -> 1", (int)o->ResourceBindingTier);
+            o->ResourceBindingTier = D3D12_RESOURCE_BINDING_TIER_1;
+        }
+    }
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, PSSpecifiedStencilRefSupported), sizeof(BOOL), sz))
+        o->PSSpecifiedStencilRefSupported = FALSE;
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, TypedUAVLoadAdditionalFormats), sizeof(BOOL), sz))
+        o->TypedUAVLoadAdditionalFormats = FALSE;
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ROVsSupported), sizeof(BOOL), sz))
+        o->ROVsSupported = FALSE;
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ConservativeRasterizationTier), sizeof(D3D12_CONSERVATIVE_RASTERIZATION_TIER), sz)) {
+        if (o->ConservativeRasterizationTier > D3D12_CONSERVATIVE_RASTERIZATION_TIER_NOT_SUPPORTED) {
+            Log("  clamp ConservativeRasterizationTier: %d -> 0", (int)o->ConservativeRasterizationTier);
+            o->ConservativeRasterizationTier = D3D12_CONSERVATIVE_RASTERIZATION_TIER_NOT_SUPPORTED;
+        }
+    }
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, MaxGPUVirtualAddressBitsPerResource), sizeof(UINT), sz)) {
+        // Keep as-is; lowering too much can be weird, but 40+ is fine.
+    }
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, StandardSwizzle64KBSupported), sizeof(BOOL), sz))
+        o->StandardSwizzle64KBSupported = FALSE;
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, CrossNodeSharingTier), sizeof(D3D12_CROSS_NODE_SHARING_TIER), sz)) {
+        if (o->CrossNodeSharingTier > D3D12_CROSS_NODE_SHARING_TIER_NOT_SUPPORTED) {
+            Log("  clamp CrossNodeSharingTier -> NOT_SUPPORTED");
+            o->CrossNodeSharingTier = D3D12_CROSS_NODE_SHARING_TIER_NOT_SUPPORTED;
+        }
+    }
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, CrossAdapterRowMajorTextureSupported), sizeof(BOOL), sz))
+        o->CrossAdapterRowMajorTextureSupported = FALSE;
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation), sizeof(BOOL), sz))
+        o->VPAndRTArrayIndexFromAnyShaderFeedingRasterizerSupportedWithoutGSEmulation = FALSE;
+    if (InBounds(offsetof(D3D12_FEATURE_DATA_D3D12_OPTIONS, ResourceHeapTier), sizeof(D3D12_RESOURCE_HEAP_TIER), sz)) {
+        if (o->ResourceHeapTier > D3D12_RESOURCE_HEAP_TIER_1) {
+            Log("  clamp ResourceHeapTier: %d -> 1", (int)o->ResourceHeapTier);
+            o->ResourceHeapTier = D3D12_RESOURCE_HEAP_TIER_1;
+        }
+    }
+}
+

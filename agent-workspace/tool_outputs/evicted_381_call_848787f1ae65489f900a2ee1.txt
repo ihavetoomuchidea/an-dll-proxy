@@ -1,0 +1,22 @@
+Changes applied (dry_run=false, backup_id=job_01MBA6TPZ1HZAHB23QBCEX4C8F_t12): created=[], updated=["src_d3d11/uav_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src_d3d11/uav_hook.cpp' (no re-read needed)]:
+@@ L922..L930 @@
+922:             useDesc = &translated;
+923:         }
+924:     }
+925:     const HRESULT hr = g_origCreateSRV(self, resource, useDesc, outView);
+926:     if (SUCCEEDED(hr) && outView && *outView && useDesc != desc && desc) {
+927:         RecordMasquerade(*outView, desc->Format, kMasqView);
+928:     }
+929:     TraceCall("CreateSRV exit hr=0x%08X out=%p", (unsigned)hr,
+930:               outView ? (void*)*outView : nullptr);
+@@ L788..L796 @@
+788: 
+789:     HRESULT hr = g_origCreateUAV(self, resource, useDesc, outView);
+790:     const ProxyConfig& cfg = Cfg();
+791:     if (SUCCEEDED(hr) && outView && *outView && useDesc != desc) {
+792:         RecordMasquerade(*outView, desc->Format, kMasqView);
+793:     }
+794:     if (SUCCEEDED(hr)) {
+795:         TraceCall("CreateUAV exit hr=S_OK out=%p fmt=%u->%u",
+796:                   (void*)(outView ? *outView : nullptr),

@@ -1,0 +1,79 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'ForceWARP' (3 match(es) in 1 file(s)) ---
+src/dllmain.cpp (3 match(es)):
+    317: }
+    318: }
+    319: Log("WARP PROBE RESULT: highest D3D12 feature level on WARP = %s (0x%x)", warpBestName, (unsigned)warpBest);
+    320: if (best != (D3D_FEATURE_LEVEL)0 && warpBest > best) {
+    321: Log("RECOMMENDATION: hardware tops out at %s but WARP reaches %s. "
+  322: "If the engine refuses to run due to SM6/FL12 requirements, set ForceWARP=1 in d3d12_proxy.ini.",
+    323: bestName, warpBestName);
+    324: }
+    325: } else {
+    326: Log("WARP PROBE RESULT: WARP adapter unavailable");
+    327: }
+    435: FLName(tryFL), FLName(requestedFL));
+    436: }
+    437: 
+    438: // WARP path: replace whatever adapter the engine picked with the software rasterizer.
+    439: // This is the only way to satisfy an SM6/FL12 requirement on FL 11_1 hardware.
+  440: if (cfg.forceWarp) {
+    441: IUnknown* warp = ResolveWarpAdapter();
+    442: if (warp) {
+  443: Log("  ForceWARP=1: ignoring engine-selected adapter (%p), creating device on WARP", (void*)pAdapter);
+    444: static const D3D_FEATURE_LEVEL kWarpAttempts[] = {
+    445: D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
+    446: D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0,
+    447: };
+    448: D3D_FEATURE_LEVEL warpFL = requestedFL;
+
+--- GREP 'ResolveWarpAdapter' (3 match(es) in 1 file(s)) ---
+src/dllmain.cpp (3 match(es)):
+    218: }
+    219: 
+    220: // WARP (Windows Advanced Rasterization Platform) is the D3D12 software rasterizer.
+    221: // It implements FL 12_1 / SM 6.x in software, which is the only way an SM6 engine can
+    222: // run on a GPU that tops out at 11_1. Resolved once per process.
+  223: static IUnknown* ResolveWarpAdapter() {
+    224: static IUnknown* s_warp = nullptr;
+    225: static bool s_tried = false;
+    226: if (s_tried) return s_warp;
+    227: s_tried = true;
+    228: 
+    301: Log("HARDWARE PROBE RESULT: no D3D12 feature level succeeded; GPU is not D3D12 capable");
+    302: }
+    303: 
+    304: // The software rasterizer is the fallback when the GPU stops at 11_1 but the engine
+    305: // wants SM6. Probe it unconditionally so the log always says whether WARP is an option.
+  306: IUnknown* warp = ResolveWarpAdapter();
+    307: if (warp) {
+    308: D3D_FEATURE_LEVEL warpBest = (D3D_FEATURE_LEVEL)0;
+    309: const char* warpBestName = "none";
+    310: for (const auto& e : kLevels) {
+    311: HRESULT hr = g_real_D3D12CreateDevice(warp, e.fl, __uuidof(ID3D12Device), nullptr);
+    436: }
+    437: 
+    438: // WARP path: replace whatever adapter the engine picked with the software rasterizer.
+    439: // This is the only way to satisfy an SM6/FL12 requirement on FL 11_1 hardware.
+    440: if (cfg.forceWarp) {
+  441: IUnknown* warp = ResolveWarpAdapter();
+    442: if (warp) {
+    443: Log("  ForceWARP=1: ignoring engine-selected adapter (%p), creating device on WARP", (void*)pAdapter);
+    444: static const D3D_FEATURE_LEVEL kWarpAttempts[] = {
+    445: D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
+    446: D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0,
+
+--- GREP 'Proxy_D3D12CreateDevice' (1 match(es) in 1 file(s)) ---
+src/dllmain.cpp (1 match(es)):
+    408: // Fallback: treat the returned pointer as a device.
+    409: InstallDeviceHook(reinterpret_cast<ID3D12Device*>(*ppDevice));
+    410: }
+    411: }
+    412: 
+  413: extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
+    414: IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
+    415: {
+    416: EnsureInit();
+    417: const ProxyConfig& cfg = Cfg();
+    418: const D3D_FEATURE_LEVEL requestedFL = MinimumFeatureLevel;

@@ -1,0 +1,39 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$test = "$env:USERPROFILE\Desktop\dllproxy-test"
+Get-ChildItem $test -Filter '*.log' | Select Name,Length,LastWriteTime | Format-Table -AutoSize
+'=== all logs ==='
+foreach ($f in Get-ChildItem $test -Filter '*.log') { "== $($f.Name) =="; Get-Content $f.FullName -ErrorAction SilentlyContinue | Select -First 20 }` (exit 0, 3602ms) ---
+
+Name                  Length LastWriteTime       
+----                  ------ -------------       
+dx11_sampler.log           0 1/2/2027 11:51:18 AM
+dx11_sampler_dxgi.log      0 1/2/2027 11:51:18 AM
+dx12_probe.log         14497 1/2/2027 11:26:48 AM
+
+
+=== all logs ===
+== dx11_sampler.log ==
+== dx11_sampler_dxgi.log ==
+== dx12_probe.log ==
+d3d12_probe v2 start
+
+=== DXGI adapter ===
+PASS dxgi.adapter0                              hr=0x00000000 "Intel(R) HD Graphics 5500" vidmem=128MB
+PASS dxgi.driverversion                         hr=0x00000000 ver=0x140013000F1433
+PASS dxcompiler.dll                             hr=0x00000000 present
+FAIL dxil.dll                                   hr=0x8007007E absent
+
+=== D3D11 ===
+PASS d3d11.device.hardware                      hr=0x00000000 FL=45312
+
+=== D3D11 feature queries ===
+PASS feat.D3D11_OPTIONS                         hr=0x00000000 tileBased=1
+PASS feat.D3D11_OPTIONS1                        hr=0x00000000 tiledResTier=0
+PASS feat.D3D11_OPTIONS2                        hr=0x00000000 typedUAVLoadExtra=0
+PASS feat.D3D11_OPTIONS3                        hr=0x00000000
+PASS feat.ARCHITECTURE_INFO                     hr=0x00000000 tileBased=0
+PASS feat.D3D10_X_HW                            hr=0x00000000
+
+=== D3D11 shader creation (SM5_0, d3dcompiler) ===
+

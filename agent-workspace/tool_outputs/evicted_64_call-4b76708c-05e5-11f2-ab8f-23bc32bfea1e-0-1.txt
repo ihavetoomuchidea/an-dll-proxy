@@ -1,0 +1,12 @@
+Changes applied (dry_run=false, backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t4): created=[], updated=["src/device_hook.cpp"], patched=[], renamed=[], deleted=[]
+[POST-PATCH DISK CONFIRMATION 'src/device_hook.cpp' (no re-read needed)]:
+@@ L65..L73 @@
+65:     return (offset + size) <= dataSize;
+66: }
+67: 
+68: static void ClampOptions(void* p, UINT sz) {
+69:     if (!Cfg().clampOptions) return;
+70:     auto* o = reinterpret_cast<D3D12_FEATURE_DATA_D3D12_OPTIONS*>(p);
+71:     if (!o || sz < sizeof(D3D12_FEATURE_DATA_D3D12_OPTIONS)) {
+72:         // Some callers might pass smaller; still try to clamp what fits.
+73:         if (!o) return;

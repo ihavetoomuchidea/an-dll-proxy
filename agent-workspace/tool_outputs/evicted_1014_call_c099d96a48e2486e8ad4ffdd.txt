@@ -1,0 +1,44 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+[stderr]
+Add-Type : c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(18) : The best overloaded method match for 
+'System.Runtime.InteropServices.Marshal.WriteInt32(System.IntPtr, int, int)' has some invalid arguments
+c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(17) :   iidPtr = IntPtr.Add(iidPtr, 8);
+c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(18) : >>>   Marshal.WriteInt32(iidPtr, 0, 0x98cb1d00); 
+Marshal.WriteInt32(iidPtr, 4, 0x60ca7bbb);
+c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(19) :   // redo: pointer math error above; simpler: write full 16 bytes 
+sequentially
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897835784_327.ps1:53 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(18) : Argument 3: cannot convert from 'uint' to 'int'
+c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(17) :   iidPtr = IntPtr.Add(iidPtr, 8);
+c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(18) : >>>   Marshal.WriteInt32(iidPtr, 0, 0x98cb1d00); 
+Marshal.WriteInt32(iidPtr, 4, 0x60ca7bbb);
+c:\Users\SnyX\AppData\Local\Temp\ca2wmdml.0.cs(19) :   // redo: pointer math error above; simpler: write full 16 bytes 
+sequentially
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897835784_327.ps1:53 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (Microsoft.Power...peCompilerError:AddTypeCompilerError) [Add-Type], Except 
+   ion
+    + FullyQualifiedErrorId : SOURCE_CODE_ERROR,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Add-Type : Cannot add type. Compilation errors occurred.
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897835784_327.ps1:53 char:1
++ Add-Type -TypeDefinition $cs -Language CSharp
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [Add-Type], InvalidOperationException
+    + FullyQualifiedErrorId : COMPILER_ERRORS,Microsoft.PowerShell.Commands.AddTypeCommand
+ 
+Unable to find type [Q2].
+At C:\Users\SnyX\Downloads\dllproxy\agent-workspace\scratch\reef_script_1798897835784_327.ps1:54 char:1
++ [Q2]::Go()
++ ~~~~
+    + CategoryInfo          : InvalidOperation: (Q2:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound

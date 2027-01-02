@@ -1,0 +1,55 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'; '=== proxy log 208 head ==='; Get-Content "$g\Binaries\Win64\d3d11_proxy-208.log" -TotalCount 40; '=== FAILED / VERDICT lines ==='; Select-String -Path "$g\Binaries\Win64\d3d11_proxy-208.log" -Pattern 'FAILED|VERDICT' | Select -First 20 | ForEach-Object Line; '=== tail ==='; Get-Content "$g\Binaries\Win64\d3d11_proxy-208.log" -Tail 8` (exit 0, 3974ms) ---
+=== proxy log 208 head ===
+[23:27:38.708] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-208.log ===
+[23:27:38.711] real d3d11.dll loaded from C:\Windows\system32\d3d11.dll (hmodule=00007FFB3BE60000)
+[23:27:38.711] export resolution: 48 slots, 0 missing; D3D11CreateDevice=00007FFB3BEE31A0 D3D11CreateDeviceAndSwapChain=00007FFB3BEE1920
+[23:27:38.714] CONFIG loaded from: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy.ini
+[23:27:38.714] CONFIG: LogLevel=2 ClampFeatureLevel=1 ClampShaderModel=1 ClampOptions=1 MaxFL=11_1 MaxSM=0x51 ZeroUnknown=1 FailUnknown=0 ForceDeviceFL=0 DeviceFL=11_1 DowngradeOK=1 ForceWARP=0 LogFormatSupport=0 LogAllQueries=0
+[23:27:38.715] === D3D11CreateDevice ===
+[23:27:38.715]   args: adapter=0000000015C6EAB0 driverType=UNKNOWN(0x0) flags=0x21
+[23:27:38.715]     flag: SINGLETHREADED
+[23:27:38.715]     flag: BGRA_SUPPORT
+[23:27:38.715]     requested feature levels: [11_1,11_0]
+[23:27:38.734]   D3D11CreateDevice -> hr=0x00000000
+[23:27:38.735]   created: device=000000002DA01EB0 context=000000002DA5D598 featureLevel=11_1 driverType=UNKNOWN
+[23:27:38.735] hook: patched real ID3D11Device vtable in place at 00007FFB3C039148 (CreateBuffer 00007FFB3BED76A0, CreateUnorderedAccessView 00007FFB3BECA210)
+[23:27:38.735] hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport
+[23:27:38.735] CheckFeatureSupport(D3D11_OPTIONS2, size=32) -> hr=0x00000000
+[23:27:38.740] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-208.log ===
+[23:27:38.740] === D3D11CreateDevice ===
+[23:27:38.740]   args: adapter=0000000011D2EA20 driverType=UNKNOWN(0x0) flags=0x21
+[23:27:38.741]     flag: SINGLETHREADED
+[23:27:38.741]     flag: BGRA_SUPPORT
+[23:27:38.741]     requested feature levels: [11_1,11_0]
+[23:27:38.748]   D3D11CreateDevice -> hr=0x00000000
+[23:27:38.748]   created: device=000000002DA00C00 context=000000002DA45FD8 featureLevel=11_1 driverType=UNKNOWN
+[23:27:38.748] CheckFeatureSupport(D3D11_OPTIONS2, size=32) -> hr=0x00000000
+[23:27:39.122] === d3d11 proxy loaded; log file: C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Binaries\Win64\d3d11_proxy-208.log ===
+[23:27:39.123] === D3D11CreateDevice ===
+[23:27:39.124]   args: adapter=0000000015C6EAB0 driverType=UNKNOWN(0x0) flags=0x20
+[23:27:39.124]     flag: BGRA_SUPPORT
+[23:27:39.124]     requested feature levels: [11_1]
+[23:27:39.139]   D3D11CreateDevice -> hr=0x00000000
+[23:27:39.140]   created: device=0000000013CC87F0 context=000000002D91A028 featureLevel=11_1 driverType=UNKNOWN
+[23:27:39.140] CheckFeatureSupport(THREADING, size=8) -> hr=0x00000000
+[23:27:39.151] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[23:27:39.152] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[23:27:39.152] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[23:27:39.152] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[23:27:39.152] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[23:27:39.152] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+[23:27:39.153] CheckFeatureSupport(FORMAT_SUPPORT, size=8) -> hr=0x00000000
+[23:27:39.153] CheckFeatureSupport(FORMAT_SUPPORT2, size=8) -> hr=0x00000000
+=== FAILED / VERDICT lines ===
+=== tail ===
+[23:27:49.286] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=16 stride=16)
+[23:27:49.286]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=16
+[23:27:49.293] CreateBuffer FIX: added D3D11_BIND_UNORDERED_ACCESS (structured, ByteWidth=8 stride=8)
+[23:27:49.294]   CreateBuffer patched desc: BindFlags=0x88(SRV|UAV) MiscFlags=0x40(STRUCTURED) stride=8
+[23:27:49.314] CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256, UAV bind present)
+[23:27:49.315] CreateRenderTargetView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[23:27:49.315] CreateShaderResourceView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+[23:27:49.325] CreateUnorderedAccessView FIX: view format 87 (BGRA) -> 28 (RGBA); resource is the translated 27
+

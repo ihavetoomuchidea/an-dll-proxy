@@ -1,0 +1,75 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'WalkStackFromContext' (5 match(es) in 1 file(s)) ---
+src_d3d11/crash_recorder.cpp (5 match(es)):
+    52: typedef PEXCEPTION_ROUTINE(NTAPI* PFN_VirtualUnwind)(
+    53: ULONG, DWORD64, DWORD64, PRUNTIME_FUNCTION, PCONTEXT,
+    54: PVOID*, PDWORD64, PVOID);
+    55: 
+  56: static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
+    57: char* frame, int frameSize) {
+    58: HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    59: if (!ntdll) { Append("  (ntdll unavailable)\r\n"); return; }
+    60: 
+    98: }
+    99: 
+    100: #else
+    101: 
+  102: static void WalkStackFromContextImpl(CONTEXT*, char* line, int lineSize,
+    103: char* frame, int frameSize) {
+    104: Append("  (unwinding implemented for x64 only)\r\n");
+    105: }
+    106: 
+    107: #endif
+    108: 
+  109: static void WalkStackFromContext(CONTEXT* ctx, char* line, int lineSize,
+    110: char* frame, int frameSize) {
+    111: if (!ctx) { Append("  (no context record)\r\n"); return; }
+  112: WalkStackFromContextImpl(ctx, line, lineSize, frame, frameSize);
+    113: }
+    114: 
+    115: void OpenCrashLog() {
+    116: if (g_crashLog != INVALID_HANDLE_VALUE) return;
+    234: // where the exception dispatcher and every registered VEH sit on top of the real frames,
+    235: // so it shows dispatch machinery instead of the faulting call chain. Unwinding from the
+    236: // CONTEXT record of the fault gives the genuine sequence of callers.
+    237: Append("stack (unwound from faulting context):\r\n");
+  238: WalkStackFromContext(info->ContextRecord, line, sizeof(line), frame, sizeof(frame));
+    239: 
+    240: // The tail of hooked calls right before the fault. This is what ties a crash that
+    241: // happens far from the proxy back to the exact D3D11 call the engine was making.
+    242: // The sequence number is always reported: an empty ring is itself a finding, because
+
+--- GREP 'RtlVirtualUnwind' (3 match(es) in 1 file(s)) ---
+src_d3d11/crash_recorder.cpp (3 match(es)):
+    26: // ---------------------------------------------------------------------------
+    27: // stack unwinding
+    28: // ---------------------------------------------------------------------------
+    29: // x64 unwinding needs the RUNTIME_FUNCTION table, which lives in the exception directory of
+  30: // the module that owns the address. RtlLookupFunctionEntry consults it; RtlVirtualUnwind
+    31: // then produces the caller's frame. This is the only way to recover the real call chain of
+    32: // a fault, since the handler itself runs on the dispatcher's stack.
+    33: 
+    34: #if defined(_M_X64) || defined(__x86_64__)
+    42: // instead of a call chain, which is exactly the failure mode that wastes debugging time.
+    43: //
+    44: //   PRUNTIME_FUNCTION RtlLookupFunctionEntry(DWORD64 ControlPc, PDWORD64 ImageBase,
+    45: //                                           PUNWIND_HISTORY_TABLE HistoryTable);
+  46: //   PEXCEPTION_ROUTINE RtlVirtualUnwind(ULONG HandlerType, DWORD64 ImageBase,
+    47: //                                       DWORD64 ControlPc, PRUNTIME_FUNCTION FunctionEntry,
+    48: //                                       PCONTEXT ContextRecord, PVOID* HandlerData,
+    49: //                                       PDWORD64 EstablisherFrame,
+    50: //                                       PKNONVOLATILE_CONTEXT_POINTERS ContextPointers);
+    60: 
+    61: PFN_LookupFunctionEntry lookup =
+    62: (PFN_LookupFunctionEntry)(void*)GetProcAddress(ntdll, "RtlLookupFunctionEntry");
+    63: PFN_VirtualUnwind unwind =
+  64: (PFN_VirtualUnwind)(void*)GetProcAddress(ntdll, "RtlVirtualUnwind");
+    65: if (!lookup || !unwind) { Append("  (unwind API unavailable)\r\n"); return; }
+    66: 
+    67: CONTEXT c = *ctx;
+    68: ULONG64 est = 0;
+
+--- GREP 'for (frame': 0 matches ---
+
+--- GREP 'while': 0 matches ---

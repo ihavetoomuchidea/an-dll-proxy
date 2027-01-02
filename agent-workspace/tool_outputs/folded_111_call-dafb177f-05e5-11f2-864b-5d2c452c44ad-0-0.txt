@@ -1,0 +1,29 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-Content README.md | Select-Object -Last 25` (exit 0, 3635ms) ---
+
+1. Find the game's `D3D12Core.dll`.
+2. Rename the original to `D3D12Core_real.dll` (same folder).
+3. Copy the proxy `D3D12Core.dll` (from the artifact) into that folder as `D3D12Core.dll`.
+4. Launch the game and check `d3d12_proxy.log` in that folder.
+
+Uninstall: delete the proxy `D3D12Core.dll` and rename `D3D12Core_real.dll` back.
+
+## Notes / limitations
+
+- **Hardware limit still applies.** If the game actually uses SM6 / real 12_0 features, it will crash or render wrong â€” no DLL can add hardware features.
+- The capability clamp is intentionally conservative. Some games may need per-feature tweaks (the log will show which feature is being queried when it fails).
+- Agility SDK: the proxy forwards `D3D12SDKVersion` and core exports, but if a game uses a newer/extra export not in `d3d12core.def`, it may fail to load â€” send the missing export name and I can add it.
+- Some games/anti-cheat may block local DLL proxies. Use at your own risk.
+
+## Files
+
+- `src/dllmain.cpp` â€“ exports, real DLL loading, `D3D12CreateDevice` wrapper, logging
+- `src/device_hook.cpp` â€“ vtable hook for `CheckFeatureSupport` + clamping
+- `src/extra_thunks.asm` â€“ ABI-safe forwarders for extra system `d3d12.dll` exports
+- `src/d3d12.def`, `src/d3d12core.def` â€“ exported symbol names
+- `src_launcher/launcher.cpp` â€“ GUI launcher/injector
+- `samples/spin_cube.cpp` â€“ spinning cube test app
+- `CMakeLists.txt` â€“ build
+- `.github/workflows/build.yml` â€“ GitHub Actions build (x64)
+

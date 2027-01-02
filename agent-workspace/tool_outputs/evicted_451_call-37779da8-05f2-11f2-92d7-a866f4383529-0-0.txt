@@ -1,0 +1,24 @@
+[REQUESTED CONTEXT]
+
+--- RUN_SCRIPT (powershell) exit=0 ---
+
+Name                Length LastWriteTime      
+----                ------ -------------      
+d3d11.dll           208384 1/1/2027 2:42:56 PM
+d3d11_proxy.ini       2358 1/1/2027 2:42:30 PM
+d3d12.dll           203776 1/1/2027 2:42:56 PM
+D3D12Core.dll       198656 1/1/2027 2:42:56 PM
+d3d12_launcher.exe  197120 1/1/2027 2:42:56 PM
+d3d12_proxy.ini       2515 1/1/2027 2:42:30 PM
+d3d12_spin_cube.exe 180224 1/1/2027 2:42:56 PM
+README.md            12890 1/1/2027 2:42:30 PM
+
+
+=== verify d3d11.dll is the FIXED build (should contain the new log string) ===
+structured buffer kept raw-view free          True
+stripped ALLOW_RAW_VIEWS                      True
+billion laughs                                False
+invalid in D3D11 and always returns           True
+d3d11_proxy.log                               False
+=== proxy log fallback string present? ===
+LOCALAPPDATA fallback: False

@@ -1,0 +1,1026 @@
+{"category":"worker_requests","detail":"Ran Get-ChildItem -Recurse -File | Select-Object -ExpandProperty FullNam","op":"1 tool(s)","ts":"2027-01-01T22:33:08.019931+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content -Raw CMakeLists.txt; Write-Output \"=====LAUNCHER TAIL===","op":"1 tool(s)","ts":"2027-01-01T22:35:43.352226400+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem -Path . -Recurse -Include *.log,*.dll,*.exe,*.txt -Err","op":"1 tool(s)","ts":"2027-01-01T22:36:35.909929600+00:00"}
+{"category":"worker_requests","detail":"Ran $src='C:\\Windows\\System32\\version.dll'; $td=Join-Path $env:TEMP 'dll","op":"1 tool(s)","ts":"2027-01-01T22:37:24.411026900+00:00"}
+{"category":"worker_requests","detail":"Ran $p='C:\\Windows\\System32\\d3d12.dll'; $b=[IO.File]::ReadAllBytes($p); ","op":"1 tool(s)","ts":"2027-01-01T22:37:29.288556+00:00"}
+{"category":"worker_requests","detail":"Ran where.exe cmake 2>$null; where.exe cl 2>$null; where.exe msbuild 2>$","op":"1 tool(s)","ts":"2027-01-01T22:38:06.552066800+00:00"}
+{"category":"worker_requests","detail":"Ran $roots=@(\"$env:USERPROFILE\\Downloads\",\"$env:USERPROFILE\\Desktop\",\"$e","op":"1 tool(s)","ts":"2027-01-01T22:38:35.629958+00:00"}
+{"category":"worker_requests","detail":"Ran python · roots = [os.path.expanduser(r\"~\\Downloads\"…","op":"1 tool(s)","ts":"2027-01-01T22:38:39.678874200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-01T22:38:48.744401600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $t=\"$env:TEMP\\opencode\"","op":"1 tool(s)","ts":"2027-01-01T22:38:57.246123700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-01T22:39:12.338772+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-01T22:39:28.083001700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-01T22:40:15.796043800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $c = @\"","op":"1 tool(s)","ts":"2027-01-01T22:40:33.753795500+00:00"}
+{"category":"worker_requests","detail":"Ran where cmake 2>$null; where cl 2>$null; if (Test-Path \"C:\\Program Fil","op":"1 tool(s)","ts":"2027-01-01T23:02:38.911694500+00:00"}
+{"category":"worker_requests","detail":"Ran python · def exports(path):","op":"1 tool(s)","ts":"2027-01-01T23:03:03.068796300+00:00"}
+{"category":"worker_requests","detail":"Ran where node; where py; where powershell","op":"1 tool(s)","ts":"2027-01-01T23:03:08.716863300+00:00"}
+{"category":"worker_requests","detail":"Ran $PSVersionTable.PSVersion.ToString(); (Get-Command node -ErrorAction","op":"1 tool(s)","ts":"2027-01-01T23:03:17.909705900+00:00"}
+{"category":"worker_requests","detail":"Ran $p=@(\"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\vswhe","op":"1 tool(s)","ts":"2027-01-01T23:03:26.436784500+00:00"}
+{"category":"worker_requests","detail":"Ran git status","op":"1 tool(s)","ts":"2027-01-01T23:04:01.552657900+00:00"}
+{"category":"worker_requests","detail":"Ran git remote -v; git log --oneline -5; Get-Content .gitignore; gh auth","op":"1 tool(s)","ts":"2027-01-01T23:04:10.827482500+00:00"}
+{"category":"worker_requests","detail":"Ran try { $r = Invoke-RestMethod -Uri \"https://api.github.com/repos/ihav","op":"1 tool(s)","ts":"2027-01-01T23:04:18.073394500+00:00"}
+{"category":"worker_requests","detail":"Ran try { $a = Invoke-RestMethod -Uri \"https://api.github.com/repos/ihav","op":"1 tool(s)","ts":"2027-01-01T23:04:26.308704400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9QXQHBK8YDGC34KKFV4XG2_t5","op":"job_01MB9QXQHBK8YDGC34KKFV4XG2_t5","ts":"2027-01-01T23:04:34.397438500+00:00"}
+{"category":"worker_requests","detail":"Ran python · p=r\"c:/Users/SnyX/Downloads/dllproxy/.gith…","op":"1 tool(s)","ts":"2027-01-01T23:04:37.267447900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:04:43.317777+00:00"}
+{"category":"worker_requests","detail":"Ran git push origin main 2>&1","op":"1 tool(s)","ts":"2027-01-01T23:04:51.976545200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Start-Sleep -Seconds 25","op":"1 tool(s)","ts":"2027-01-01T23:05:23.626923400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · for ($i=0; $i -lt 40; $i++) {","op":"1 tool(s)","ts":"2027-01-01T23:05:45.438475800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $a = Invoke-RestMethod -Uri \"https://api.g…","op":"1 tool(s)","ts":"2027-01-01T23:05:52.045756600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem -Recurse -File agent-workspace | Select-Object FullNam","op":"1 tool(s)","ts":"2027-01-01T23:07:39.753189900+00:00"}
+{"category":"worker_requests","detail":"Ran Get-PSDrive -PSProvider FileSystem | Select-Object Name,Used,Free | ","op":"1 tool(s)","ts":"2027-01-01T23:11:48.206261400+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t2","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t2","ts":"2027-01-01T23:14:28.878988200+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t2","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t2","ts":"2027-01-01T23:14:28.884772800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t3","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t3","ts":"2027-01-01T23:14:34.420347800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t4","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t4","ts":"2027-01-01T23:14:37.330699700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t4","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t4","ts":"2027-01-01T23:14:37.340784700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t6","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t6","ts":"2027-01-01T23:14:43.581137100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t9","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t9","ts":"2027-01-01T23:14:58.063046800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t10","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t10","ts":"2027-01-01T23:15:06.921513600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t11","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t11","ts":"2027-01-01T23:15:11.496324800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t12","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t12","ts":"2027-01-01T23:15:14.235554700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t13","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t13","ts":"2027-01-01T23:15:20.159548100+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t13","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t13","ts":"2027-01-01T23:15:20.167854600+00:00"}
+{"category":"worker_requests","detail":"Ran where cl.exe 2>$null; where cmake 2>$null; Test-Path \"C:\\Program Fil","op":"1 tool(s)","ts":"2027-01-01T23:15:24.424767200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t14","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t14","ts":"2027-01-01T23:15:26.841516+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:15:38.238748800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Start-Sleep -Seconds 20","op":"1 tool(s)","ts":"2027-01-01T23:16:51.879890500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t17","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t17","ts":"2027-01-01T23:16:59.936188600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t17","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t17","ts":"2027-01-01T23:16:59.949670400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t18","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t18","ts":"2027-01-01T23:17:07.332914700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t19","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t19","ts":"2027-01-01T23:17:10.757234+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t21","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t21","ts":"2027-01-01T23:17:17.225289600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t22","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t22","ts":"2027-01-01T23:17:20.203550500+00:00"}
+{"category":"worker_requests","detail":"Searched \"fmtIn\" in c:/Users/SnyX/Downloads/dllproxy/src","op":"1 tool(s)","ts":"2027-01-01T23:17:23.465676600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:18:11.223798600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $r = Invoke-RestMethod -Uri \"https://api.g…","op":"1 tool(s)","ts":"2027-01-01T23:18:34.807914700+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content README.md | Select-Object -Last 25","op":"1 tool(s)","ts":"2027-01-01T23:18:41.108492400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9RG6H61ZWVTGNR542KPAEB_t28","op":"job_01MB9RG6H61ZWVTGNR542KPAEB_t28","ts":"2027-01-01T23:18:51.804037100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:19:44.789085200+00:00"}
+{"category":"worker_requests","detail":"Ran $out = \"$env:TEMP\\dxdiag_probe.txt\"; Start-Process -FilePath dxdiag ","op":"1 tool(s)","ts":"2027-01-01T23:24:11.180479600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","ts":"2027-01-01T23:24:21.781000100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","ts":"2027-01-01T23:24:21.789624400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","ts":"2027-01-01T23:24:21.796446+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t2","ts":"2027-01-01T23:24:21.803017700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t3","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t3","ts":"2027-01-01T23:24:25.748915800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t4","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t4","ts":"2027-01-01T23:24:30.278700200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t5","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t5","ts":"2027-01-01T23:24:37.657034+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t6","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t6","ts":"2027-01-01T23:24:40.563175500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t6","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t6","ts":"2027-01-01T23:24:40.569905+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t7","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t7","ts":"2027-01-01T23:24:44.918602600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t8","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t8","ts":"2027-01-01T23:24:47.827949+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9S178D6V7ER8F3YQZZYFZ1_t8","op":"job_01MB9S178D6V7ER8F3YQZZYFZ1_t8","ts":"2027-01-01T23:24:47.837868500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:26:11.249116300+00:00"}
+{"category":"worker_requests","detail":"Ran $out = \"$env:TEMP\\dxdiag_probe.txt\"; Select-String -Path $out -Patte","op":"1 tool(s)","ts":"2027-01-01T23:26:19.555499800+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SAT6XSPPQJHFAZWZW3F7G_t1","op":"job_01MB9SAT6XSPPQJHFAZWZW3F7G_t1","ts":"2027-01-01T23:29:09.093120600+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SAT6XSPPQJHFAZWZW3F7G_t1","op":"job_01MB9SAT6XSPPQJHFAZWZW3F7G_t1","ts":"2027-01-01T23:29:09.102304300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:29:18.749118300+00:00"}
+{"category":"worker_requests","detail":"Ran $d=\"$env:SystemRoot\\System32\\d3d11.dll\"; $b=[IO.File]::ReadAllBytes(","op":"1 tool(s)","ts":"2027-01-01T23:32:51.666815700+00:00"}
+{"category":"worker_requests","detail":"Ran python · safer: data directories at oh + (112 for PE32,","op":"1 tool(s)","ts":"2027-01-01T23:32:56.394180500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · function Get-Exports([string]$path) {","op":"1 tool(s)","ts":"2027-01-01T23:33:05.611658400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-01T23:33:30.308986900+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t6","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t6","ts":"2027-01-01T23:34:10.915932200+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t6","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t6","ts":"2027-01-01T23:34:10.923849700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t7","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t7","ts":"2027-01-01T23:34:15.265549100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t7","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t7","ts":"2027-01-01T23:34:15.274542400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t8","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t8","ts":"2027-01-01T23:34:19.441972200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t8","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t8","ts":"2027-01-01T23:34:19.448130600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t8","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t8","ts":"2027-01-01T23:34:19.455760600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $names = @('CreateDirect3D11DeviceFromDXGI…","op":"1 tool(s)","ts":"2027-01-01T23:34:31.937712300+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t10","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t10","ts":"2027-01-01T23:34:44.984026400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t11","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t11","ts":"2027-01-01T23:34:48.496588700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t11","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t11","ts":"2027-01-01T23:34:48.506194400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t12","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t12","ts":"2027-01-01T23:34:53.739486300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t13","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t13","ts":"2027-01-01T23:35:01.029576800+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t15","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t15","ts":"2027-01-01T23:35:08.899142700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t15","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t15","ts":"2027-01-01T23:35:08.907897500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t16","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t16","ts":"2027-01-01T23:35:14.929685400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:35:23.115675400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Start-Sleep -Seconds 25","op":"1 tool(s)","ts":"2027-01-01T23:36:42.702103300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $jobs = Invoke-RestMethod -Uri \"https://ap…","op":"1 tool(s)","ts":"2027-01-01T23:36:50.909763200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-01T23:36:58.245394500+00:00"}
+{"category":"worker_requests","detail":"Searched \"D3D11_DRIVER_TYPE\" in c:/Users/SnyX/Downloads/dllproxy/src_d3d11","op":"1 tool(s)","ts":"2027-01-01T23:37:07.714751400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:37:15.356370500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t22","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t22","ts":"2027-01-01T23:37:25.413542500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:38:13.966153600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Start-Sleep -Seconds 10","op":"1 tool(s)","ts":"2027-01-01T23:38:35.572418300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h = @{ 'User-Agent'='ps'; 'Accept'='appli…","op":"1 tool(s)","ts":"2027-01-01T23:38:47.895268700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t25","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t25","ts":"2027-01-01T23:38:57.519326+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t25","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t25","ts":"2027-01-01T23:38:57.528001800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:39:54.422083400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Start-Sleep -Seconds 15","op":"1 tool(s)","ts":"2027-01-01T23:40:20.501736100+00:00"}
+{"category":"worker_requests","detail":"Ran try { $u = \"https://raw.githubusercontent.com/ihavetoomuchidea/an-dl","op":"1 tool(s)","ts":"2027-01-01T23:40:28.388282900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · normalize to CRLF for MASM friendliness","op":"1 tool(s)","ts":"2027-01-01T23:40:36.585671+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:41:34.625381600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Start-Sleep -Seconds 20","op":"1 tool(s)","ts":"2027-01-01T23:42:03.596163300+00:00"}
+{"category":"worker_requests","detail":"Ran try { $t = (Invoke-WebRequest -Uri \"https://raw.githubusercontent.co","op":"1 tool(s)","ts":"2027-01-01T23:42:10.978516300+00:00"}
+{"category":"worker_requests","detail":"Ran $u=\"https://raw.githubusercontent.com/ihavetoomuchidea/an-dll-proxy/","op":"1 tool(s)","ts":"2027-01-01T23:42:18.683332700+00:00"}
+{"category":"worker_requests","detail":"Ran $wc = New-Object Net.WebClient\n$bytes = $wc.DownloadData(\"https://ra","op":"1 tool(s)","ts":"2027-01-01T23:42:29.613751800+00:00"}
+{"category":"worker_requests","detail":"Ran $wc = New-Object Net.WebClient\n$log = $wc.DownloadString(\"https://ra","op":"1 tool(s)","ts":"2027-01-01T23:42:42.468771200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t36","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t36","ts":"2027-01-01T23:43:02.043374700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t37","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t37","ts":"2027-01-01T23:43:11.550788800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t37","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t37","ts":"2027-01-01T23:43:11.558193400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:43:23.381820+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h = @{ 'User-Agent'='ps' }","op":"1 tool(s)","ts":"2027-01-01T23:43:58.182190400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h = @{ 'User-Agent'='ps' }","op":"1 tool(s)","ts":"2027-01-01T23:44:38.927999700+00:00"}
+{"category":"worker_requests","detail":"Ran $wc = New-Object Net.WebClient\n$log = $wc.DownloadString(\"https://ra","op":"1 tool(s)","ts":"2027-01-01T23:44:46.166041100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h = @{ 'User-Agent'='ps' }","op":"1 tool(s)","ts":"2027-01-01T23:44:59.242879500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t43","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t43","ts":"2027-01-01T23:45:10.119460600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:46:22.990235100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h = @{ 'User-Agent'='ps'; 'Accept'='appli…","op":"1 tool(s)","ts":"2027-01-01T23:46:33.175848400+00:00"}
+{"category":"worker_requests","detail":"Searched \"FLName\" in c:/Users/SnyX/Downloads/dllproxy/src/proxy_config.cpp","op":"1 tool(s)","ts":"2027-01-01T23:46:38.266611900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t47","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t47","ts":"2027-01-01T23:46:42.525769200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t47","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t47","ts":"2027-01-01T23:46:42.531864700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-01T23:47:56.098422400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h = @{ 'User-Agent'='ps' }","op":"1 tool(s)","ts":"2027-01-01T23:48:03.866103800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t51","op":"job_01MB9SJC2FJ6GSJ3GZTBJE1C7D_t51","ts":"2027-01-01T23:48:18.938524700+00:00"}
+{"category":"worker_requests","detail":"Ran cd c:/Users/SnyX/Downloads/dllproxy; git log --oneline -6; \"---\"; gi","op":"1 tool(s)","ts":"2027-01-01T23:58:26.236219400+00:00"}
+{"category":"worker_requests","detail":"Ran $h=@{'User-Agent'='ps'}; $r = Invoke-RestMethod -Uri \"https://api.gi","op":"1 tool(s)","ts":"2027-01-01T23:58:30.532573300+00:00"}
+{"category":"worker_requests","detail":"Ran cd c:/Users/SnyX/Downloads/dllproxy; git ls-remote origin refs/heads","op":"1 tool(s)","ts":"2027-01-01T23:58:39.043790500+00:00"}
+{"category":"worker_requests","detail":"Ran try { $wc = New-Object Net.WebClient; $x = $wc.DownloadString(\"https","op":"1 tool(s)","ts":"2027-01-01T23:58:47.149813600+00:00"}
+{"category":"worker_requests","detail":"Searched \"LoadLibraryExW\" in c:/Users/SnyX/Downloads/dllproxy/src/dllmain.cpp | Searched \"System32\" in c:/Users/SnyX/Downloads/dllproxy/src/dllmain.cpp | Searched \"GetSystemDirectory\" in c:/Users/SnyX/Downloads/dllproxy/src/dllmain.cpp","op":"3 tool(s)","ts":"2027-01-02T00:02:17.601765200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · function Get-Exports([string]$path) {","op":"1 tool(s)","ts":"2027-01-02T00:02:37.370768400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9V87Z58AHAXT3X9BZ4JV3W_t4","op":"job_01MB9V87Z58AHAXT3X9BZ4JV3W_t4","ts":"2027-01-02T00:02:49.719062500+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9V87Z58AHAXT3X9BZ4JV3W_t4","op":"job_01MB9V87Z58AHAXT3X9BZ4JV3W_t4","ts":"2027-01-02T00:02:49.724675+00:00"}
+{"category":"worker_requests","detail":"Searched \"Proxy_D3D12SDKVersion\" in c:/Users/SnyX/Downloads/dllproxy/src/dllmain.cpp | Searched \"Proxy_D3D12ProxyVersion\" in c:/Users/SnyX/Downloads/dllproxy/src/dllmain.cpp | Searched \"Proxy_D3D12GetInterface\" in c:/Users/SnyX/Downloads/dllproxy/src/dllmain.cpp","op":"3 tool(s)","ts":"2027-01-02T00:02:53.632062500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:03:05.167049700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T00:04:34.085997700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T00:04:45.148303600+00:00"}
+{"category":"worker_requests","detail":"Searched \"SDKLayers\" in c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:05:38.053214+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem \"C:\\Windows\\System32\\d3d12*.dll\" | Select-Object Name,","op":"1 tool(s)","ts":"2027-01-02T00:05:42.334078100+00:00"}
+{"category":"worker_requests","detail":"Searched \"Proxy_D3D12GetDebugInterface\" in c:/Users/SnyX/Downloads/dllproxy/src/dllmain.cpp","op":"1 tool(s)","ts":"2027-01-02T00:05:59.726468+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","op":"job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","ts":"2027-01-02T00:06:08.039497300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","op":"job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","ts":"2027-01-02T00:06:08.049534500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","op":"job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","ts":"2027-01-02T00:06:08.058862800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","op":"job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t4","ts":"2027-01-02T00:06:08.069685200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t5","op":"job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t5","ts":"2027-01-02T00:06:12.756027+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t5","op":"job_01MB9VEEQFX7F3Z6GEZTZ66RKX_t5","ts":"2027-01-02T00:06:12.767661800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:06:24.092272500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T00:07:35.594259100+00:00"}
+{"category":"worker_requests","detail":"Ran $p = \"C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silv","op":"1 tool(s)","ts":"2027-01-02T00:09:57.490112100+00:00"}
+{"category":"worker_requests","detail":"Ran $p = \"C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silv","op":"1 tool(s)","ts":"2027-01-02T00:10:01.543286500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $dump = \"c:\\Users\\SnyX\\Downloads\\dllproxy\\…","op":"1 tool(s)","ts":"2027-01-02T00:10:14.773959+00:00"}
+{"category":"worker_requests","detail":"Ran $root = \"C:\\Program Files\\SilverPalaceLauncherGlobal\"\n\"=== all D3D12","op":"1 tool(s)","ts":"2027-01-02T00:10:31.880388200+00:00"}
+{"category":"worker_requests","detail":"Ran $exe = \"C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Si","op":"1 tool(s)","ts":"2027-01-02T00:10:38.589328700+00:00"}
+{"category":"worker_requests","detail":"Ran $dump = \"c:\\Users\\SnyX\\Downloads\\dllproxy\\tools\\dump-exports.ps1\"\n$e","op":"1 tool(s)","ts":"2027-01-02T00:10:51.559837900+00:00"}
+{"category":"worker_requests","detail":"Ran \"=== any proxy logs anywhere? ===\"\n$paths = @(\"C:\\Program Files\\Silv","op":"1 tool(s)","ts":"2027-01-02T00:10:55.903579400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:11:05.601950100+00:00"}
+{"category":"worker_requests","detail":"Searched \"D3D12SDK\" in c:/Users/SnyX/Downloads/dllproxy/agent-workspace/tool_outputs/run_script_1798848665598.txt","op":"1 tool(s)","ts":"2027-01-02T00:11:08.795121500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · function Get-ExportInfo([string]$path) {","op":"1 tool(s)","ts":"2027-01-02T00:11:19.855746200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t10","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t10","ts":"2027-01-02T00:11:38.549989300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t10","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t10","ts":"2027-01-02T00:11:38.566366500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t11","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t11","ts":"2027-01-02T00:11:45.004955300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t11","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t11","ts":"2027-01-02T00:11:45.012347100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t13","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t13","ts":"2027-01-02T00:12:02.486699800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:12:16.504867300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T00:13:08.611327700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t16","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t16","ts":"2027-01-02T00:13:12.525693100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:14:05.840762700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T00:14:16.942321700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t19","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t19","ts":"2027-01-02T00:14:25.075153+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9VP1GJMA5XTA37388NDWKY_t20","op":"job_01MB9VP1GJMA5XTA37388NDWKY_t20","ts":"2027-01-02T00:14:31.011109800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:14:43.463075300+00:00"}
+{"category":"worker_requests","detail":"Ran \"=== proxy logs (mới nhất) ===\"\nGet-ChildItem \"C:\\Program Files\\Silv","op":"1 tool(s)","ts":"2027-01-02T00:32:36.353526900+00:00"}
+{"category":"worker_requests","detail":"Ran \"=== ACE services/drivers ===\"\nGet-Service | Where-Object { $_.Name ","op":"1 tool(s)","ts":"2027-01-02T00:32:44.575579500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:32:55.302101600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 0x8 = LOAD_WITH_ALTERED_SEARCH_PATH","op":"1 tool(s)","ts":"2027-01-02T00:33:05.683796600+00:00"}
+{"category":"worker_requests","detail":"Ran \"=== launcher dir ===\"\nGet-ChildItem \"C:\\Program Files\\SilverPalaceL","op":"1 tool(s)","ts":"2027-01-02T00:33:17.383691700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:33:30.634679700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $L = \"C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T00:33:42.334327400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · function Get-Imports([string]$path) {","op":"1 tool(s)","ts":"2027-01-02T00:33:56.050833200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · function Get-Imports([string]$path) {","op":"1 tool(s)","ts":"2027-01-02T00:34:06.614112600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:36:12.240834600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:36:21.459236700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:36:39.776395200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = Get-Process -Name \"SilverPalaceClient…","op":"1 tool(s)","ts":"2027-01-02T00:36:48.391189700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = Get-Process -Id 6528 -ErrorAction Sil…","op":"1 tool(s)","ts":"2027-01-02T00:36:57.226891600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:37:08.802801800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $exe = \"C:\\Program Files\\SilverPalaceLaunc…","op":"1 tool(s)","ts":"2027-01-02T00:37:28.635047800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $proxy = \"C:\\Program Files\\SilverPalaceLau…","op":"1 tool(s)","ts":"2027-01-02T00:37:45.911470500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $w = \"C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T00:38:01.477217100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9X5QZ2X9K2548X3MCWWQ3W_t10","op":"job_01MB9X5QZ2X9K2548X3MCWWQ3W_t10","ts":"2027-01-02T00:38:12.080687700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9X5QZ2X9K2548X3MCWWQ3W_t10","op":"job_01MB9X5QZ2X9K2548X3MCWWQ3W_t10","ts":"2027-01-02T00:38:12.088379900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9X5QZ2X9K2548X3MCWWQ3W_t11","op":"job_01MB9X5QZ2X9K2548X3MCWWQ3W_t11","ts":"2027-01-02T00:38:20.017482400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9X5QZ2X9K2548X3MCWWQ3W_t12","op":"job_01MB9X5QZ2X9K2548X3MCWWQ3W_t12","ts":"2027-01-02T00:38:30.238534100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:38:38.925699+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T00:39:27.770510200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · structured buffer created WITHOUT UAV bind and","op":"1 tool(s)","ts":"2027-01-02T00:39:45.183875500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $log = \"$env:TEMP\\uavtest\\d3d11_proxy.log\"","op":"1 tool(s)","ts":"2027-01-02T00:39:56.009458800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T00:40:11.866526900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $SRV=0x8; $UAV=0x80; $STRUCT=0x40; $RAW=0x…","op":"1 tool(s)","ts":"2027-01-02T00:40:25.465568300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T00:40:37.244495700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uavtest2\"; New-Item -Ite…","op":"1 tool(s)","ts":"2027-01-02T00:40:52.143994900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uavtest3\"; New-Item -Ite…","op":"1 tool(s)","ts":"2027-01-02T00:41:08.234748600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T00:41:20.468264400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uavtest4\"; New-Item -Ite…","op":"1 tool(s)","ts":"2027-01-02T00:41:42.853489800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9X5QZ2X9K2548X3MCWWQ3W_t23","op":"job_01MB9X5QZ2X9K2548X3MCWWQ3W_t23","ts":"2027-01-02T00:41:52.488556400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uavtest5\"; New-Item -Ite…","op":"1 tool(s)","ts":"2027-01-02T00:42:05.959580100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:43:12.020943300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:46:42.442857+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T00:47:02.573461200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:47:13.556894100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $src = \"$env:TEMP\\sp-install-src\"","op":"1 tool(s)","ts":"2027-01-02T00:47:31.143499500+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t5","op":"job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t5","ts":"2027-01-02T00:47:50.361480200+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t5","op":"job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t5","ts":"2027-01-02T00:47:50.370088900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t6","op":"job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t6","ts":"2027-01-02T00:47:57.916275700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t6","op":"job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t6","ts":"2027-01-02T00:47:57.925769700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:48:10.623040+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:48:27.911699300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · simulate run 2 dedupe exactly as script does","op":"1 tool(s)","ts":"2027-01-02T00:48:39.815270900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t10","op":"job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t10","ts":"2027-01-02T00:48:49.075678400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t10","op":"job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t10","ts":"2027-01-02T00:48:49.085603600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:49:02.044412600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t12","op":"job_01MB9XSFHJMP9Y0FJ14DKKPE5R_t12","ts":"2027-01-02T00:49:10.185951400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:49:15.709886600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:49:32.641281+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Source = the verified artifact we downloaded f","op":"1 tool(s)","ts":"2027-01-02T00:50:24.376862+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:50:41.913329200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:52:17.397241200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $w = \"C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T00:52:28.218730700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $w = \"C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T00:52:36.582102300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T00:52:48.350336600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T00:53:06.865026700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T00:53:18.869114800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · real d3d11 base 0x7FFB3BE60000, size from file","op":"1 tool(s)","ts":"2027-01-02T00:53:29.915868300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9Y3P998PYGDKMGP3EDD1FG_t10","op":"job_01MB9Y3P998PYGDKMGP3EDD1FG_t10","ts":"2027-01-02T00:53:50.790292+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9Y3P998PYGDKMGP3EDD1FG_t11","op":"job_01MB9Y3P998PYGDKMGP3EDD1FG_t11","ts":"2027-01-02T00:53:56.877254100+00:00"}
+{"category":"worker_requests","detail":"Searched \"VirtualProtect\" in c:/Users/SnyX/Downloads/dllproxy/src/device_hook.cpp | Searched \"memcpy\" in c:/Users/SnyX/Downloads/dllproxy/src/device_hook.cpp | Searched \"malloc\" in c:/Users/SnyX/Downloads/dllproxy/src/device_hook.cpp | Searched \"VirtualProtect\" in c:/Users/SnyX/Downloads/dllproxy/src/device_hook.cpp","op":"4 tool(s)","ts":"2027-01-02T00:54:01.622897100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:54:13.019549900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T00:54:58.687334500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T00:55:45.229045300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $inst = \"C:\\Program Files\\SilverPalaceLaun…","op":"1 tool(s)","ts":"2027-01-02T00:55:59.045216300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · THE CRASH CASE: call GetExceptionMode (slot 42","op":"1 tool(s)","ts":"2027-01-02T00:56:15.220180600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $log = \"C:\\Program Files\\SilverPalaceLaunc…","op":"1 tool(s)","ts":"2027-01-02T00:56:23.497269300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $lg = \"$env:LOCALAPPDATA\\d3d11_proxy.log\"","op":"1 tool(s)","ts":"2027-01-02T00:56:32.982367100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9Y3P998PYGDKMGP3EDD1FG_t20","op":"job_01MB9Y3P998PYGDKMGP3EDD1FG_t20","ts":"2027-01-02T00:56:38.998850200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9Y3P998PYGDKMGP3EDD1FG_t20","op":"job_01MB9Y3P998PYGDKMGP3EDD1FG_t20","ts":"2027-01-02T00:56:39.010653700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T00:56:51.587528200+00:00"}
+{"category":"worker_requests","detail":"Searched \"FAILED\" in agent-workspace/attachments/d3d11_proxy.log | Searched \"VERDICT\" in agent-workspace/attachments/d3d11_proxy.log | Searched \"fmt=87\" in agent-workspace/attachments/d3d11_proxy.log | Searched \"Format=87\" in agent-workspace/attachments/d3d11_proxy.log | Searched \"CheckFeatureSupport\" in agent-workspace/attachments/d3d11_proxy.log","op":"5 tool(s)","ts":"2027-01-02T00:58:33.193689700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T00:58:37.288269500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T00:58:50.937714500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YEWBKV46S29FEK13SKTBY_t4","op":"job_01MB9YEWBKV46S29FEK13SKTBY_t4","ts":"2027-01-02T00:59:00.268186800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YEWBKV46S29FEK13SKTBY_t5","op":"job_01MB9YEWBKV46S29FEK13SKTBY_t5","ts":"2027-01-02T00:59:06.717534500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:00:13.442093600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T01:00:57.914170800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $child = @'","op":"1 tool(s)","ts":"2027-01-02T01:01:15.541720400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YEWBKV46S29FEK13SKTBY_t9","op":"job_01MB9YEWBKV46S29FEK13SKTBY_t9","ts":"2027-01-02T01:01:25.309261300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:01:34.072530700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t3","op":"job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t3","ts":"2027-01-02T01:03:55.663955600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t3","op":"job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t3","ts":"2027-01-02T01:03:55.672028400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t4","op":"job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t4","ts":"2027-01-02T01:04:07.416461600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:05:16.762633600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t6","op":"job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t6","ts":"2027-01-02T01:05:23.105678500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:06:41.954598800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T01:07:59.774805700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Reproduce the engine's exact call shape: enume","op":"1 tool(s)","ts":"2027-01-02T01:08:18.178475800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t9","op":"job_01MB9YRGNXKV1S6Y7TZ94P1XFG_t9","ts":"2027-01-02T01:08:26.444088100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:08:35.057979600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $paths = @(","op":"1 tool(s)","ts":"2027-01-02T01:11:24.488259600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $log = \"C:\\Program Files\\SilverPalaceLaunc…","op":"1 tool(s)","ts":"2027-01-02T01:11:33.914505400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:11:45.677307300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:11:55.055525500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:12:05.853449300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $log = \"C:\\Program Files\\SilverPalaceLaunc…","op":"1 tool(s)","ts":"2027-01-02T01:12:16.381485300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:12:31.893777+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $game = \"C:\\Program Files\\SilverPalaceLaun…","op":"1 tool(s)","ts":"2027-01-02T01:12:44.665855800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:13:00.284819600+00:00"}
+{"category":"worker_requests","detail":"Captured desktop screenshot","op":"1 tool(s)","ts":"2027-01-02T01:13:09.792058500+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9Z6TGB3P9WZEB6MTD0M834_t11","op":"job_01MB9Z6TGB3P9WZEB6MTD0M834_t11","ts":"2027-01-02T01:13:26.908243900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $repo = \"c:\\Users\\SnyX\\Downloads\\dllproxy\"","op":"1 tool(s)","ts":"2027-01-02T01:14:08.741791200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $w = \"C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T01:15:51.515318500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:16:09.023893600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:16:31.243377100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · keep only printable runs","op":"1 tool(s)","ts":"2027-01-02T01:17:02.645297900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $w = \"C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T01:17:17.374228100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · use DXGI_SWAP_CHAIN_DESC1: Width,Height,Format","op":"1 tool(s)","ts":"2027-01-02T01:17:36.560088900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZEWKTDJKWWV83VF8N3ME1_t7","op":"job_01MB9ZEWKTDJKWWV83VF8N3ME1_t7","ts":"2027-01-02T01:17:48.050456900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:18:05.272845900+00:00"}
+{"category":"worker_requests","detail":"Web search \"Intel HD Graphics 5500 Broadwell latest driver v\"","op":"1 tool(s)","ts":"2027-01-02T01:18:06.414861600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T01:18:24.995035400+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZEWKTDJKWWV83VF8N3ME1_t10","op":"job_01MB9ZEWKTDJKWWV83VF8N3ME1_t10","ts":"2027-01-02T01:18:39.305476800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:18:54.814845100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · resFmt: texture format, srvFmt/rtvFmt/uavFmt: ","op":"1 tool(s)","ts":"2027-01-02T01:21:13.456710700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @'","op":"1 tool(s)","ts":"2027-01-02T01:21:25.816458800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · can a UAV view with uavFmt be made on a textur","op":"1 tool(s)","ts":"2027-01-02T01:21:42.890928300+00:00"}
+{"category":"worker_requests","detail":"Ran $h = Get-ChildItem \"C:\\Program Files (x86)\\Windows Kits\\10\\Include\" ","op":"1 tool(s)","ts":"2027-01-02T01:21:58.904250100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t5","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t5","ts":"2027-01-02T01:22:13.689902200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t5","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t5","ts":"2027-01-02T01:22:13.697815300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t5","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t5","ts":"2027-01-02T01:22:13.705367600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t6","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t6","ts":"2027-01-02T01:22:19.686107600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t8","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t8","ts":"2027-01-02T01:22:38.476086200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t9","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t9","ts":"2027-01-02T01:22:48.785455500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t9","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t9","ts":"2027-01-02T01:22:48.794347400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t10","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t10","ts":"2027-01-02T01:22:56.489684400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t11","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t11","ts":"2027-01-02T01:23:02.345433300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t12","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t12","ts":"2027-01-02T01:23:09.786075800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t12","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t12","ts":"2027-01-02T01:23:09.793163300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t13","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t13","ts":"2027-01-02T01:23:16.583708200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:23:25.233489400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T01:24:12.749992900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T01:24:48.734425+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:25:07.630365500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MB9ZR57G3Q8DFQJYT4KT17X1_t17","op":"job_01MB9ZR57G3Q8DFQJYT4KT17X1_t17","ts":"2027-01-02T01:25:17.111170+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:25:25.323916200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:26:57.076869100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $log = \"C:\\Program Files\\SilverPalaceLaunc…","op":"1 tool(s)","ts":"2027-01-02T01:27:06.256450200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:27:19.940005200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $game = \"C:\\Program Files\\SilverPalaceLaun…","op":"1 tool(s)","ts":"2027-01-02T01:27:29.475977700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:27:42.191343900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:27:56.037687600+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0383F9J0FHJP3HZVXTFJC_t7","op":"job_01MBA0383F9J0FHJP3HZVXTFJC_t7","ts":"2027-01-02T01:28:14.092448500+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0383F9J0FHJP3HZVXTFJC_t8","op":"job_01MBA0383F9J0FHJP3HZVXTFJC_t8","ts":"2027-01-02T01:28:25.769955600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0383F9J0FHJP3HZVXTFJC_t9","op":"job_01MBA0383F9J0FHJP3HZVXTFJC_t9","ts":"2027-01-02T01:28:32.714445+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0383F9J0FHJP3HZVXTFJC_t10","op":"job_01MBA0383F9J0FHJP3HZVXTFJC_t10","ts":"2027-01-02T01:28:39.635370400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:28:47.853658700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $h=@{'User-Agent'='ps'}","op":"1 tool(s)","ts":"2027-01-02T01:29:34.572493+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T01:30:09.656564600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0383F9J0FHJP3HZVXTFJC_t13","op":"job_01MBA0383F9J0FHJP3HZVXTFJC_t13","ts":"2027-01-02T01:30:18.396751700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · deliberate access violation: write to a null p","op":"1 tool(s)","ts":"2027-01-02T01:30:29.890878300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0383F9J0FHJP3HZVXTFJC_t14","op":"job_01MBA0383F9J0FHJP3HZVXTFJC_t14","ts":"2027-01-02T01:30:38.019632800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:31:57.703705800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T01:32:53.962394700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $inst = \"C:\\Program Files\\SilverPalaceLaun…","op":"1 tool(s)","ts":"2027-01-02T01:33:07.054598+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $c = @()","op":"1 tool(s)","ts":"2027-01-02T01:34:47.227647+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T01:35:02.973134900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0HJ45HK0HD4G5NZHF1G4J_t3","op":"job_01MBA0HJ45HK0HD4G5NZHF1G4J_t3","ts":"2027-01-02T01:35:18.765814500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0HJ45HK0HD4G5NZHF1G4J_t4","op":"job_01MBA0HJ45HK0HD4G5NZHF1G4J_t4","ts":"2027-01-02T01:35:23.985776200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0HJ45HK0HD4G5NZHF1G4J_t4","op":"job_01MBA0HJ45HK0HD4G5NZHF1G4J_t4","ts":"2027-01-02T01:35:23.994641800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0HJ45HK0HD4G5NZHF1G4J_t5","op":"job_01MBA0HJ45HK0HD4G5NZHF1G4J_t5","ts":"2027-01-02T01:35:31.899642900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:36:38.836075300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0HJ45HK0HD4G5NZHF1G4J_t7","op":"job_01MBA0HJ45HK0HD4G5NZHF1G4J_t7","ts":"2027-01-02T01:36:46.029022100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:38:05.098702600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T01:38:30.971247800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0HJ45HK0HD4G5NZHF1G4J_t9","op":"job_01MBA0HJ45HK0HD4G5NZHF1G4J_t9","ts":"2027-01-02T01:38:39.931217200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA0HJ45HK0HD4G5NZHF1G4J_t9","op":"job_01MBA0HJ45HK0HD4G5NZHF1G4J_t9","ts":"2027-01-02T01:38:39.938783500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T01:40:05.202659500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T01:40:31.884528500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $game = \"C:\\Program Files\\SilverPalaceLaun…","op":"1 tool(s)","ts":"2027-01-02T01:41:06.687914900+00:00"}
+{"category":"worker_requests","detail":"Ran git status --short; echo \"---LOG---\"; git log --oneline -8","op":"1 tool(s)","ts":"2027-01-02T02:02:18.380836500+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem -Recurse -File -Path . -Include *.cpp,*.h,*.asm,*.def,","op":"1 tool(s)","ts":"2027-01-02T02:02:23.233614+00:00"}
+{"category":"worker_requests","detail":"Ran $p=\"C:\\Users\\SnyX\\AppData\\Local\\d3d11_proxy.log\"; if(Test-Path $p){ ","op":"1 tool(s)","ts":"2027-01-02T02:02:32.894533+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem -Recurse -File -Path src_d3d11,src,tools,configs | Sel","op":"1 tool(s)","ts":"2027-01-02T02:02:40.263893100+00:00"}
+{"category":"worker_requests","detail":"Ran $g=\"C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:02:49.550999+00:00"}
+{"category":"worker_requests","detail":"Ran $g=\"C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:02:57.731100100+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem -Recurse -File -Path . -Include *.dll,*.pdb -ErrorActi","op":"1 tool(s)","ts":"2027-01-02T02:03:02.114235600+00:00"}
+{"category":"worker_requests","detail":"Ran $vs = & \"${env:ProgramFiles(x86)}\\Microsoft Visual Studio\\Installer\\","op":"1 tool(s)","ts":"2027-01-02T02:03:28.353935800+00:00"}
+{"category":"worker_requests","detail":"Ran \"--- look for compilers ---\"\nforeach($n in 'cl','clang','clang-cl','","op":"1 tool(s)","ts":"2027-01-02T02:03:39.405915900+00:00"}
+{"category":"worker_requests","detail":"Ran $g=\"C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:03:59.773524400+00:00"}
+{"category":"worker_requests","detail":"Searched \"1051, 155103\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md | Searched \"Epoch 7 · Turn #\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md | Searched \"Epoch 7 · Turn #1 · USER\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md","op":"3 tool(s)","ts":"2027-01-02T02:09:08.089576300+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:LOCALAPPDATA\\d3d11_proxy.log\" -Tail 80; '=== crash","op":"1 tool(s)","ts":"2027-01-02T02:09:12.924091400+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:LOCALAPPDATA\\d3d11_proxy_crash\\d3d11_proxy-7968.lo","op":"1 tool(s)","ts":"2027-01-02T02:09:25.546132700+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:LOCALAPPDATA\\d3d11_proxy-7968.log\"","op":"1 tool(s)","ts":"2027-01-02T02:09:35.345712100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:09:47.612501800+00:00"}
+{"category":"worker_requests","detail":"Searched \"## [Epoch 5 · Turn #1\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md | Searched \"## [Epoch 6 · Turn #1\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md | Searched \"## [Epoch 7 · Turn #2\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md | Searched \"## [Epoch 4 · Turn #712\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md | Searched \"d3d11_proxy-crash.log\" in agent-workspace/sessions/sess_mydkcwkl/transcript.md","op":"5 tool(s)","ts":"2027-01-02T02:10:01.144766100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:10:29.262729500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:10:46.070065900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:10:56.990786600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:12:41.016354100+00:00"}
+{"category":"worker_requests","detail":"Ran python · except Exception as e:","op":"1 tool(s)","ts":"2027-01-02T02:12:52.429883600+00:00"}
+{"category":"worker_requests","detail":"Ran node · node -e \"try{require('capstone');console.l…","op":"1 tool(s)","ts":"2027-01-02T02:12:55.477607800+00:00"}
+{"category":"worker_requests","detail":"Ran where.exe dumpbin llvm-machoodump llvm-dis clang clang++ objdump 2>$","op":"1 tool(s)","ts":"2027-01-02T02:13:05.458037100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · find PE section offset mapping for a file","op":"1 tool(s)","ts":"2027-01-02T02:14:14.687491300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g='C:\\Program Files\\SilverPalaceLauncherG…","op":"1 tool(s)","ts":"2027-01-02T02:14:26.053846+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBA2Q0R526GCJN5ADTPRKTV0_t9","op":"job_01MBA2Q0R526GCJN5ADTPRKTV0_t9","ts":"2027-01-02T02:15:09.099654100+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBA2Q0R526GCJN5ADTPRKTV0_t9","op":"job_01MBA2Q0R526GCJN5ADTPRKTV0_t9","ts":"2027-01-02T02:15:09.105891400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA2Q0R526GCJN5ADTPRKTV0_t11","op":"job_01MBA2Q0R526GCJN5ADTPRKTV0_t11","ts":"2027-01-02T02:15:25.515170800+00:00"}
+{"category":"worker_requests","detail":"Searched \"crash_recorder.cpp\" in . | Searched \"src_d3d11\" in .","op":"2 tool(s)","ts":"2027-01-02T02:15:29.919626900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA2Q0R526GCJN5ADTPRKTV0_t12","op":"job_01MBA2Q0R526GCJN5ADTPRKTV0_t12","ts":"2027-01-02T02:15:29.930630200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA2Q0R526GCJN5ADTPRKTV0_t14","op":"job_01MBA2Q0R526GCJN5ADTPRKTV0_t14","ts":"2027-01-02T02:15:36.710950600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T02:16:43.086204300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T02:17:00.913231300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Select-String -Path \"$env:TEMP\\ci-fail.zip…","op":"1 tool(s)","ts":"2027-01-02T02:17:10.113981900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA2Q0R526GCJN5ADTPRKTV0_t18","op":"job_01MBA2Q0R526GCJN5ADTPRKTV0_t18","ts":"2027-01-02T02:17:13.580175900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T02:18:39.099882+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T02:20:19.690232600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $game = \"C:\\Program Files\\SilverPalaceLaun…","op":"1 tool(s)","ts":"2027-01-02T02:20:29.485092700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $src = \"$env:TEMP\\sp-trace\"","op":"1 tool(s)","ts":"2027-01-02T02:20:48.420465800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Get-Process | Where-Object { $_.Name -matc…","op":"1 tool(s)","ts":"2027-01-02T02:22:24.739015+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $holders = Get-Process | Where-Object { $_…","op":"1 tool(s)","ts":"2027-01-02T02:22:50.196543800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · port & process check","op":"1 tool(s)","ts":"2027-01-02T02:23:05.842086700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Stop-Process -Id 3568 -Force -ErrorAction …","op":"1 tool(s)","ts":"2027-01-02T02:23:41.737360700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $found=@()","op":"1 tool(s)","ts":"2027-01-02T02:23:59.550298700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $src = @\"","op":"1 tool(s)","ts":"2027-01-02T02:24:15.856350500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $src = \"$env:TEMP\\sp-trace\"","op":"1 tool(s)","ts":"2027-01-02T02:25:44.439469700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:29:05.383934500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:29:16.144165800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:30:34.131966800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:30:45.830962+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'src_d3d11/proxy_d3d11.cpp' -Pattern 'InstallCra","op":"1 tool(s)","ts":"2027-01-02T02:31:09.345771+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · call D3D11CreateDevice via the exported symbol","op":"1 tool(s)","ts":"2027-01-02T02:31:40.169891300+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:32:21.603099300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA3N2YB1C3F4KYNSCS154JQ_t11","op":"job_01MBA3N2YB1C3F4KYNSCS154JQ_t11","ts":"2027-01-02T02:32:44.924616500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA3N2YB1C3F4KYNSCS154JQ_t11","op":"job_01MBA3N2YB1C3F4KYNSCS154JQ_t11","ts":"2027-01-02T02:32:44.932647800+00:00"}
+{"category":"worker_requests","detail":"Searched \"D3D11CreateDevice(\" in src_d3d11/proxy_d3d11.cpp | Searched \"hr = g_pfnD3D11CreateDevice\" in src_d3d11/proxy_d3d11.cpp | Searched \"hr = g_pfnD3D11CreateDeviceAndSwapChain\" in src_d3d11/proxy_d3d11.cpp","op":"3 tool(s)","ts":"2027-01-02T02:32:49.919215200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA3N2YB1C3F4KYNSCS154JQ_t14","op":"job_01MBA3N2YB1C3F4KYNSCS154JQ_t14","ts":"2027-01-02T02:32:57.784861100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T02:34:04.677811800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T02:34:32.568380500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $src = \"$env:TEMP\\sp-trace2\"","op":"1 tool(s)","ts":"2027-01-02T02:35:04.618211+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:36:41.724305500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:36:51.677071+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:37:05.033727400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:37:12.385447900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:37:22.173657700+00:00"}
+{"category":"worker_requests","detail":"Ran foreach ($f in @(\"$env:LOCALAPPDATA\\d3d11_proxy-crash.log\",'C:\\Progr","op":"1 tool(s)","ts":"2027-01-02T02:37:34.205169700+00:00"}
+{"category":"worker_requests","detail":"Searched \"WalkStackFromContext\" in src_d3d11/crash_recorder.cpp | Searched \"RtlVirtualUnwind\" in src_d3d11/crash_recorder.cpp | Searched \"for (frame\" in src_d3d11/crash_recorder.cpp | Searched \"while\" in src_d3d11/crash_recorder.cpp","op":"4 tool(s)","ts":"2027-01-02T02:37:54.480846300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA431YWH16EKKETN82RN3HC_t10","op":"job_01MBA431YWH16EKKETN82RN3HC_t10","ts":"2027-01-02T02:38:07.972969600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA431YWH16EKKETN82RN3HC_t11","op":"job_01MBA431YWH16EKKETN82RN3HC_t11","ts":"2027-01-02T02:38:12.890770700+00:00"}
+{"category":"worker_requests","detail":"Searched \"unwound from faulting context\" in src_d3d11/crash_recorder.cpp | Searched \"TraceDumpRecent\" in src_d3d11/crash_recorder.cpp | Searched \"trace seq\" in src_d3d11/crash_recorder.cpp","op":"3 tool(s)","ts":"2027-01-02T02:38:23.334735+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA431YWH16EKKETN82RN3HC_t14","op":"job_01MBA431YWH16EKKETN82RN3HC_t14","ts":"2027-01-02T02:38:30.500084800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T02:39:35.820485100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T02:40:03.192479300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T02:40:41.193458200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:42:04.287905100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:42:37.831137700+00:00"}
+{"category":"worker_requests","detail":"Searched \"g_origCreateRTV(self\" in src_d3d11/uav_hook.cpp | Searched \"g_origCreateSRV(self\" in src_d3d11/uav_hook.cpp","op":"2 tool(s)","ts":"2027-01-02T02:43:44.543051600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA4CXAEXE5MCKKAAF7HH0BN_t6","op":"job_01MBA4CXAEXE5MCKKAAF7HH0BN_t6","ts":"2027-01-02T02:43:48.798543+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T02:45:26.254920400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T02:45:51.900086700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uwhr\"","op":"1 tool(s)","ts":"2027-01-02T02:46:16.606571+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uwhr\"","op":"1 tool(s)","ts":"2027-01-02T02:46:38.140981400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $src = \"$env:TEMP\\sp-hr\"","op":"1 tool(s)","ts":"2027-01-02T02:47:09.495951+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:50:02.570735900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:50:38.567204200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:51:25.880057700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:51:40.460384400+00:00"}
+{"category":"worker_requests","detail":"Ran $base='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Sil","op":"1 tool(s)","ts":"2027-01-02T02:51:51.278898100+00:00"}
+{"category":"worker_requests","detail":"Ran '=== all ACE / anti-cheat related services ==='\nGet-Service | Where-","op":"1 tool(s)","ts":"2027-01-02T02:52:03.681259700+00:00"}
+{"category":"worker_requests","detail":"Ran '=== find any anti-cheat related driver, service or process actually","op":"1 tool(s)","ts":"2027-01-02T02:52:19.311468500+00:00"}
+{"category":"worker_requests","detail":"Ran '=== check if ACE anti-cheat DLLs are inside game process (they are ","op":"1 tool(s)","ts":"2027-01-02T02:52:28.453862900+00:00"}
+{"category":"worker_requests","detail":"Ran '=== find the actual game client process (Shipping exe) ==='\nGet-Pro","op":"1 tool(s)","ts":"2027-01-02T02:52:36.487493600+00:00"}
+{"category":"worker_requests","detail":"Ran '=== check what modules a crashed game thread had loaded (look at cr","op":"1 tool(s)","ts":"2027-01-02T02:52:45.505802200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T02:53:13.737420600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:56:07.040038100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:56:26.145038900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T02:57:32.787988200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:59:03.464361+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T02:59:12.971958300+00:00"}
+{"category":"worker_requests","detail":"Searched \"InstallHooks\" in src_d3d11 | Searched \"patched real ID3D11Device vtable\" in src_d3d11","op":"2 tool(s)","ts":"2027-01-02T03:00:09.930502800+00:00"}
+{"category":"worker_requests","detail":"Searched \"ForceWARP\" in src/proxy_config.h | Searched \"struct\" in src/proxy_config.h","op":"2 tool(s)","ts":"2027-01-02T03:00:09.934952+00:00"}
+{"category":"worker_requests","detail":"Searched \"void Install\" in src_d3d11/uav_hook.cpp | Searched \"g_patchedVtable\" in src_d3d11/uav_hook.cpp | Searched \"hook: patched real\" in src_d3d11/uav_hook.cpp","op":"3 tool(s)","ts":"2027-01-02T03:00:30.801542900+00:00"}
+{"category":"worker_requests","detail":"Searched \"d3d11InjectUavOnTextures\" in src/proxy_config.cpp | Searched \"d3d11TranslateBgraUav\" in src/proxy_config.cpp","op":"2 tool(s)","ts":"2027-01-02T03:00:30.807295100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=3 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5BZ2PG72BMA6K0JMDPQRV_t8","op":"job_01MBA5BZ2PG72BMA6K0JMDPQRV_t8","ts":"2027-01-02T03:00:38.478652+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5BZ2PG72BMA6K0JMDPQRV_t9","op":"job_01MBA5BZ2PG72BMA6K0JMDPQRV_t9","ts":"2027-01-02T03:00:45.964903500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:01:52.538719800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:02:56.133834200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:04:00.873503400+00:00"}
+{"category":"worker_requests","detail":"Searched \"IDXGIFactory\" in src_d3d11 | Searched \"CreateSwapChain\" in src_d3d11 | Searched \"Present\" in src_d3d11","op":"3 tool(s)","ts":"2027-01-02T03:04:20.854617500+00:00"}
+{"category":"worker_requests","detail":"Searched \"TranslatedResourceFormat()\" in src_d3d11/uav_hook.cpp | Searched \"static D3D11_TEXTURE2D_DESC\" in src_d3d11/uav_hook.cpp","op":"2 tool(s)","ts":"2027-01-02T03:04:41.505085700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t5","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t5","ts":"2027-01-02T03:05:05.925456200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t6","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t6","ts":"2027-01-02T03:05:09.798167900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t8","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t8","ts":"2027-01-02T03:05:26.335935200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t9","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t9","ts":"2027-01-02T03:05:32.764503400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t11","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t11","ts":"2027-01-02T03:05:50.130151+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t12","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t12","ts":"2027-01-02T03:05:57.310982900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:07:03.188088200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:07:18.185809400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:07:41.943247400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t16","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t16","ts":"2027-01-02T03:07:44.791713100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:09:08.838179600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:09:37.735178300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uwmasq\"","op":"1 tool(s)","ts":"2027-01-02T03:09:56.038187600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · force AV to dump the crash recorder with the t","op":"1 tool(s)","ts":"2027-01-02T03:10:14.504836400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uwmasq\"","op":"1 tool(s)","ts":"2027-01-02T03:10:33.255900600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:LOCALAPPDATA\\d3d11_proxy.log\" -Tail 25; (Get-Item ","op":"1 tool(s)","ts":"2027-01-02T03:10:49.011197800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uwmasq\"","op":"1 tool(s)","ts":"2027-01-02T03:11:09.701827600+00:00"}
+{"category":"worker_requests","detail":"Searched \"void Log(const char\" in src_d3d11/proxy_d3d11.cpp | Searched \"g_logFile\" in src_d3d11/proxy_d3d11.cpp | Searched \"CreateFileW\" in src_d3d11/proxy_d3d11.cpp","op":"3 tool(s)","ts":"2027-01-02T03:11:18.169310100+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem \"$env:TEMP\\uwmasq\" | Select Name,Length,LastWriteTime ","op":"1 tool(s)","ts":"2027-01-02T03:11:33.363165600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:TEMP\\uwmasq\\d3d11_proxy-4828.log\" -Tail 8; '====='","op":"1 tool(s)","ts":"2027-01-02T03:11:43.953656500+00:00"}
+{"category":"worker_requests","detail":"Searched \"static bool ShouldTranslateResourceForma\" in src_d3d11/uav_hook.cpp","op":"1 tool(s)","ts":"2027-01-02T03:11:54.520302500+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:TEMP\\uwmasq\\d3d11_proxy.ini\"; '=== 4828 full ===';","op":"1 tool(s)","ts":"2027-01-02T03:12:06.460622600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T03:12:26.554594200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t32","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t32","ts":"2027-01-02T03:12:50.540582200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:13:55.464473200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:14:15.924971700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T03:14:34.550611900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA5N0XDHKM5A27TW58AXEY5_t36","op":"job_01MBA5N0XDHKM5A27TW58AXEY5_t36","ts":"2027-01-02T03:14:40.000968900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:16:05.996169100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:16:36.929193500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:18:11.480099200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:18:25.848505900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:18:44.845822400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:18:56.587831500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:19:18.239549100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · normalize: strip timestamps and pointers so st","op":"1 tool(s)","ts":"2027-01-02T03:19:27.758942100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T03:19:36.279507600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:20:16.324021200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA6EYYNWYV26MGEVT40VYPM_t11","op":"job_01MBA6EYYNWYV26MGEVT40VYPM_t11","ts":"2027-01-02T03:21:11.172893800+00:00"}
+{"category":"worker_requests","detail":"Searched \"g_patchedVtable = vtable;\" in src_d3d11/uav_hook.cpp","op":"1 tool(s)","ts":"2027-01-02T03:21:17.753047400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA6EYYNWYV26MGEVT40VYPM_t13","op":"job_01MBA6EYYNWYV26MGEVT40VYPM_t13","ts":"2027-01-02T03:21:21.995880100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:22:29.546588900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:23:01.899641100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:24:34.083774900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:24:45.611566+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:24:54.811277400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:25:53.625320+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA6TPZ1HZAHB23QBCEX4C8F_t9","op":"job_01MBA6TPZ1HZAHB23QBCEX4C8F_t9","ts":"2027-01-02T03:26:52.484488700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA6TPZ1HZAHB23QBCEX4C8F_t10","op":"job_01MBA6TPZ1HZAHB23QBCEX4C8F_t10","ts":"2027-01-02T03:26:59.322246+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA6TPZ1HZAHB23QBCEX4C8F_t11","op":"job_01MBA6TPZ1HZAHB23QBCEX4C8F_t11","ts":"2027-01-02T03:27:04.152800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA6TPZ1HZAHB23QBCEX4C8F_t12","op":"job_01MBA6TPZ1HZAHB23QBCEX4C8F_t12","ts":"2027-01-02T03:27:08.433021400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:28:15.339224200+00:00"}
+{"category":"worker_requests","detail":"Searched \"Hook_Tex3DGetDesc(ID3D11Texture3D\\* self\" in src_d3d11/uav_hook.cpp","op":"1 tool(s)","ts":"2027-01-02T03:28:21.182501100+00:00"}
+{"category":"worker_requests","detail":"Searched \"Hook_Tex3DGetDesc\" in src_d3d11/uav_hook.cpp","op":"1 tool(s)","ts":"2027-01-02T03:28:26.918276300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA6TPZ1HZAHB23QBCEX4C8F_t16","op":"job_01MBA6TPZ1HZAHB23QBCEX4C8F_t16","ts":"2027-01-02T03:28:30.659597200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:29:54.608478100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:30:20.855073400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $tmp = \"$env:TEMP\\uwviewmasq\"","op":"1 tool(s)","ts":"2027-01-02T03:30:35.046066400+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:TEMP\\uwviewmasq\\d3d11_proxy-*.log\" -Tail 12 -Error","op":"1 tool(s)","ts":"2027-01-02T03:30:43.104611600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T03:30:57.534271200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T03:31:12.289717500+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:TEMP\\uwviewmasq\\boom.ps1\" | Select-String 'Dim=' |","op":"1 tool(s)","ts":"2027-01-02T03:31:21.581207900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $src = \"$env:TEMP\\sp-viewmasq\"","op":"1 tool(s)","ts":"2027-01-02T03:32:06.899137600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:33:43.770944200+00:00"}
+{"category":"worker_requests","detail":"Searched \"kVtableSlots\" in src_d3d11/uav_hook.cpp | Searched \"vtable\\[39\\]\" in src_d3d11/uav_hook.cpp","op":"2 tool(s)","ts":"2027-01-02T03:34:23.361556400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA7BFN03X54V97EHC7E07YW_t5","op":"job_01MBA7BFN03X54V97EHC7E07YW_t5","ts":"2027-01-02T03:35:17.430350500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:36:27.379270400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:36:59.216789100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T03:38:51.941522700+00:00"}
+{"category":"worker_requests","detail":"Searched \"kSlotCreateBuffer = \" in src_d3d11/uav_hook.cpp | Searched \"kSlotCreateTexture2D = \" in src_d3d11/uav_hook.cpp | Searched \"kSlotCreateUnorderedAccessView = \" in src_d3d11/uav_hook.cpp | Searched \"kSlotCreateShaderResourceView = \" in src_d3d11/uav_hook.cpp | Searched \"kSlotCheckFormatSupport = \" in src_d3d11/uav_hook.cpp","op":"5 tool(s)","ts":"2027-01-02T03:39:18.589971600+00:00"}
+{"category":"worker_requests","detail":"Searched \"ID3D11Device** ppDevice\" in src_d3d11/proxy_d3d11.cpp | Searched \"return hr\" in src_d3d11/proxy_d3d11.cpp | Searched \"vtable\" in src_d3d11/proxy_d3d11.cpp | Searched \"wrap\" in src_d3d11/proxy_d3d11.cpp | Searched \"Proxy_\" in src_d3d11/proxy_d3d11.cpp","op":"5 tool(s)","ts":"2027-01-02T03:39:38.810135+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · map each slot pointer to owning module + offse","op":"1 tool(s)","ts":"2027-01-02T03:42:01.836534600+00:00"}
+{"category":"worker_requests","detail":"Searched \"ResolveAllExports\" in src_d3d11/proxy_d3d11.cpp | Searched \"return hReal\" in src_d3d11/proxy_d3d11.cpp","op":"2 tool(s)","ts":"2027-01-02T03:46:05.039321200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA7ZADHEQVA8EG05YQGTXD3_t5","op":"job_01MBA7ZADHEQVA8EG05YQGTXD3_t5","ts":"2027-01-02T03:46:20.752914800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:47:13.768377100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:47:27.913580100+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path CMakeLists.txt -Pattern 'call_trace|stealth|cras","op":"1 tool(s)","ts":"2027-01-02T03:47:34.937543900+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content CMakeLists.txt | Select -Skip 75 -First 25","op":"1 tool(s)","ts":"2027-01-02T03:47:43.656792100+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path CMakeLists.txt -Pattern '^\\s*$' | Measure-Object","op":"1 tool(s)","ts":"2027-01-02T03:47:57.054334+00:00"}
+{"category":"worker_requests","detail":"Ran git -C c:\\Users\\SnyX\\Downloads\\dllproxy stash list | Out-String; git","op":"1 tool(s)","ts":"2027-01-02T03:48:04.329958500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:49:12.872511500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:49:23.988700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:49:36.219672400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:49:48.193475800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:50:38.568150500+00:00"}
+{"category":"worker_requests","detail":"Ran git -C c:\\Users\\SnyX\\Downloads\\dllproxy show --stat 9ba207d | Out-St","op":"1 tool(s)","ts":"2027-01-02T03:50:46.877274700+00:00"}
+{"category":"worker_requests","detail":"Ran git -C c:\\Users\\SnyX\\Downloads\\dllproxy ls-tree 3f64193 \"src_d3d11\" ","op":"1 tool(s)","ts":"2027-01-02T03:50:51.743057200+00:00"}
+{"category":"worker_requests","detail":"Ran git -C c:\\Users\\SnyX\\Downloads\\dllproxy ls-tree --name-only 3f64193:","op":"1 tool(s)","ts":"2027-01-02T03:50:57.240170200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:51:44.630491800+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem c:\\Users\\SnyX\\Downloads\\dllproxy\\src_d3d11 | Select Na","op":"1 tool(s)","ts":"2027-01-02T03:51:52.793054100+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBA7ZADHEQVA8EG05YQGTXD3_t23","op":"job_01MBA7ZADHEQVA8EG05YQGTXD3_t23","ts":"2027-01-02T03:52:00.163176800+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBA7ZADHEQVA8EG05YQGTXD3_t23","op":"job_01MBA7ZADHEQVA8EG05YQGTXD3_t23","ts":"2027-01-02T03:52:00.169593400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:53:28.033078200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA7ZADHEQVA8EG05YQGTXD3_t25","op":"job_01MBA7ZADHEQVA8EG05YQGTXD3_t25","ts":"2027-01-02T03:53:31.342483200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T03:54:55.303060400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T03:57:50.342747300+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:00:22.603322100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:00:41.019424400+00:00"}
+{"category":"worker_requests","detail":"Ran $kits = Get-ChildItem 'C:\\Program Files (x86)\\Windows Kits\\10\\Lib' -","op":"1 tool(s)","ts":"2027-01-02T04:01:46.338681+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem 'C:\\Program Files (x86)\\Windows Kits' -Recurse -Filter","op":"1 tool(s)","ts":"2027-01-02T04:01:54.506849600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\.github\\workflows\\buil","op":"1 tool(s)","ts":"2027-01-02T04:02:11.388577400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA8VRJY3PXHAN23N2EVSH2Z_t13","op":"job_01MBA8VRJY3PXHAN23N2EVSH2Z_t13","ts":"2027-01-02T04:02:51.705771500+00:00"}
+{"category":"worker_requests","detail":"Searched \"L\"DisableDebugLayer\"\" in src/proxy_config.cpp | Searched \"L\"logAllQueries\"\" in src/proxy_config.cpp","op":"2 tool(s)","ts":"2027-01-02T04:02:55.490102100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA8VRJY3PXHAN23N2EVSH2Z_t15","op":"job_01MBA8VRJY3PXHAN23N2EVSH2Z_t15","ts":"2027-01-02T04:02:58.038347+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA8VRJY3PXHAN23N2EVSH2Z_t16","op":"job_01MBA8VRJY3PXHAN23N2EVSH2Z_t16","ts":"2027-01-02T04:03:06.836544700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBA8VRJY3PXHAN23N2EVSH2Z_t17","op":"job_01MBA8VRJY3PXHAN23N2EVSH2Z_t17","ts":"2027-01-02T04:03:12.034574400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA8VRJY3PXHAN23N2EVSH2Z_t18","op":"job_01MBA8VRJY3PXHAN23N2EVSH2Z_t18","ts":"2027-01-02T04:03:16.946742100+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\dllmain.cp","op":"1 tool(s)","ts":"2027-01-02T04:03:24.835442400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA8VRJY3PXHAN23N2EVSH2Z_t21","op":"job_01MBA8VRJY3PXHAN23N2EVSH2Z_t21","ts":"2027-01-02T04:03:36.951359400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA8VRJY3PXHAN23N2EVSH2Z_t22","op":"job_01MBA8VRJY3PXHAN23N2EVSH2Z_t22","ts":"2027-01-02T04:03:40.548718+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:04:51.986881400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:06:02.482205400+00:00"}
+{"category":"worker_requests","detail":"Ran $l = \"$env:LOCALAPPDATA\\d3d12_proxy.log\"\nif (Test-Path $l) { $i = Ge","op":"1 tool(s)","ts":"2027-01-02T04:08:13.935195600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Pala","op":"1 tool(s)","ts":"2027-01-02T04:08:26.415368400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:09:02.393489+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:09:10.173755700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA9A2XVMEQMCAPHP9TVNWV5_t5","op":"job_01MBA9A2XVMEQMCAPHP9TVNWV5_t5","ts":"2027-01-02T04:09:52.334030+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:11:07.021207600+00:00"}
+{"category":"worker_requests","detail":"Ran git clone --depth 1 https://github.com/microsoft/D3D12On11.git c:\\Us","op":"1 tool(s)","ts":"2027-01-02T04:11:33.127789700+00:00"}
+{"category":"worker_requests","detail":"Web search \"D3D12On11 library source github d3d12on11.h D3D1\"","op":"1 tool(s)","ts":"2027-01-02T04:11:38.686359100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBA9A2XVMEQMCAPHP9TVNWV5_t9","op":"job_01MBA9A2XVMEQMCAPHP9TVNWV5_t9","ts":"2027-01-02T04:11:53.107073400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:13:25.487313900+00:00"}
+{"category":"worker_requests","detail":"Web search \"\"D3D12On11CreateDevice\" d3d12on11.h nuget OR git\"","op":"1 tool(s)","ts":"2027-01-02T04:13:30.607884200+00:00"}
+{"category":"worker_requests","detail":"Web search \"D3D12On11CreateDevice function windows\"","op":"1 tool(s)","ts":"2027-01-02T04:13:35.776872600+00:00"}
+{"category":"worker_requests","detail":"Fetched https://learn.microsoft.com/en-us/windows/win32/dire","op":"1 tool(s)","ts":"2027-01-02T04:13:44.639124400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T04:14:52.053787300+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:16:04.664050100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:16:16.250025+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · soft-breakpoint at the fault address: patch fi","op":"1 tool(s)","ts":"2027-01-02T04:16:37.332668400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T04:16:59.519438500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:17:15.863570500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T04:18:25.001505800+00:00"}
+{"category":"worker_requests","detail":"Ran '=== services/drivers matching ACE ==='\nGet-CimInstance Win32_Servic","op":"1 tool(s)","ts":"2027-01-02T04:19:25.511749600+00:00"}
+{"category":"worker_requests","detail":"Ran '=== current game/ACE processes ==='\nGet-Process | Where-Object { $_","op":"1 tool(s)","ts":"2027-01-02T04:20:35.945609+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T04:20:55.524504700+00:00"}
+{"category":"worker_requests","detail":"Ran $dir='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silv","op":"1 tool(s)","ts":"2027-01-02T04:21:31.670138100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T04:22:30.779644800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:25:51.664462900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:26:04.873905100+00:00"}
+{"category":"worker_requests","detail":"Searched \"InstallD3D11DeviceHook\" in src_d3d11/proxy_d3d11.cpp | Searched \"ppImmediateContext\" in src_d3d11/proxy_d3d11.cpp","op":"2 tool(s)","ts":"2027-01-02T04:27:27.688307700+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBAAE10EF7GGWR9DHY40ANYD_t2","op":"job_01MBAAE10EF7GGWR9DHY40ANYD_t2","ts":"2027-01-02T04:28:04.799291+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBAAE10EF7GGWR9DHY40ANYD_t3","op":"job_01MBAAE10EF7GGWR9DHY40ANYD_t3","ts":"2027-01-02T04:28:18.795061600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=3 patched=0 deleted=0 renamed=0 backup_id=job_01MBAAE10EF7GGWR9DHY40ANYD_t4","op":"job_01MBAAE10EF7GGWR9DHY40ANYD_t4","ts":"2027-01-02T04:28:24.494895200+00:00"}
+{"category":"worker_requests","detail":"Searched \"InstallContextHook\" in src_d3d11/proxy_d3d11.cpp | Searched \"InstallD3D11DeviceHook\" in src_d3d11/proxy_d3d11.cpp","op":"2 tool(s)","ts":"2027-01-02T04:28:27.464048900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAAE10EF7GGWR9DHY40ANYD_t6","op":"job_01MBAAE10EF7GGWR9DHY40ANYD_t6","ts":"2027-01-02T04:28:30.157483600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:29:40.699156+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:30:11.140236100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T04:31:47.051235700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:34:07.048098400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:34:22.734051300+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:34:30.483705700+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src_d3d11\\d3d1","op":"1 tool(s)","ts":"2027-01-02T04:34:36.372903100+00:00"}
+{"category":"worker_requests","detail":"Searched \"ImmediateContext\" in src_d3d11 | Searched \"ImmediateContext\" in src_d3d11","op":"2 tool(s)","ts":"2027-01-02T04:34:39.717045500+00:00"}
+{"category":"worker_requests","detail":"Searched \"GetImmediateContext\" in src_d3d11/uav_hook.cpp | Searched \"InstallD3D11DeviceHook\" in src_d3d11/uav_hook.cpp","op":"2 tool(s)","ts":"2027-01-02T04:34:49.629669500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBAASS0EFH7GSKN6DRWEZYH8_t11","op":"job_01MBAASS0EFH7GSKN6DRWEZYH8_t11","ts":"2027-01-02T04:35:04.043278300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAASS0EFH7GSKN6DRWEZYH8_t12","op":"job_01MBAASS0EFH7GSKN6DRWEZYH8_t12","ts":"2027-01-02T04:35:07.834047+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAASS0EFH7GSKN6DRWEZYH8_t13","op":"job_01MBAASS0EFH7GSKN6DRWEZYH8_t13","ts":"2027-01-02T04:35:11.265458+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:36:25.515766800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAASS0EFH7GSKN6DRWEZYH8_t15","op":"job_01MBAASS0EFH7GSKN6DRWEZYH8_t15","ts":"2027-01-02T04:36:29.021598200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAASS0EFH7GSKN6DRWEZYH8_t16","op":"job_01MBAASS0EFH7GSKN6DRWEZYH8_t16","ts":"2027-01-02T04:36:32.589566100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T04:38:01.248924800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:38:45.286928900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:40:31.437886700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAB4GAREYM43XG3R8VR1ZZ5_t3","op":"job_01MBAB4GAREYM43XG3R8VR1ZZ5_t3","ts":"2027-01-02T04:40:54.868225400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAB4GAREYM43XG3R8VR1ZZ5_t6","op":"job_01MBAB4GAREYM43XG3R8VR1ZZ5_t6","ts":"2027-01-02T04:41:09.225054900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAB4GAREYM43XG3R8VR1ZZ5_t7","op":"job_01MBAB4GAREYM43XG3R8VR1ZZ5_t7","ts":"2027-01-02T04:41:13.675679800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:42:26.562698600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAB4GAREYM43XG3R8VR1ZZ5_t11","op":"job_01MBAB4GAREYM43XG3R8VR1ZZ5_t11","ts":"2027-01-02T04:42:43.805164+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:44:04.249598100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAB4GAREYM43XG3R8VR1ZZ5_t13","op":"job_01MBAB4GAREYM43XG3R8VR1ZZ5_t13","ts":"2027-01-02T04:44:06.810829900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · cd c:/Users/SnyX/Downloads/dllproxy","op":"1 tool(s)","ts":"2027-01-02T04:45:40.563087700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:46:12.853015500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:47:06.833718500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T04:48:40.744674300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T04:49:28.246999800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBABHQHQTR73QETXTZQ4GYWW_t6","op":"job_01MBABHQHQTR73QETXTZQ4GYWW_t6","ts":"2027-01-02T04:49:47.969321700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:50:57.961080700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T04:51:29.325923800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:00:08.315621300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=4 patched=0 deleted=0 renamed=0 backup_id=job_01MBAC9K32C6JVM3HATYY09W4H_t3","op":"job_01MBAC9K32C6JVM3HATYY09W4H_t3","ts":"2027-01-02T05:01:27.695894900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:02:41.262566500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:03:09.316862200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:04:52.242987900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T05:05:50.528514600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T05:06:09.290627500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:07:44.403979+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:LOCALAPPDATA\\d3d11_proxy-4280.log\"","op":"1 tool(s)","ts":"2027-01-02T05:07:51.914228100+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\dllmain.cp","op":"1 tool(s)","ts":"2027-01-02T05:09:33.216633300+00:00"}
+{"category":"worker_requests","detail":"Searched \"GetInterface\" in src/dllmain.cpp | Searched \"CLSID_D3D12Device\" in src/dllmain.cpp | Searched \"D3D12CoreCreateLayeredDevice\" in src/dllmain.cpp","op":"3 tool(s)","ts":"2027-01-02T05:09:43.339512500+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBACSBV43164T4CTGRW11Z2Z_t8","op":"job_01MBACSBV43164T4CTGRW11Z2Z_t8","ts":"2027-01-02T05:09:51.091864800+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBACSBV43164T4CTGRW11Z2Z_t9","op":"job_01MBACSBV43164T4CTGRW11Z2Z_t9","ts":"2027-01-02T05:10:09.820450+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t4","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t4","ts":"2027-01-02T05:13:47.414815+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t5","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t5","ts":"2027-01-02T05:14:23.202833700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t6","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t6","ts":"2027-01-02T05:14:32.246215100+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t6","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t6","ts":"2027-01-02T05:14:32.251479600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t7","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t7","ts":"2027-01-02T05:14:39.109805600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t8","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t8","ts":"2027-01-02T05:14:45.836947300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:15:59.379044+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t10","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t10","ts":"2027-01-02T05:16:55.381272300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t11","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t11","ts":"2027-01-02T05:16:59.947167800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:18:34.841345500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:18:51.613175700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:19:03.720372400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:19:14.516683200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBACXXN7HJPAR9K3512NQE4M_t16","op":"job_01MBACXXN7HJPAR9K3512NQE4M_t16","ts":"2027-01-02T05:19:23.164157800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:20:41.312894+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:21:29.959221800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:23:25.686615500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBADM9SVWCNDH4W831H0F3PN_t2","op":"job_01MBADM9SVWCNDH4W831H0F3PN_t2","ts":"2027-01-02T05:23:40.728189300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:25:10.432089800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:27:27.077753800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBADVQPCETNM6F4ZRHVQ62QZ_t2","op":"job_01MBADVQPCETNM6F4ZRHVQ62QZ_t2","ts":"2027-01-02T05:27:40.333967900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:29:09.748823200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:30:44.030927800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:31:01.440042+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · The wrapper is created and S_OK-returned to th","op":"1 tool(s)","ts":"2027-01-02T05:31:22.819942400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:31:32.749626400+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\d3d12core.","op":"1 tool(s)","ts":"2027-01-02T05:31:41.111740+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T05:31:57.708862100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T05:33:50.769361700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:35:40.417261700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBAEAPYKJAMFDF3G6GA4TT6T_t2","op":"job_01MBAEAPYKJAMFDF3G6GA4TT6T_t2","ts":"2027-01-02T05:36:06.287785100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:39:16.463358500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:40:56.823484+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T05:41:50.870181600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:42:00.384806600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:43:34.290711+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:44:03.456331500+00:00"}
+{"category":"worker_requests","detail":"Ran '=== ACE / game processes right now ==='\nGet-Process | Where-Object ","op":"1 tool(s)","ts":"2027-01-02T05:44:57.521909700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:48:06.942022300+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:48:15.838035800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAF0D3DWBE1WS7JE8K949N9_t6","op":"job_01MBAF0D3DWBE1WS7JE8K949N9_t6","ts":"2027-01-02T05:49:33.884816100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) delete the placeholder loop line block (alr","op":"1 tool(s)","ts":"2027-01-02T05:49:51.474915300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) remove the placeholder loop (lines with Hoo","op":"1 tool(s)","ts":"2027-01-02T05:50:07.841230300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) placeholder loop","op":"1 tool(s)","ts":"2027-01-02T05:50:20.524270+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) placeholder loop","op":"1 tool(s)","ts":"2027-01-02T05:50:34.115487600+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src_d3d11\\uav_","op":"1 tool(s)","ts":"2027-01-02T05:50:41.333778400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:52:49.113881400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:54:49.841570400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBAFDQ9EE6GN3XAHPPEPAA77_t3","op":"job_01MBAFDQ9EE6GN3XAHPPEPAA77_t3","ts":"2027-01-02T05:55:05.719888+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T05:56:42.576253700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T05:58:14.063794900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · ID3D11Resource::GetDesc is vtable slot 8 (IUnk","op":"1 tool(s)","ts":"2027-01-02T05:58:38.947323700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src…","op":"1 tool(s)","ts":"2027-01-02T05:58:46.982295700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T13:13:51.218361400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T13:14:07.357283200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T13:15:44.438158800+00:00"}
+{"category":"worker_requests","detail":"Ran '=== LOCALAPPDATA proxy log (full run log) ==='\nGet-Item \"$env:LOCAL","op":"1 tool(s)","ts":"2027-01-02T13:15:59.986473900+00:00"}
+{"category":"worker_requests","detail":"Searched \"void Log(\" in src_d3d11/proxy_d3d11.cpp | Searched \"d3d11_proxy-crash.log\" in src_d3d11/proxy_d3d11.cpp | Searched \"proxy-.*log\" in src_d3d11/proxy_d3d11.cpp | Searched \"CreateFileW\" in src_d3d11/proxy_d3d11.cpp","op":"4 tool(s)","ts":"2027-01-02T13:16:11.153732500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T13:16:43.529975400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T13:16:52.589995700+00:00"}
+{"category":"worker_requests","detail":"Ran $root='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Sil","op":"1 tool(s)","ts":"2027-01-02T13:17:48.717351100+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src_d3d11\\d3d11.def' |","op":"1 tool(s)","ts":"2027-01-02T13:18:04.030768800+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem c:\\Users\\SnyX\\Downloads\\dllproxy\\samples | Select Name","op":"1 tool(s)","ts":"2027-01-02T13:21:31.083548700+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t2","op":"job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t2","ts":"2027-01-02T13:22:05.198342+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t3","op":"job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t3","ts":"2027-01-02T13:22:12.640643900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t4","op":"job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t4","ts":"2027-01-02T13:22:18.161869600+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\CMakeLists.txt","op":"1 tool(s)","ts":"2027-01-02T13:22:26.048868200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t6","op":"job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t6","ts":"2027-01-02T13:22:29.547656600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t7","op":"job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t7","ts":"2027-01-02T13:22:33.691297300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:24:14.189739100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:24:30.735861800+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\.github\\workflows\\buil","op":"1 tool(s)","ts":"2027-01-02T13:24:38.728270200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t11","op":"job_01MBB8ZPWPCQXC7PK9HZE5MAA0_t11","ts":"2027-01-02T13:24:42.842368900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:26:18.854204300+00:00"}
+{"category":"worker_requests","detail":"Ran $test = \"$env:USERPROFILE\\Desktop\\dllproxy-test\"\nRemove-Item \"$test\\","op":"1 tool(s)","ts":"2027-01-02T13:26:29.814720+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T13:28:40.261184900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBB9CKAWT75T6QACZ7Y5KTQZ_t2","op":"job_01MBB9CKAWT75T6QACZ7Y5KTQZ_t2","ts":"2027-01-02T13:29:50.614013400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:31:06.630377800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\sam…","op":"1 tool(s)","ts":"2027-01-02T13:31:27.343438400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · strip the stray quotes left by the previous re","op":"1 tool(s)","ts":"2027-01-02T13:31:40.341261400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:33:19.024444200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) OPTIONS: use OutputMergerLogicOp (real fiel","op":"1 tool(s)","ts":"2027-01-02T13:33:32.743252200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\sam…","op":"1 tool(s)","ts":"2027-01-02T13:33:41.146566300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:35:16.851946200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · D3D10_X_HW field: drop the field print entirel","op":"1 tool(s)","ts":"2027-01-02T13:35:30.129933800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) remove any stray apostrophes that are NOT i","op":"1 tool(s)","ts":"2027-01-02T13:35:41.224680+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:37:22.555493+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · fix swapchain: pass a real desc, guard null sc","op":"1 tool(s)","ts":"2027-01-02T13:37:51.650524500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:39:27.119105900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) remove the invalid counter combo (no such m","op":"1 tool(s)","ts":"2027-01-02T13:39:37.165873400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:40:55.427918300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\sam…","op":"1 tool(s)","ts":"2027-01-02T13:41:07.257190600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:42:25.821344600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:44:10.199668700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\sam…","op":"1 tool(s)","ts":"2027-01-02T13:44:24.858240200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · insert factory line if missing","op":"1 tool(s)","ts":"2027-01-02T13:44:36.816342500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:46:17.051783900+00:00"}
+{"category":"worker_requests","detail":"Ran cd c:\\Users\\SnyX\\Downloads\\dllproxy; git log --oneline -5 | Out-Stri","op":"1 tool(s)","ts":"2027-01-02T13:47:16.720266600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · ID3D12Device vtable: slot 20 = CheckFeatureSup","op":"1 tool(s)","ts":"2027-01-02T13:48:21.612634700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBAEFEK8QTKXRF2WQHG0JZC_t4","op":"job_01MBBAEFEK8QTKXRF2WQHG0JZC_t4","ts":"2027-01-02T13:48:32.885150700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:49:36.128565200+00:00"}
+{"category":"worker_requests","detail":"Ran [Environment]::OSVersion.Version; (Get-ItemProperty 'HKLM:\\SOFTWARE\\","op":"1 tool(s)","ts":"2027-01-02T13:49:50.137923+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · QI via the real COM marshaller for exactness","op":"1 tool(s)","ts":"2027-01-02T13:50:18.622517600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · redo: pointer math error above; simpler: write","op":"1 tool(s)","ts":"2027-01-02T13:50:39.809731500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $cs = @\"","op":"1 tool(s)","ts":"2027-01-02T13:50:51.850955+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · IDXGIFactory: EnumAdapters is slot 7 (after IU","op":"1 tool(s)","ts":"2027-01-02T13:51:12.572976300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) create D3D11 device first (like the probe e","op":"1 tool(s)","ts":"2027-01-02T13:51:33.100907200+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem \"$env:USERPROFILE\\Desktop\\dllproxy-test\" -Recurse | Se","op":"1 tool(s)","ts":"2027-01-02T13:51:43.507362200+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem 'C:\\Program Files (x86)\\Windows Kits\\10\\Include' -Recu","op":"1 tool(s)","ts":"2027-01-02T13:52:30.546439600+00:00"}
+{"category":"worker_requests","detail":"Fetched https://raw.githubusercontent.com/microsoft/DirectX-","op":"1 tool(s)","ts":"2027-01-02T13:52:36.780938400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:54:05.653290+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBAEFEK8QTKXRF2WQHG0JZC_t16","op":"job_01MBBAEFEK8QTKXRF2WQHG0JZC_t16","ts":"2027-01-02T13:54:30.904427900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBAEFEK8QTKXRF2WQHG0JZC_t17","op":"job_01MBBAEFEK8QTKXRF2WQHG0JZC_t17","ts":"2027-01-02T13:55:37.481360200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:56:56.286712700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) Cmd: add pso/rootsig fields","op":"1 tool(s)","ts":"2027-01-02T13:57:15.699037800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:58:34.006672700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T13:59:04.324252900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) Draw -> DrawInstanced with real signature","op":"1 tool(s)","ts":"2027-01-02T13:59:21.774851400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src…","op":"1 tool(s)","ts":"2027-01-02T13:59:34.461087800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · strip a leading apostrophe from any line (repl","op":"1 tool(s)","ts":"2027-01-02T13:59:42.338408400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · remove trailing apostrophe on lines that end w","op":"1 tool(s)","ts":"2027-01-02T13:59:50.368957800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:01:23.180859800+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\wrapper_d3d12on11.","op":"1 tool(s)","ts":"2027-01-02T14:01:32.978477+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:03:25.561330+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · replace smart quotes with straight ones","op":"1 tool(s)","ts":"2027-01-02T14:03:35.077168900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · strip stray straight-quote artifacts at line b","op":"1 tool(s)","ts":"2027-01-02T14:03:53.362598100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · fix the two specific corruption points found: ","op":"1 tool(s)","ts":"2027-01-02T14:04:04.467961400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:05:34.778419100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:06:10.568735900+00:00"}
+{"category":"worker_requests","detail":"Ran cd c:\\Users\\SnyX\\Downloads\\dllproxy\nGet-ChildItem src,src_d3d11,samp","op":"1 tool(s)","ts":"2027-01-02T14:07:29.720939500+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\src_d3d11\\uav_","op":"1 tool(s)","ts":"2027-01-02T14:08:06.272569400+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBBKVWTW2FPTHZYPRM27A09_t5","op":"job_01MBBBKVWTW2FPTHZYPRM27A09_t5","ts":"2027-01-02T14:09:01.853065200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBBKVWTW2FPTHZYPRM27A09_t6","op":"job_01MBBBKVWTW2FPTHZYPRM27A09_t6","ts":"2027-01-02T14:09:32.228140700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=5 patched=0 deleted=2 renamed=0 backup_id=job_01MBBBKVWTW2FPTHZYPRM27A09_t8","op":"job_01MBBBKVWTW2FPTHZYPRM27A09_t8","ts":"2027-01-02T14:09:47.252555800+00:00"}
+{"category":"worker_requests","detail":"Ran cd c:\\Users\\SnyX\\Downloads\\dllproxy\n'=== remaining refs ==='\nSelect-","op":"1 tool(s)","ts":"2027-01-02T14:09:58.536642700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:11:21.018708600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=10 patched=0 deleted=0 renamed=0 backup_id=job_01MBBBKVWTW2FPTHZYPRM27A09_t11","op":"job_01MBBBKVWTW2FPTHZYPRM27A09_t11","ts":"2027-01-02T14:11:32.168571400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:13:10.443872900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBBKVWTW2FPTHZYPRM27A09_t13","op":"job_01MBBBKVWTW2FPTHZYPRM27A09_t13","ts":"2027-01-02T14:13:18.150604100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:14:47.524204600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:16:43.455184700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T14:23:15.293303600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T14:23:36.096203400+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\samples\\dx12_p","op":"1 tool(s)","ts":"2027-01-02T14:23:53.721930300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · 1) Extend ProbeD3D12Battery to test all FLs 11","op":"1 tool(s)","ts":"2027-01-02T14:24:11.298642600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\samples\\dx12_probe.cpp","op":"1 tool(s)","ts":"2027-01-02T14:24:20.823286900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\sam…","op":"1 tool(s)","ts":"2027-01-02T14:24:34.226984400+00:00"}
+{"category":"worker_requests","detail":"Ran '=== exact bytes of the target block ==='\n$raw = Get-Content 'c:\\Use","op":"1 tool(s)","ts":"2027-01-02T14:25:34.623439+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBCGQQXARGR1363KM2J3A68_t9","op":"job_01MBBCGQQXARGR1363KM2J3A68_t9","ts":"2027-01-02T14:25:43.579738300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:26:48.405000400+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:USERPROFILE\\Desktop\\dllproxy-test\\dx12_probe.log\" ","op":"1 tool(s)","ts":"2027-01-02T14:26:57.317510800+00:00"}
+{"category":"worker_requests","detail":"Ran '=== Vulkan runtime + ICDs on this machine ==='\nTest-Path C:\\Windows","op":"1 tool(s)","ts":"2027-01-02T14:31:20.323153500+00:00"}
+{"category":"worker_requests","detail":"Ran '=== HasVK ICD (Intel Haswell/Broadwell Vulkan on WDDM!) details ===","op":"1 tool(s)","ts":"2027-01-02T14:31:33.254978600+00:00"}
+{"category":"worker_requests","detail":"Ran '=== game engine: does it ship a Vulkan RHI? ==='\n$g='C:\\Program Fil","op":"1 tool(s)","ts":"2027-01-02T14:32:13.499910300+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T14:32:28.898848+00:00"}
+{"category":"worker_requests","detail":"Ran $root='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Sil","op":"1 tool(s)","ts":"2027-01-02T14:32:37.872727+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:33:16.004410+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBCZCQZ98A6WVJ1EPKDNPCQ_t7","op":"job_01MBBCZCQZ98A6WVJ1EPKDNPCQ_t7","ts":"2027-01-02T14:33:27.751336200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:33:46.051410800+00:00"}
+{"category":"worker_requests","detail":"Ran $root='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Sil","op":"1 tool(s)","ts":"2027-01-02T14:36:07.246483100+00:00"}
+{"category":"worker_requests","detail":"Ran $root='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Sil","op":"1 tool(s)","ts":"2027-01-02T14:37:02.206007600+00:00"}
+{"category":"worker_requests","detail":"Ran '=== check engine actually has Vulkan device creation: search exe fo","op":"1 tool(s)","ts":"2027-01-02T14:37:34.449634900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:38:15.248757400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:38:25.004402900+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem 'C:\\Users\\SnyX\\AppData\\Local\\SilverPalace' -Recurse -F","op":"1 tool(s)","ts":"2027-01-02T14:38:36.242137100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:39:30.788627800+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBD81VQ19CD6XZ20PHZ0CD8_t9","op":"job_01MBBD81VQ19CD6XZ20PHZ0CD8_t9","ts":"2027-01-02T14:39:37.233786200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:40:19.433745100+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem c:\\Users\\SnyX\\Downloads\\dllproxy\\samples | Select Name","op":"1 tool(s)","ts":"2027-01-02T14:42:25.703909700+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBDKVS33N0K6G0QQYA7Z55D_t2","op":"job_01MBBDKVS33N0K6G0QQYA7Z55D_t2","ts":"2027-01-02T14:43:02.460614200+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path c:\\Users\\SnyX\\Downloads\\dllproxy\\CMakeLists.txt ","op":"1 tool(s)","ts":"2027-01-02T14:43:11.627178700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBBDKVS33N0K6G0QQYA7Z55D_t4","op":"job_01MBBDKVS33N0K6G0QQYA7Z55D_t4","ts":"2027-01-02T14:43:22.200877400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:44:47.055012900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · leave it running for the user to see; print CP","op":"1 tool(s)","ts":"2027-01-02T14:45:03.929160200+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem \"$env:USERPROFILE\\Desktop\\dllproxy-test\" | Select Name","op":"1 tool(s)","ts":"2027-01-02T14:45:14.203216900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $test = \"$env:USERPROFILE\\Desktop\\dllproxy…","op":"1 tool(s)","ts":"2027-01-02T14:47:39.578052100+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:USERPROFILE\\Desktop\\dllproxy-test\\dx11_sampler_dxg","op":"1 tool(s)","ts":"2027-01-02T14:47:56.198068900+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem \"$env:USERPROFILE\\Desktop\\dllproxy-test\" -Filter '*.lo","op":"1 tool(s)","ts":"2027-01-02T14:48:06.281546100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · VkInstanceCreateInfo: sType=1(VK_STRUCTURE_TYP","op":"1 tool(s)","ts":"2027-01-02T14:48:17.321517900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · for each device: create a logical device with ","op":"1 tool(s)","ts":"2027-01-02T14:48:31.474065300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · VkInstanceCreateInfo: sType=1, then 6 pointers","op":"1 tool(s)","ts":"2027-01-02T14:48:56.541213500+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBDWYF4APNG3FE2QWHND5HK_t7","op":"job_01MBBDWYF4APNG3FE2QWHND5HK_t7","ts":"2027-01-02T14:49:07.820170+00:00"}
+{"category":"worker_requests","detail":"Ran '=== find a C++ compiler locally? ==='\nGet-Command cl,g++,clang,c++ ","op":"1 tool(s)","ts":"2027-01-02T14:49:18.150362400+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem 'C:\\VulkanSDK\\1.4.370.0' | Select Name; Get-ChildItem ","op":"1 tool(s)","ts":"2027-01-02T14:49:29.000292300+00:00"}
+{"category":"worker_requests","detail":"Ran '=== vulkaninfoSDK: HasVK device details ==='\n& 'C:\\VulkanSDK\\1.4.37","op":"1 tool(s)","ts":"2027-01-02T14:49:48.564345100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · disable DXVK HUD off; run with a window He can","op":"1 tool(s)","ts":"2027-01-02T14:50:13.103715200+00:00"}
+{"category":"worker_requests","detail":"Ran $test = \"$env:USERPROFILE\\Desktop\\dllproxy-test\"\n'=== dxgi log now (","op":"1 tool(s)","ts":"2027-01-02T14:50:21.674173500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T14:50:51.921299900+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBDWYF4APNG3FE2QWHND5HK_t14","op":"job_01MBBDWYF4APNG3FE2QWHND5HK_t14","ts":"2027-01-02T14:50:58.223504900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:51:31.027935100+00:00"}
+{"category":"worker_requests","detail":"Ran $test = \"$env:USERPROFILE\\Desktop\\dllproxy-test\"\nGet-ChildItem $test","op":"1 tool(s)","ts":"2027-01-02T14:51:42.267401600+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBDWYF4APNG3FE2QWHND5HK_t17","op":"job_01MBBDWYF4APNG3FE2QWHND5HK_t17","ts":"2027-01-02T14:51:50.292022200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:52:47.768591900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T14:55:18.295029900+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBEB9QW5Y8GFXVNX1Y3C0T2_t2","op":"job_01MBBEB9QW5Y8GFXVNX1Y3C0T2_t2","ts":"2027-01-02T14:56:00.591641400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:56:27.360416900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T14:59:06.302387+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T14:59:21.130227200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · remove DXVK dlls from the test dir so spin_cub","op":"1 tool(s)","ts":"2027-01-02T14:59:52.481736400+00:00"}
+{"category":"worker_requests","detail":"Ran $test='C:\\Users\\SnyX\\Desktop\\dllproxy-test'\nGet-Content \"$test\\d3d12","op":"1 tool(s)","ts":"2027-01-02T15:00:04.563183+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\samples\\spin_c","op":"1 tool(s)","ts":"2027-01-02T15:00:18.095574900+00:00"}
+{"category":"worker_requests","detail":"Ran $test='C:\\Users\\SnyX\\Desktop\\dllproxy-test'\n'=== spin cube own log? ","op":"1 tool(s)","ts":"2027-01-02T15:00:32.822484200+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem 'C:\\Users\\SnyX\\AppData\\Local\\SilverPalace' -Recurse -F","op":"1 tool(s)","ts":"2027-01-02T15:01:06.320916300+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'C:\\Users\\SnyX\\AppData\\Local\\SilverPalace\\Saved\\Logs\\Mon","op":"1 tool(s)","ts":"2027-01-02T15:01:17.858940700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T15:01:55.107470600+00:00"}
+{"category":"worker_requests","detail":"Ran & C:\\Windows\\System32\\vulkaninfo.exe 2>&1 | Select-String -Pattern '","op":"1 tool(s)","ts":"2027-01-02T15:04:08.658711800+00:00"}
+{"category":"worker_requests","detail":"Ran & C:\\Windows\\System32\\vulkaninfo.exe 2>&1 | Select-String -Pattern '","op":"1 tool(s)","ts":"2027-01-02T15:04:27.745624100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:05:17.046604300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · run the sampler with dxvk1103 first in DLL sea","op":"1 tool(s)","ts":"2027-01-02T15:05:42.506528900+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBF2SZ0KWKYVJGWYW3GCW6B_t2","op":"job_01MBBF2SZ0KWKYVJGWYW3GCW6B_t2","ts":"2027-01-02T15:09:10.129938700+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · clean the malformed Step2 macro block","op":"1 tool(s)","ts":"2027-01-02T15:09:25.340874600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBBF2SZ0KWKYVJGWYW3GCW6B_t4","op":"job_01MBBF2SZ0KWKYVJGWYW3GCW6B_t4","ts":"2027-01-02T15:09:31.148812+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:11:22.524583900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · strip leading apostrophes (patch artifact) on ","op":"1 tool(s)","ts":"2027-01-02T15:11:41.855765+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:13:32.602553900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · the stress test needs the proxy dlls next to i","op":"1 tool(s)","ts":"2027-01-02T15:14:16.797458800+00:00"}
+{"category":"worker_requests","detail":"Ran '=== DXGI_ERROR_DEVICE_REMOVED on WARP? check device removed reason ","op":"1 tool(s)","ts":"2027-01-02T15:14:30.675636100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · device-removed resilience: catch 0x887A0005 (D","op":"1 tool(s)","ts":"2027-01-02T15:14:45.573769700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBF2SZ0KWKYVJGWYW3GCW6B_t12","op":"job_01MBBF2SZ0KWKYVJGWYW3GCW6B_t12","ts":"2027-01-02T15:14:51.261536100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:17:12.469033600+00:00"}
+{"category":"worker_requests","detail":"Ran '=== WHY does WARP remove the device on a simple fullscreen quad? ch","op":"1 tool(s)","ts":"2027-01-02T15:17:54.956192500+00:00"}
+{"category":"worker_requests","detail":"Ran $test = \"$env:USERPROFILE\\Desktop\\dllproxy-test\"\n# restore the proxy","op":"1 tool(s)","ts":"2027-01-02T15:18:44.852078400+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBFVG483PNG41BM7915R5GX_t2","op":"job_01MBBFVG483PNG41BM7915R5GX_t2","ts":"2027-01-02T15:22:30.315857800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T15:23:38.749917700+00:00"}
+{"category":"worker_requests","detail":"Ran '=== TDR registry (WARP timeout limits) ==='\nGet-ItemProperty 'HKLM:","op":"1 tool(s)","ts":"2027-01-02T15:25:50.789394600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=4 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t2","op":"job_01MBBG33976K3Q5AMTM5BX494T_t2","ts":"2027-01-02T15:26:19.148579400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:27:50.439933500+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'c:\\Users\\SnyX\\Downloads\\dllproxy\\samples\\spin_c","op":"1 tool(s)","ts":"2027-01-02T15:28:15.697365100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t5","op":"job_01MBBG33976K3Q5AMTM5BX494T_t5","ts":"2027-01-02T15:28:31.980408600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:31:15.579637+00:00"}
+{"category":"worker_requests","detail":"Ran '=== spin_cube: swapchain + present + root sig details ==='\nGet-Cont","op":"1 tool(s)","ts":"2027-01-02T15:31:28.151+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t8","op":"job_01MBBG33976K3Q5AMTM5BX494T_t8","ts":"2027-01-02T15:31:42.192178300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:33:48.558894700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t10","op":"job_01MBBG33976K3Q5AMTM5BX494T_t10","ts":"2027-01-02T15:34:00.282073900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:36:03.595797900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t12","op":"job_01MBBG33976K3Q5AMTM5BX494T_t12","ts":"2027-01-02T15:36:27.908145500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:38:28.499711600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\samples\\spin_cube.cpp'","op":"1 tool(s)","ts":"2027-01-02T15:38:48.465391600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t15","op":"job_01MBBG33976K3Q5AMTM5BX494T_t15","ts":"2027-01-02T15:39:18.729516800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:41:11.259983500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · move proxy dlls aside so system32 d3d12 is use","op":"1 tool(s)","ts":"2027-01-02T15:42:03.328725900+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\samples\\spin_cube.cpp'","op":"1 tool(s)","ts":"2027-01-02T15:42:15.146941200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t19","op":"job_01MBBG33976K3Q5AMTM5BX494T_t19","ts":"2027-01-02T15:42:44.047728+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:44:51.774041600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $test = \"$env:USERPROFILE\\Desktop\\dllproxy…","op":"1 tool(s)","ts":"2027-01-02T15:45:27.384496900+00:00"}
+{"category":"worker_requests","detail":"Ran Get-ChildItem \"$env:USERPROFILE\\Desktop\\dllproxy-test\" -Filter '*.lo","op":"1 tool(s)","ts":"2027-01-02T15:45:38.115931400+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:USERPROFILE\\Desktop\\dllproxy-test\\d3d12_spin_cube.","op":"1 tool(s)","ts":"2027-01-02T15:45:47.451445100+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'c:\\Users\\SnyX\\Downloads\\dllproxy\\samples\\spin_cube.cpp'","op":"1 tool(s)","ts":"2027-01-02T15:46:17.154499200+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t25","op":"job_01MBBG33976K3Q5AMTM5BX494T_t25","ts":"2027-01-02T15:46:38.920079300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:47:56.716065900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBG33976K3Q5AMTM5BX494T_t27","op":"job_01MBBG33976K3Q5AMTM5BX494T_t27","ts":"2027-01-02T15:48:04.083390400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:50:11.183421+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $test = \"$env:USERPROFILE\\Desktop\\dllproxy…","op":"1 tool(s)","ts":"2027-01-02T15:50:50.093403400+00:00"}
+{"category":"worker_requests","detail":"Ran Start-Sleep -Seconds 5; Get-Content \"$env:USERPROFILE\\Desktop\\dllpro","op":"1 tool(s)","ts":"2027-01-02T15:51:14.734189900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · heavy stage, 640x480","op":"1 tool(s)","ts":"2027-01-02T15:52:32.527027600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · leave the heavy version running so He can watc","op":"1 tool(s)","ts":"2027-01-02T15:53:19.864155700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBBHVCD6718HN9C2TG2QF7JC_t4","op":"job_01MBBHVCD6718HN9C2TG2QF7JC_t4","ts":"2027-01-02T15:58:06.700529700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBHVCD6718HN9C2TG2QF7JC_t5","op":"job_01MBBHVCD6718HN9C2TG2QF7JC_t5","ts":"2027-01-02T15:58:21.126770600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T15:59:29.863384+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $p = 'c:\\Users\\SnyX\\Downloads\\dllproxy\\sam…","op":"1 tool(s)","ts":"2027-01-02T15:59:41.919358400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · remove the stale duplicate clear line","op":"1 tool(s)","ts":"2027-01-02T15:59:50.832121400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:01:34.345820600+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBJ81DG4EXAJP48N64Z40D7_t1","op":"job_01MBBJ81DG4EXAJP48N64Z40D7_t1","ts":"2027-01-02T16:03:42.613455800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:05:18.258244300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · heavy stage: Mandelbulb raymarch 800x600","op":"1 tool(s)","ts":"2027-01-02T16:08:25.573864900+00:00"}
+{"category":"worker_requests","detail":"Captured screenshot (dx12_stress)","op":"1 tool(s)","ts":"2027-01-02T16:08:47.488959100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $test = \"$env:USERPROFILE\\Desktop\\dllproxy…","op":"1 tool(s)","ts":"2027-01-02T16:09:54.414511500+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBJKX4YK8VQM4QJ1ETA1S24_t2","op":"job_01MBBJKX4YK8VQM4QJ1ETA1S24_t2","ts":"2027-01-02T16:10:23.519312100+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBJVWV97JX03Y1NG432QT6J_t1","op":"job_01MBBJVWV97JX03Y1NG432QT6J_t1","ts":"2027-01-02T16:14:46.834713500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBBJVWV97JX03Y1NG432QT6J_t2","op":"job_01MBBJVWV97JX03Y1NG432QT6J_t2","ts":"2027-01-02T16:14:57.142317600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:16:27.354329400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · sweep runs 6 configs x up to 3s each + device-","op":"1 tool(s)","ts":"2027-01-02T16:17:10.888730700+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBJVWV97JX03Y1NG432QT6J_t5","op":"job_01MBBJVWV97JX03Y1NG432QT6J_t5","ts":"2027-01-02T16:17:38.047947800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T16:18:01.889426100+00:00"}
+{"category":"worker_requests","detail":"Searched \"ForceWARP\" in src/dllmain.cpp | Searched \"ResolveWarpAdapter\" in src/dllmain.cpp | Searched \"Proxy_D3D12CreateDevice\" in src/dllmain.cpp","op":"3 tool(s)","ts":"2027-01-02T16:21:02.496957800+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:21:06.825431900+00:00"}
+{"category":"worker_requests","detail":"Fetched https://github.com/search?q=SetVideoMemoryReservatio","op":"1 tool(s)","ts":"2027-01-02T16:21:55.168810400+00:00"}
+{"category":"worker_requests","detail":"Fetched https://grep.app/search?q=SetVideoMemoryReservation","op":"1 tool(s)","ts":"2027-01-02T16:22:13.229541800+00:00"}
+{"category":"worker_requests","detail":"Fetched https://grep.app/api/search?q=SetVideoMemoryReservat","op":"1 tool(s)","ts":"2027-01-02T16:22:32.018267700+00:00"}
+{"category":"worker_requests","detail":"Fetched https://grep.app/api/search?q=GTotalGraphicsMemory","op":"1 tool(s)","ts":"2027-01-02T16:22:36.963351500+00:00"}
+{"category":"worker_requests","detail":"Fetched https://www.bing.com/search?q=%22GTotalGraphicsMemor","op":"1 tool(s)","ts":"2027-01-02T16:22:45.218174+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:23:09.288988800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · search exe for memory-related CVar strings (UT","op":"1 tool(s)","ts":"2027-01-02T16:23:22.277844800+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g='C:\\Program Files\\SilverPalaceLauncherG…","op":"1 tool(s)","ts":"2027-01-02T16:23:49.582436+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g='C:\\Program Files\\SilverPalaceLauncherG…","op":"1 tool(s)","ts":"2027-01-02T16:24:54.414944200+00:00"}
+{"category":"worker_requests","detail":"Fetched https://sourcegraph.com/search/stream?q=context:glob","op":"1 tool(s)","ts":"2027-01-02T16:25:21.357176200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · ALL-IN-ONE: hook SetVideoMemoryReservation in ","op":"1 tool(s)","ts":"2027-01-02T16:25:35.610303400+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\dllmain.cpp | Selec","op":"1 tool(s)","ts":"2027-01-02T16:25:45.555394800+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\device_hook.cpp | S","op":"1 tool(s)","ts":"2027-01-02T16:26:03.376781900+00:00"}
+{"category":"worker_requests","detail":"Ran '=== locate InstallDeviceHook vtable patch section ==='\nSelect-Strin","op":"1 tool(s)","ts":"2027-01-02T16:26:17.419571200+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\device_hook.cpp | S","op":"1 tool(s)","ts":"2027-01-02T16:26:29.823533500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t17","op":"job_01MBBK7DN7R1HMEP12B62JK58Y_t17","ts":"2027-01-02T16:26:47.539451900+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t18","op":"job_01MBBK7DN7R1HMEP12B62JK58Y_t18","ts":"2027-01-02T16:26:56.211679+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:28:42.718548+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t20","op":"job_01MBBK7DN7R1HMEP12B62JK58Y_t20","ts":"2027-01-02T16:28:52.165227100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:30:30.540222400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:30:46.758002+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=2 patched=0 deleted=0 renamed=0 backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t24","op":"job_01MBBK7DN7R1HMEP12B62JK58Y_t24","ts":"2027-01-02T16:31:03.021323400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:32:38.342561300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t26","op":"job_01MBBK7DN7R1HMEP12B62JK58Y_t26","ts":"2027-01-02T16:32:46.614403400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:34:33.129368800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBK7DN7R1HMEP12B62JK58Y_t28","op":"job_01MBBK7DN7R1HMEP12B62JK58Y_t28","ts":"2027-01-02T16:34:40.216706100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:37:50.160092600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:40:14.836353700+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBMB9D1VWDY9KPNCFC5QSB3_t2","op":"job_01MBBMB9D1VWDY9KPNCFC5QSB3_t2","ts":"2027-01-02T16:40:49.982786100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:43:50.658549100+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:45:17.871560600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:45:32.457922400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:45:58.439400900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:52:08.416211400+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path 'C:\\Users\\SnyX\\AppData\\Local\\SilverPalace\\Saved\\","op":"1 tool(s)","ts":"2027-01-02T16:52:34.626503200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · Read monitor log fully","op":"1 tool(s)","ts":"2027-01-02T16:53:05.985636300+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:53:31.585341500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T16:57:10.952428+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBNA95DMD047SW8VYH8D6HH_t2","op":"job_01MBBNA95DMD047SW8VYH8D6HH_t2","ts":"2027-01-02T16:57:48.304487400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · add ace_babysitter to CMake + build.yml","op":"1 tool(s)","ts":"2027-01-02T16:58:00.573850900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T16:59:24.777905500+00:00"}
+{"category":"worker_requests","detail":"Ran $test=\"$env:USERPROFILE\\Desktop\\dllproxy-test\"\n'=== babysitter log =","op":"1 tool(s)","ts":"2027-01-02T17:02:17.719672+00:00"}
+{"category":"worker_requests","detail":"Ran $root='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Sil","op":"1 tool(s)","ts":"2027-01-02T17:03:28.546602800+00:00"}
+{"category":"worker_requests","detail":"Ran $root='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Sil","op":"1 tool(s)","ts":"2027-01-02T17:03:41.520470600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · check for DxcCreateInstance string in exe (is ","op":"1 tool(s)","ts":"2027-01-02T17:04:20.473915+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T17:09:55.113873700+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content \"$env:TEMP\\fixfl12.result\" -ErrorAction SilentlyContinue","op":"1 tool(s)","ts":"2027-01-02T17:10:32.912735200+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T17:12:00.072812400+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T17:13:31.004283+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T17:16:38.247060600+00:00"}
+{"category":"worker_requests","detail":"Ran Select-String -Path c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\device_hook","op":"1 tool(s)","ts":"2027-01-02T17:17:00.986268400+00:00"}
+{"category":"worker_requests","detail":"Ran '=== the actual hook body that answers feature queries ==='\nGet-Cont","op":"1 tool(s)","ts":"2027-01-02T17:17:31.130534600+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content c:\\Users\\SnyX\\Downloads\\dllproxy\\src\\device_hook.cpp | S","op":"1 tool(s)","ts":"2027-01-02T17:17:43.937039800+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Pala","op":"1 tool(s)","ts":"2027-01-02T17:18:02.975757600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g = 'C:\\Program Files\\SilverPalaceLaunche…","op":"1 tool(s)","ts":"2027-01-02T17:18:46.635213700+00:00"}
+{"category":"worker_requests","detail":"Ran Get-Content 'C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Pala","op":"1 tool(s)","ts":"2027-01-02T17:18:59.147263500+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T17:20:26.614908900+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T17:20:42.865838100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · $g='C:\\Program Files\\SilverPalaceLauncherG…","op":"1 tool(s)","ts":"2027-01-02T17:21:13.159287800+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBPMYG7ANAV1ZMTNNR240RQ_t4","op":"job_01MBBPMYG7ANAV1ZMTNNR240RQ_t4","ts":"2027-01-02T17:21:44.465650500+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T17:22:20.691544900+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · workspace inspection","op":"1 tool(s)","ts":"2027-01-02T17:25:21.918705900+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBPXQ45MA12MX5TH6XCAY6D_t2","op":"job_01MBBPXQ45MA12MX5TH6XCAY6D_t2","ts":"2027-01-02T17:26:17.461616800+00:00"}
+{"category":"worker_requests","detail":"Ran Remove-Item c:\\Users\\SnyX\\Downloads\\dllproxy\\src_d3d11\\device_wrappe","op":"1 tool(s)","ts":"2027-01-02T17:26:58.517845400+00:00"}
+{"category":"worker_requests","detail":"Ran cd c:\\Users\\SnyX\\Downloads\\dllproxy\n'=== uav_hook.cpp functions that","op":"1 tool(s)","ts":"2027-01-02T17:28:54.532088300+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBQ42BHKR30KX1WFVB16ASQ_t2","op":"job_01MBBQ42BHKR30KX1WFVB16ASQ_t2","ts":"2027-01-02T17:29:48.418575900+00:00"}
+{"category":"worker_requests","detail":"Ran '=== create the header ==='\nTest-Path c:\\Users\\SnyX\\Downloads\\dllpro","op":"1 tool(s)","ts":"2027-01-02T17:29:59.578272400+00:00"}
+{"category":"crud_apply","detail":"created=1 updated=0 patched=0 deleted=0 renamed=0 backup_id=job_01MBBQ42BHKR30KX1WFVB16ASQ_t4","op":"job_01MBBQ42BHKR30KX1WFVB16ASQ_t4","ts":"2027-01-02T17:30:20.389118100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=4 patched=0 deleted=0 renamed=0 backup_id=job_01MBBQ42BHKR30KX1WFVB16ASQ_t5","op":"job_01MBBQ42BHKR30KX1WFVB16ASQ_t5","ts":"2027-01-02T17:30:35.326897400+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T17:32:44.126487300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBQ42BHKR30KX1WFVB16ASQ_t7","op":"job_01MBBQ42BHKR30KX1WFVB16ASQ_t7","ts":"2027-01-02T17:33:22.252332200+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T17:35:13.544793600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T17:35:40.212213+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T17:35:55.604259500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBQ42BHKR30KX1WFVB16ASQ_t11","op":"job_01MBBQ42BHKR30KX1WFVB16ASQ_t11","ts":"2027-01-02T17:36:06.602223100+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T17:37:50.092536500+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBQ42BHKR30KX1WFVB16ASQ_t13","op":"job_01MBBQ42BHKR30KX1WFVB16ASQ_t13","ts":"2027-01-02T17:38:00.752676300+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T17:39:43.357469600+00:00"}
+{"category":"worker_requests","detail":"Ran powershell · HTTP smoke probes","op":"1 tool(s)","ts":"2027-01-02T17:40:42.806428700+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T17:44:29.127807600+00:00"}
+{"category":"worker_requests","detail":"Ran $g='C:\\Program Files\\SilverPalaceLauncherGlobal\\Silver Palace\\Silver","op":"1 tool(s)","ts":"2027-01-02T17:45:28.822100900+00:00"}
+{"category":"worker_requests","detail":"Searched \"CrashRecorder\" in . | Searched \"Crash recorder\" in . | Searched \"VEH\" in . | Searched \"AddVectoredExceptionHandler\" in . | Searched \"LogLevel\" in .","op":"5 tool(s)","ts":"2027-01-02T17:45:40.058105700+00:00"}
+{"category":"worker_requests","detail":"Searched \"AddVectored\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"LOGLEVEL\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"crash recorder\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"g_log\" in c:\\Users\\SnyX\\Downloads\\dllproxy","op":"4 tool(s)","ts":"2027-01-02T17:45:44.907977900+00:00"}
+{"category":"worker_requests","detail":"Searched \"InstallCrashRecorder\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"CrashRecorder(\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"InitCrash\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"g_handler\" in c:\\Users\\SnyX\\Downloads\\dllproxy","op":"4 tool(s)","ts":"2027-01-02T17:45:48.315668+00:00"}
+{"category":"worker_requests","detail":"Searched \"void Log(\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"OpenLog\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"g_logFile\" in c:\\Users\\SnyX\\Downloads\\dllproxy","op":"3 tool(s)","ts":"2027-01-02T17:45:53.352474+00:00"}
+{"category":"worker_requests","detail":"Searched \"Cfg()\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"EnsureLoaded\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"GetInt\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"getInt(\" in c:\\Users\\SnyX\\Downloads\\dllproxy","op":"4 tool(s)","ts":"2027-01-02T17:46:07.122516300+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBR111AY7H53AEBG7PQVAQ8_t11","op":"job_01MBBR111AY7H53AEBG7PQVAQ8_t11","ts":"2027-01-02T17:46:23.210561800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBR111AY7H53AEBG7PQVAQ8_t12","op":"job_01MBBR111AY7H53AEBG7PQVAQ8_t12","ts":"2027-01-02T17:46:26.176153100+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBR111AY7H53AEBG7PQVAQ8_t13","op":"job_01MBBR111AY7H53AEBG7PQVAQ8_t13","ts":"2027-01-02T17:46:29.547582800+00:00"}
+{"category":"crud_apply","detail":"created=0 updated=1 patched=0 deleted=0 renamed=0 backup_id=job_01MBBR111AY7H53AEBG7PQVAQ8_t14","op":"job_01MBBR111AY7H53AEBG7PQVAQ8_t14","ts":"2027-01-02T17:46:33.974555200+00:00"}
+{"category":"worker_requests","detail":"Searched \"d3d11\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"ini\" in c:\\Users\\SnyX\\Downloads\\dllproxy | Searched \"artifact\" in c:\\Users\\SnyX\\Downloads\\dllproxy","op":"3 tool(s)","ts":"2027-01-02T17:46:37.485262400+00:00"}

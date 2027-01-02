@@ -1,0 +1,23 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'; '=== crash log ==='; Get-Content "$g\Binaries\Win64\d3d11_proxy-crash.log" -ErrorAction SilentlyContinue; '=== newest proxy logs ==='; Get-ChildItem "$g\Binaries\Win64" -Filter 'd3d11_proxy-*.log' | Sort LastWriteTime -Desc | Select -First 3 Name,Length,LastWriteTime | Format-Table -AutoSize` (exit 0, 4418ms) ---
+=== crash log ===
+
+=== CRASH RECORDER ===
+exception code : 0xC0000005 (EXCEPTION_ACCESS_VIOLATION)
+fault address  : 0x00007FFB01F7512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+access         : write at 0x0000000000000000
+thread id      : 6424
+stack (unwound from faulting context):
+  [00] 0x00007FFB01F7512E SilverPalaceClient-Win64-ShippingBase.dll+0x1D6512E
+  [01] 0x00007FFB0228F03E SilverPalaceClient-Win64-ShippingBase.dll+0x207F03E
+=== newest proxy logs ===
+
+Name                  Length LastWriteTime       
+----                  ------ -------------       
+d3d11_proxy-6988.log   52137 1/1/2027 11:35:58 PM
+d3d11_proxy-crash.log    440 1/1/2027 11:35:51 PM
+d3d11_proxy-208.log    52134 1/1/2027 11:27:49 PM
+
+
+

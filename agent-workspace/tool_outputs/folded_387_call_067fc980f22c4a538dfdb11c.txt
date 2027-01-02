@@ -1,0 +1,37 @@
+[REQUESTED CONTEXT]
+
+--- GREP 'Hook_Tex3DGetDesc' (3 match(es) in 1 file(s)) ---
+src_d3d11/uav_hook.cpp (3 match(es)):
+    89: static std::unordered_map<void*, int> g_texKind;              // vtable -> interface kind
+    90: 
+    91: static ULONG STDMETHODCALLTYPE Hook_TexRelease(IUnknown* self);
+    92: static void STDMETHODCALLTYPE Hook_Tex1DGetDesc(ID3D11Texture1D*, D3D11_TEXTURE1D_DESC*);
+    93: static void STDMETHODCALLTYPE Hook_Tex2DGetDesc(ID3D11Texture2D*, D3D11_TEXTURE2D_DESC*);
+  94: static void STDMETHODCALLTYPE Hook_Tex3DGetDesc(ID3D11Texture3D*, D3D11_TEXTURE3D_DESC*);
+    95: static void STDMETHODCALLTYPE Hook_ViewGetDesc(ID3D11View*, void*);
+    96: 
+    97: enum : int { kMasq1D = 1, kMasq2D = 2, kMasq3D = 3, kMasqView = 4 };
+    98: 
+    99: static void RecordMasquerade(void* obj, DXGI_FORMAT originalFormat, int kind) {
+    121: }
+    122: // The GetDesc hook must match the interface: the three descriptor structs have
+    123: // different layouts, so a generic hook would rewrite Format at the wrong offset.
+    124: const void* getDescHook = &Hook_Tex2DGetDesc;
+    125: if (kind == kMasq1D) getDescHook = &Hook_Tex1DGetDesc;
+  126: if (kind == kMasq3D) getDescHook = &Hook_Tex3DGetDesc;
+    127: if (kind == kMasqView) getDescHook = &Hook_ViewGetDesc;
+    128: vtable[kSlotTexRelease] = (void*)&Hook_TexRelease;
+    129: vtable[kSlotTexGetDesc] = const_cast<void*>(getDescHook);
+    130: VirtualProtect(&vtable[kSlotTexRelease], bytes, oldProtect, &oldProtect);
+    131: FlushInstructionCache(GetCurrentProcess(), &vtable[kSlotTexRelease], bytes);
+    173: static void STDMETHODCALLTYPE Hook_Tex1DGetDesc(ID3D11Texture1D* self, D3D11_TEXTURE1D_DESC* d) {
+    174: using Fn = void (STDMETHODCALLTYPE*)(ID3D11Texture1D*, D3D11_TEXTURE1D_DESC*);
+    175: reinterpret_cast<Fn>(TexGetDescOrigFor(self))(self, d);
+    176: if (d) RewriteIfMasqueraded(self, &d->Format);
+    177: }
+  178: static void STDMETHODCALLTYPE Hook_Tex3DGetDesc(ID3D11Texture3D* self, D3D11_TEXTURE3D_DESC* d) {
+    179: using Fn = void (STDMETHODCALLTYPE*)(ID3D11Texture3D*, D3D11_TEXTURE3D_DESC*);
+    180: reinterpret_cast<Fn>(TexGetDescOrigFor(self))(self, d);
+    181: if (d) RewriteIfMasqueraded(self, &d->Format);
+    182: }
+    183: 

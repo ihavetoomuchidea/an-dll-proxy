@@ -1,0 +1,19 @@
+[REQUESTED CONTEXT]
+
+--- RUN_CMD `Get-ChildItem 'C:\Users\SnyX\AppData\Local\SilverPalace' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date '11:50') } | Sort LastWriteTime -Desc | Select -First 10 FullName,Length,LastWriteTime | Format-Table -AutoSize
+'=== UE log content: D3D12 init failure ==='
+$l = Get-ChildItem 'C:\Users\SnyX\AppData\Local\SilverPalace' -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 1
+if ($l) {
+  "== $($l.FullName) =="
+  Select-String -Path $l.FullName -Pattern 'D3D12|DX12|LogD3D12RHI|falling back|failed|FCommandLine' -ErrorAction SilentlyContinue | Select -First 30 | ForEach-Object { $_.Line.Trim() }
+}` (exit 0, 4137ms) ---
+
+FullName                                                                                      Length LastWriteTime     
+--------                                                                                      ------ -------------     
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_4344_20270102.log    976 1/2/2027 11:57:...
+C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_7532_20270102.log    976 1/2/2027 11:57:...
+
+
+=== UE log content: D3D12 init failure ===
+== C:\Users\SnyX\AppData\Local\SilverPalace\Saved\Logs\Monitor\Monitor\Monitor_4344_20270102.log ==
+

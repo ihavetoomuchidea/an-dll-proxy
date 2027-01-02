@@ -92,8 +92,9 @@ static ULONG STDMETHODCALLTYPE Hook_TexRelease(IUnknown* self);
 static void STDMETHODCALLTYPE Hook_Tex1DGetDesc(ID3D11Texture1D*, D3D11_TEXTURE1D_DESC*);
 static void STDMETHODCALLTYPE Hook_Tex2DGetDesc(ID3D11Texture2D*, D3D11_TEXTURE2D_DESC*);
 static void STDMETHODCALLTYPE Hook_Tex3DGetDesc(ID3D11Texture3D*, D3D11_TEXTURE3D_DESC*);
+static void STDMETHODCALLTYPE Hook_ViewGetDesc(ID3D11View*, void*);
 
-enum : int { kMasq1D = 1, kMasq2D = 2, kMasq3D = 3 };
+enum : int { kMasq1D = 1, kMasq2D = 2, kMasq3D = 3, kMasqView = 4 };
 
 static void RecordMasquerade(void* obj, DXGI_FORMAT originalFormat, int kind) {
     if (!obj) return;
@@ -123,6 +124,7 @@ static void RecordMasquerade(void* obj, DXGI_FORMAT originalFormat, int kind) {
     const void* getDescHook = &Hook_Tex2DGetDesc;
     if (kind == kMasq1D) getDescHook = &Hook_Tex1DGetDesc;
     if (kind == kMasq3D) getDescHook = &Hook_Tex3DGetDesc;
+    if (kind == kMasqView) getDescHook = &Hook_ViewGetDesc;
     vtable[kSlotTexRelease] = (void*)&Hook_TexRelease;
     vtable[kSlotTexGetDesc] = const_cast<void*>(getDescHook);
     VirtualProtect(&vtable[kSlotTexRelease], bytes, oldProtect, &oldProtect);
@@ -786,6 +788,16 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateUnorderedAccessView(
 
     HRESULT hr = g_origCreateUAV(self, resource, useDesc, outView);
     const ProxyConfig& cfg = Cfg();
+    if (SUCCEEDED(hr) && outView && *outView && useDesc != desc) {
+        RecordMasquerade(*outView, desc->Format, kMasqView);
+    }
+    if (SUCCEEDED(hr)) {
+        TraceCall("CreateUAV exit hr=S_OK out=%p fmt=%u->%u",
+                  (void*)(outView ? *outView : nullptr),
+                  desc ? (unsigned)desc->Format : 0u,
+                  haveDesc ? (unsigned)snap.Format : 0u);
+        return hr;
+    }
     if (FAILED(hr)) TraceCall("CreateUAV FAILED hr=0x%08X fmt=%u dim=%u",
                               (unsigned)hr,
                               haveDesc ? (unsigned)snap.Format : 0u,
@@ -911,6 +923,9 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateShaderResourceView(
         }
     }
     const HRESULT hr = g_origCreateSRV(self, resource, useDesc, outView);
+    if (SUCCEEDED(hr) && outView && *outView && useDesc != desc && desc) {
+        RecordMasquerade(*outView, desc->Format, kMasqView);
+    }
     TraceCall("CreateSRV exit hr=0x%08X out=%p", (unsigned)hr,
               outView ? (void*)*outView : nullptr);
     return hr;
@@ -935,6 +950,9 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateRenderTargetView(
         }
     }
     const HRESULT hr = g_origCreateRTV(self, resource, useDesc, outView);
+    if (SUCCEEDED(hr) && outView && *outView && useDesc != desc && desc) {
+        RecordMasquerade(*outView, desc->Format, kMasqView);
+    }
     TraceCall("CreateRTV exit hr=0x%08X out=%p", (unsigned)hr,
               outView ? (void*)*outView : nullptr);
     return hr;

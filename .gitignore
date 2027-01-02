@@ -7,3 +7,5 @@ dist/
 *.pdb
 build.log
 build-output.log
+
+agent-workspace/

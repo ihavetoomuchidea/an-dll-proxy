@@ -1,5 +1,0 @@
-[REQUESTED CONTEXT]
-
---- RUN_CMD `try { $wc = New-Object Net.WebClient; $x = $wc.DownloadString("https://github.com/ihavetoomuchidea/an-dll-proxy/actions/workflows/build.yml/runs.atom?path=build.yml"); ($x -split '<entry>') | Select-Object -Skip 1 -First 3 | ForEach-Object { if ($_ -match '<title>(.*?)</title>') { "title: $($matches[1])" }; if ($_ -match '<updated>(.*?)</updated>') { "  updated: $($matches[1])" }; if ($_ -match 'runs/(\d+)') { "  run: $($matches[1])" } } } catch { "ERR: $($_.Exception.Message)" }` (exit 0, 4606ms) ---
-ERR: Exception calling "DownloadString" with "1" argument(s): "The request was aborted: The connection was closed unexpectedly."
-

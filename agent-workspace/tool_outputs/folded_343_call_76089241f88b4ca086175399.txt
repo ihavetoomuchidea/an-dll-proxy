@@ -1,22 +1,0 @@
-[REQUESTED CONTEXT]
-
---- RUN_CMD `$g='C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace'
-'=== newest UE logs ==='
-Get-ChildItem "$g\Saved\Logs" -File -Recurse -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 4 FullName,Length,LastWriteTime | Format-Table -AutoSize
-'=== newest log tail ==='
-$l = Get-ChildItem "$g\Saved\Logs" -File -Recurse -ErrorAction SilentlyContinue | Sort LastWriteTime -Desc | Select -First 1
-if ($l) { Get-Content $l.FullName -Tail 40 }` (exit 0, 4653ms) ---
-=== newest UE logs ===
-
-FullName                                                                                                               
---------                                                                                                               
-C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs\1.0.1.0&...
-C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\Automation.log                       
-C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\cef3.log                             
-C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace\SilverPalace\Saved\Logs\com.happyelemets.sdk.logs\CrashTim...
-
-
-=== newest log tail ===
-…Õ„[MË÷â'§N“Ïmª³OjÎ[ÓƒTì_¶Á—ö–‰íÄ“£”Ì*c°;e²¡Ý–$r]pñ`‹
-ÔkmˆaÑÊ°/Ñ«Ï®An1/´7Ú«´ïf£Ì†msÉ+ä"ZòVü9£½½V•c+or®~Êlãî.Ü·Ngt‰bÝLrÝdj-Xr·ÅÑ4±s•82,öxÂ(5Å%q¾ÉJ±ö^½VèVÖ“/ºëN»Â*ùÞgŠ§r*ÈöV˜ö¤·ö¥ðÛ;E4¹6Ä©Ü\È¬B‡è
-

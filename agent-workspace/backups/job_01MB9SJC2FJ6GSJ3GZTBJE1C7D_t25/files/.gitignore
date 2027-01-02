@@ -1,7 +1,0 @@
-build/
-dist/
-*.log
-*.obj
-*.lib
-*.exp
-*.pdb

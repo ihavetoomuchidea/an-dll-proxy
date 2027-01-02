@@ -1,6 +1,0 @@
-[REQUESTED CONTEXT]
-
---- RUN_CMD `try { $t = (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ihavetoomuchidea/an-dll-proxy/ci-logs/build-output.log" -UseBasicParsing).Content; ($t -split "`r?`n") | Where-Object { $_ -match 'error C[0-9]+|error LNK|error A[0-9]+|error MSB' } | Select-Object -First 30 } catch { "ERR: $($_.Exception.Message)" }` (exit 0, 3546ms) ---
-D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\d3d11_thunks.asm(1): error A2044: invalid character in file [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
-C:\Program Files\Microsoft Visual Studio\18\Enterprise\MSBuild\Microsoft\VC\v180\BuildCustomizations\masm.targets(70,5): error MSB3721: The command "ml64.exe /c /nologo /Fo"proxy_d3d11.dir\Release\d3d11_thunks.obj" /D"WIN32" /D"_WINDOWS" /D"NDEBUG" /D"UNICODE" /D"_UNICODE" /D"CMAKE_INTDIR="Release"" /D"proxy_d3d11_EXPORTS" /I "D:\a\an-dll-proxy\an-dll-proxy\src" /W3 /errorReport:prompt  /permissive- /Ta"D:\a\an-dll-proxy\an-dll-proxy\src_d3d11\d3d11_thunks.asm"" exited with code 1. [D:\a\an-dll-proxy\an-dll-proxy\build\proxy_d3d11.vcxproj]
-

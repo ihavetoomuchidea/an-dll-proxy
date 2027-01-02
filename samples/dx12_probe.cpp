@@ -17,7 +17,7 @@
 #include <d3dcompiler.h>
 #include <cstdio>
 #include <cstdarg>
-#include <cstring>
+#include <cstring>\n#include <string>
 
 #pragma comment(lib, "dxgi.lib")
 #pragma comment(lib, "d3d11.lib")
@@ -232,37 +232,38 @@ static void ProbeD3D11GameWarmup() {
 }
 
 // ---------------------------------------------------------------------------
-static void ProbeD3D11AppendConsume() {
-    fprintf(g_log, "\n=== D3D11 append/consume + counter UAV ===\n");
+static void ProbeD3D11BufferCombos() {
+    fprintf(g_log, "\n=== D3D11 buffer misc-flag combos (Broadwell rejection hunt) ===\n");
     if (!g_d3d11) return;
 
-    D3D11_BUFFER_DESC bd = {};
-    bd.ByteWidth = 64 * 4;
-    bd.Usage = D3D11_USAGE_DEFAULT;
-    bd.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
-    bd.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED | D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
-    bd.StructureByteStride = 4;
-    ID3D11Buffer* buf = nullptr;
-    HRESULT hr = g_d3d11->CreateBuffer(&bd, nullptr, &buf);
-    Step(hr, "d3d11.appendconsume.buffer");
-    if (SUCCEEDED(hr)) {
-        D3D11_UNORDERED_ACCESS_VIEW_DESC uav = {};
-        uav.Format = DXGI_FORMAT_UNKNOWN;
-        uav.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
-        uav.Buffer.FirstElement = 0;
-        uav.Buffer.NumElements = 64;
-        uav.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_APPEND;
-        ID3D11UnorderedAccessView* view = nullptr;
-        hr = g_d3d11->CreateUnorderedAccessView(buf, &uav, &view);
-        Step(hr, "d3d11.appendconsume.uav.append");
-        if (view) view->Release();
-
-        uav.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_COUNTER;
-        view = nullptr;
-        hr = g_d3d11->CreateUnorderedAccessView(buf, &uav, &view);
-        Step(hr, "d3d11.appendconsume.uav.counter");
-        if (view) view->Release();
-        buf->Release();
+    struct { UINT misc; UINT stride; const char* name; } combos[] = {
+        { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED,                          4, "structured" },
+        { D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS,                     0, "raw" },
+        { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED | D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS, 4, "structured+raw" },
+        { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED | D3D11_RESOURCE_MISC_BUFFER_COUNTER,        4, "structured+counter" },
+    };
+    for (auto& c : combos) {
+        D3D11_BUFFER_DESC bd = {};
+        bd.ByteWidth = 256;
+        bd.Usage = D3D11_USAGE_DEFAULT;
+        bd.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
+        bd.MiscFlags = c.misc;
+        bd.StructureByteStride = c.stride;
+        ID3D11Buffer* buf = nullptr;
+        HRESULT hr = g_d3d11->CreateBuffer(&bd, nullptr, &buf);
+        Step(hr, c.name);
+        if (SUCCEEDED(hr)) {
+            D3D11_UNORDERED_ACCESS_VIEW_DESC uav = {};
+            uav.Format = DXGI_FORMAT_UNKNOWN;
+            uav.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
+            uav.Buffer.NumElements = 64;
+            if (c.misc & D3D11_RESOURCE_MISC_BUFFER_STRUCTURED) uav.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_APPEND;
+            ID3D11UnorderedAccessView* view = nullptr;
+            hr = g_d3d11->CreateUnorderedAccessView(buf, &uav, &view);
+            Step(hr, (std::string(c.name) + ".uav").c_str());
+            if (view) view->Release();
+            buf->Release();
+        }
     }
 }
 
@@ -282,12 +283,21 @@ static void ProbeD3D11Swapchain() {
     D3D_FEATURE_LEVEL fl = D3D_FEATURE_LEVEL_11_0;
     const D3D_FEATURE_LEVEL levels[] = { D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
     IDXGISwapChain* sc = nullptr;
+    DXGI_SWAP_CHAIN_DESC sd = {};
+    sd.BufferDesc.Width = 64; sd.BufferDesc.Height = 64;
+    sd.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    sd.BufferDesc.RefreshRate.Numerator = 60; sd.BufferDesc.RefreshRate.Denominator = 1;
+    sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    sd.BufferCount = 2;
+    sd.OutputWindow = hwnd;
+    sd.Windowed = TRUE;
+    sd.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
+    sd.SampleDesc.Count = 1;
     HRESULT hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
         D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, 2, D3D11_SDK_VERSION,
-        nullptr, &sc, &g_d3d11, &fl, &g_ctx);
+        &sd, &sc, &g_d3d11, &fl, &g_ctx);
     Step(hr, "swapchain.create", "FL=%u", (unsigned)fl);
-    if (SUCCEEDED(hr)) {
-        IDXGIFactory* factory = nullptr;
+    if (SUCCEEDED(hr) && sc) {\n        IDXGIFactory* factory = nullptr;
         hr = sc->GetParent(IID_PPV_ARGS(&factory));
         Step(hr, "swapchain.getparent.factory");
         if (factory) factory->Release();
@@ -525,7 +535,7 @@ static void ProbeD3D11Battery() {
     ProbeD3D11FeatureQueries();
     ProbeD3D11ShaderCreation();
     ProbeD3D11GameWarmup();
-    ProbeD3D11AppendConsume();
+    ProbeD3D11BufferCombos();
     ProbeD3D11Swapchain();  // releases g_d3d11 / g_ctx
 }
 

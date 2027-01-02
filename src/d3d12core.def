@@ -17,7 +17,7 @@ LIBRARY D3D12Core
 ; handshake succeeds no matter which SDK the game was built against.
 EXPORTS
     D3D12GetInterface=Proxy_D3D12GetInterface @1
-    D3D12SDKVersion DATA @2
+    D3D12SDKVersion @2 DATA
     D3D12CoreCreateLayeredDevice=Thunk_D3D12CoreCreateLayeredDevice
     D3D12CoreGetLayeredDeviceSize=Thunk_D3D12CoreGetLayeredDeviceSize
     D3D12CoreRegisterLayers=Thunk_D3D12CoreRegisterLayers

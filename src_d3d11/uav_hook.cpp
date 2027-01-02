@@ -15,6 +15,7 @@
 
 #include "uav_hook.h"
 #include "proxy_config.h"
+#include "call_trace.h"
 
 #include <cstdio>
 #include <cstring>
@@ -315,6 +316,10 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateBuffer(
     if (!g_origCreateBuffer) return E_FAIL;
     if (!desc) return g_origCreateBuffer(self, desc, initialData, outBuffer);
 
+    TraceCall("CreateBuffer ByteWidth=%u Usage=%u bind=0x%X misc=0x%X stride=%u",
+              desc->ByteWidth, (unsigned)desc->Usage, desc->BindFlags,
+              desc->MiscFlags, desc->StructureByteStride);
+
     const ProxyConfig& cfg = Cfg();
     D3D11_BUFFER_DESC d = *desc;
     bool changed = false;
@@ -368,6 +373,7 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateBuffer(
     }
 
     HRESULT hr = g_origCreateBuffer(self, changed ? &d : desc, initialData, outBuffer);
+    if (FAILED(hr)) TraceCall("CreateBuffer FAILED hr=0x%08X ByteWidth=%u", (unsigned)hr, desc->ByteWidth);
     if (FAILED(hr) && cfg.logLevel >= 1) {
         FormatBindFlags(desc->BindFlags, binds, sizeof(binds));
         FormatMiscFlags(desc->MiscFlags, misc, sizeof(misc));
@@ -500,6 +506,10 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture2D(
     if (!g_origCreateTexture2D) return E_FAIL;
     if (!desc) return g_origCreateTexture2D(self, desc, initialData, outTexture);
 
+    TraceCall("CreateTexture2D %ux%u fmt=%u bind=0x%X samples=%u",
+              desc->Width, desc->Height, (unsigned)desc->Format,
+              desc->BindFlags, desc->SampleDesc.Count);
+
     D3D11_TEXTURE2D_DESC d = *desc;
     bool changed = false;
 
@@ -515,6 +525,7 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture2D(
                            &d.BindFlags, "Texture2D")) changed = true;
 
     HRESULT hr = g_origCreateTexture2D(self, changed ? &d : desc, initialData, outTexture);
+    if (FAILED(hr)) TraceCall("CreateTexture2D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture2D FAILED hr=0x%08X %ux%u fmt=%u bind=0x%X samples=%u",
             (unsigned)hr, desc->Width, desc->Height, (unsigned)desc->Format,
@@ -530,6 +541,9 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture1D(
     if (!g_origCreateTexture1D) return E_FAIL;
     if (!desc) return g_origCreateTexture1D(self, desc, initialData, outTexture);
 
+    TraceCall("CreateTexture1D width=%u fmt=%u bind=0x%X",
+              desc->Width, (unsigned)desc->Format, desc->BindFlags);
+
     D3D11_TEXTURE1D_DESC d = *desc;
     bool changed = false;
     if (ShouldTranslateResourceFormat(d.BindFlags, d.Format)) {
@@ -540,6 +554,7 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture1D(
     }
     if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture1D")) changed = true;
     HRESULT hr = g_origCreateTexture1D(self, changed ? &d : desc, initialData, outTexture);
+    if (FAILED(hr)) TraceCall("CreateTexture1D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture1D FAILED hr=0x%08X width=%u fmt=%u bind=0x%X",
             (unsigned)hr, desc->Width, (unsigned)desc->Format, desc->BindFlags);
@@ -554,6 +569,9 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture3D(
     if (!g_origCreateTexture3D) return E_FAIL;
     if (!desc) return g_origCreateTexture3D(self, desc, initialData, outTexture);
 
+    TraceCall("CreateTexture3D %ux%ux%u fmt=%u bind=0x%X",
+              desc->Width, desc->Height, desc->Depth, (unsigned)desc->Format, desc->BindFlags);
+
     D3D11_TEXTURE3D_DESC d = *desc;
     bool changed = false;
     if (ShouldTranslateResourceFormat(d.BindFlags, d.Format)) {
@@ -564,6 +582,7 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture3D(
     }
     if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture3D")) changed = true;
     HRESULT hr = g_origCreateTexture3D(self, changed ? &d : desc, initialData, outTexture);
+    if (FAILED(hr)) TraceCall("CreateTexture3D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)desc->Format);
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture3D FAILED hr=0x%08X %ux%ux%u fmt=%u bind=0x%X",
             (unsigned)hr, desc->Width, desc->Height, desc->Depth,
@@ -577,6 +596,12 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateUnorderedAccessView(
     const D3D11_UNORDERED_ACCESS_VIEW_DESC* desc, ID3D11UnorderedAccessView** outView)
 {
     if (!g_origCreateUAV) return E_FAIL;
+
+    TraceCall("CreateUAV res=%p desc=%s fmt=%u dim=%s",
+              (void*)resource,
+              desc ? "given" : "null",
+              desc ? (unsigned)desc->Format : 0u,
+              desc ? UavDimName(desc->ViewDimension) : "n/a");
 
     // If the texture was translated to the RGBA family, the view must be translated too or
     // D3D11 rejects the mismatch.
@@ -626,6 +651,10 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateUnorderedAccessView(
 
     HRESULT hr = g_origCreateUAV(self, resource, useDesc, outView);
     const ProxyConfig& cfg = Cfg();
+    if (FAILED(hr)) TraceCall("CreateUAV FAILED hr=0x%08X fmt=%u dim=%u",
+                              (unsigned)hr,
+                              haveDesc ? (unsigned)snap.Format : 0u,
+                              haveDesc ? (unsigned)snap.ViewDimension : 0u);
     if (SUCCEEDED(hr)) return hr;
 
     if (cfg.logLevel >= 1) {
@@ -735,6 +764,9 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateShaderResourceView(
     if (!g_origCreateSRV) return E_FAIL;
     D3D11_SHADER_RESOURCE_VIEW_DESC translated{};
     const D3D11_SHADER_RESOURCE_VIEW_DESC* useDesc = desc;
+    TraceCall("CreateSRV res=%p desc=%s fmt=%u",
+              (void*)resource, desc ? "given" : "null",
+              desc ? (unsigned)desc->Format : 0u);
     if (desc && resource) {
         const DXGI_FORMAT fmt = TranslateViewFormatForResource(self, resource, desc->Format, "ShaderResource");
         if (fmt != desc->Format) {
@@ -753,6 +785,9 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateRenderTargetView(
     if (!g_origCreateRTV) return E_FAIL;
     D3D11_RENDER_TARGET_VIEW_DESC translated{};
     const D3D11_RENDER_TARGET_VIEW_DESC* useDesc = desc;
+    TraceCall("CreateRTV res=%p desc=%s fmt=%u",
+              (void*)resource, desc ? "given" : "null",
+              desc ? (unsigned)desc->Format : 0u);
     if (desc && resource) {
         const DXGI_FORMAT fmt = TranslateViewFormatForResource(self, resource, desc->Format, "RenderTarget");
         if (fmt != desc->Format) {
@@ -768,6 +803,7 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFormatSupport(
     ID3D11Device* self, DXGI_FORMAT format, UINT* outSupport)
 {
     if (!g_origCheckFormatSupport) return E_FAIL;
+    TraceCall("CheckFormatSupport fmt=%u", (unsigned)format);
     HRESULT hr = g_origCheckFormatSupport(self, format, outSupport);
     if (Cfg().logFormatSupport && SUCCEEDED(hr) && outSupport) {
         Log("CheckFormatSupport(fmt=%u) -> 0x%X typedUAV=%s rawUAV=%s",
@@ -782,6 +818,7 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
     ID3D11Device* self, D3D11_FEATURE feature, void* data, UINT dataSize)
 {
     if (!g_origCheckFeatureSupport) return E_FAIL;
+    TraceCall("CheckFeatureSupport %s size=%u", D3D11FeatureName(feature), dataSize);
     HRESULT hr = g_origCheckFeatureSupport(self, feature, data, dataSize);
     const ProxyConfig& cfg = Cfg();
     if (cfg.logLevel < 1) return hr;

@@ -1,4 +1,5 @@
 #include "crash_recorder.h"
+#include "call_trace.h"
 
 #include <cstdio>
 #include <cwchar>
@@ -235,6 +236,10 @@ static LONG CALLBACK CrashHandler(EXCEPTION_POINTERS* info) {
     // CONTEXT record of the fault gives the genuine sequence of callers.
     Append("stack (unwound from faulting context):\r\n");
     WalkStackFromContext(info->ContextRecord, line, sizeof(line), frame, sizeof(frame));
+
+    // The tail of hooked calls right before the fault. This is what ties a crash that
+    // happens far from the proxy back to the exact D3D11 call the engine was making.
+    TraceDumpRecent([](const char* text) { AppendRaw(text, (DWORD)lstrlenA(text)); }, 24);
 
     Append("=== END CRASH RECORDER ===\r\n");
 

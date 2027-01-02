@@ -146,19 +146,25 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
     // --- device via the proxy (ForceWARP=1 routes to WARP); fallback: real WARP adapter
     HRESULT hr;
     {
-        IDXGIFactory4* f = nullptr;
-        CreateDXGIFactory2(0, IID_PPV_ARGS(&f));
-        if (f) {
-            IDXGIAdapter* wa = nullptr;
-            f->EnumWarpAdapter(IID_PPV_ARGS(&wa));
-        // spin_cube proved WARP works at FL 11_0 (PASS through the same proxy);
-        // FL 11_1 and 12_1 device-remove at first Present on this Windows build.
-        hr = D3D12CreateDevice(wa, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g_dev));
-            if (wa) wa->Release();
+        // spin_cube's proven path: HARDWARE adapter at FL 11_0 (the Intel Broadwell
+        // D3D12 driver renders at 60fps there). WARP itself device-removes at first
+        // Present on this machine, so it must NOT be used for the burn-in.
+        {
+            IDXGIFactory4* f = nullptr;
+            STEP(CreateDXGIFactory2(0, IID_PPV_ARGS(&f)), "CreateDXGIFactory2")
+            IDXGIAdapter1* hw = nullptr;
+            for (UINT i = 0; f->EnumAdapters1(i, &hw) != DXGI_ERROR_NOT_FOUND; ++i) {
+                DXGI_ADAPTER_DESC1 d = {};
+                hw->GetDesc1(&d);
+                if (d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) { hw->Release(); hw = nullptr; continue; }
+                hr = D3D12CreateDevice(hw, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g_dev));
+                hw->Release();
+                if (SUCCEEDED(hr)) break;
+            }
             f->Release();
         }
         if (!g_dev) hr = E_FAIL;
-        Logf("device (WARP adapter, FL11_0): hr=0x%08X %s", (unsigned)hr, g_dev ? "OK" : "FAIL");
+        Logf("device (hardware adapter, FL11_0): hr=0x%08X %s", (unsigned)hr, g_dev ? "OK" : "FAIL");
         if (!g_dev) return 1;
     }
 

@@ -110,6 +110,12 @@ bool d3d11DisableVtableHook = false;
 // D3D11DisableVtableHook=1 this is the pure-forwarder baseline used to bisect whether
 // the embedded anti-cheat reacts to the wrapper objects or to something else.
     int d3d11DisableDeviceWrapper = 0;
+
+// d3d11WrapperBypassFix: install the device wrapper but keep it as a pure forwarder -
+// no BGRA->RGBA translation, no view-format rewrite, no CheckFormatSupport bit injection,
+// no GetDesc masquerade. Bisects whether the anti-cheat reacts to the existence of the
+// wrapper heap objects or to the behaviour deviation they introduce.
+    int d3d11WrapperBypassFix = 0;
 };
 
 // Set once in DllMain so the config loader can locate the ini next to the proxy DLL.

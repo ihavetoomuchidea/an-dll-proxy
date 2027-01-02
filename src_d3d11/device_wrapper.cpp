@@ -46,6 +46,7 @@ static DXGI_FORMAT ViewTranslate(DXGI_FORMAT f) {
     }
 }
 static bool NeedsTranslation(DXGI_FORMAT f, UINT bind) {
+    if (Cfg().d3d11WrapperBypassFix != 0) return false;
     return ResourceTranslate(f) != DXGI_FORMAT_UNKNOWN &&
            (bind & D3D11_BIND_UNORDERED_ACCESS) != 0;
 }
@@ -174,7 +175,7 @@ static bool PatchHeapObj(void* obj, int getDescSlot, void* getDescHook) {
 
 // Masquerade registration + heap patch, per object kind.
 static void MasqueradeResource(ID3D11Resource* res, DXGI_FORMAT requested, int kind) {
-    if (!res) return;
+    if (!res || Cfg().d3d11WrapperBypassFix != 0) return;
     MasqueradeStore(res, requested);
     static void* hooks[3] = {
         (void*)&Hook_Tex1DGetDesc, (void*)&Hook_Tex2DGetDesc, (void*)&Hook_Tex3DGetDesc
@@ -183,7 +184,7 @@ static void MasqueradeResource(ID3D11Resource* res, DXGI_FORMAT requested, int k
     PatchHeapObj(res, 8, hooks[kind]);
 }
 static void MasqueradeView(ID3D11View* view, DXGI_FORMAT requested) {
-    if (!view) return;
+    if (!view || Cfg().d3d11WrapperBypassFix != 0) return;
     MasqueradeStore(view, requested);
     // view GetDesc slot: 9 (IUnknown 0..2, DeviceChild 3..6, View 7=GetResource, 8..,
     // per d3d11.h ID3D11View has GetResource at 7 then GetDesc at 8 for RTV/SRV/UAV
@@ -405,7 +406,8 @@ public:
     }
     HRESULT STDMETHODCALLTYPE CheckFormatSupport(DXGI_FORMAT f, UINT* out) override {
         HRESULT hr = m_real->CheckFormatSupport(f, out);
-        if (SUCCEEDED(hr) && out && ResourceTranslate(f) != DXGI_FORMAT_UNKNOWN) {
+        if (SUCCEEDED(hr) && out && Cfg().d3d11WrapperBypassFix == 0 &&
+            ResourceTranslate(f) != DXGI_FORMAT_UNKNOWN) {
             // The engine's enable check: BGRA typed UAV is what the stock driver refuses.
             // With translation available in this wrapper, the bit is true.
             *out |= D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;

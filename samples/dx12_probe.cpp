@@ -240,9 +240,9 @@ static void ProbeD3D11BufferCombos() {
         { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED,                          4, "structured" },
         { D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS,                     0, "raw" },
         { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED | D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS, 4, "structured+raw" },
-        { D3D11_RESOURCE_MISC_BUFFER_STRUCTURED | D3D11_RESOURCE_MISC_BUFFER_COUNTER,        4, "structured+counter" },
     };
-    for (auto& c : combos) {
+'    for (size_t ci = 0; ci < _countof(combos); ++ci) {
+        const auto& c = combos[ci];
         D3D11_BUFFER_DESC bd = {};
         bd.ByteWidth = 256;
         bd.Usage = D3D11_USAGE_DEFAULT;
@@ -251,7 +251,7 @@ static void ProbeD3D11BufferCombos() {
         bd.StructureByteStride = c.stride;
         ID3D11Buffer* buf = nullptr;
         HRESULT hr = g_d3d11->CreateBuffer(&bd, nullptr, &buf);
-        Step(hr, c.name);
+        Step(hr, c.name, nullptr);
         if (SUCCEEDED(hr)) {
             D3D11_UNORDERED_ACCESS_VIEW_DESC uav = {};
             uav.Format = DXGI_FORMAT_UNKNOWN;
@@ -260,7 +260,7 @@ static void ProbeD3D11BufferCombos() {
             if (c.misc & D3D11_RESOURCE_MISC_BUFFER_STRUCTURED) uav.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_APPEND;
             ID3D11UnorderedAccessView* view = nullptr;
             hr = g_d3d11->CreateUnorderedAccessView(buf, &uav, &view);
-            Step(hr, (std::string(c.name) + ".uav").c_str());
+            char uavName[64]; sprintf_s(uavName, "%s.uav", c.name); Step(hr, uavName, nullptr);
             if (view) view->Release();
             buf->Release();
         }
@@ -268,7 +268,7 @@ static void ProbeD3D11BufferCombos() {
 }
 
 // ---------------------------------------------------------------------------
-static void ProbeD3D11Swapchain() {
+static void ProbeD3D11Swapchain'() {
     fprintf(g_log, "\n=== D3D11 swapchain ===\n");
 
     WNDCLASSW wc = {};

@@ -123,6 +123,7 @@ static void WriteDefaultIni(const wchar_t* path) {
         { L"D3D11TranslateBgraUav",             L"1" },
         { L"D3D11DisableVtableHook",            L"0" },
 { L"UseD3D12On11",                      L"0" },
+{ L"D3D11ExtraHooks",                   L"0" },
     };
     for (const auto& kv : defaults) {
         WritePrivateProfileStringW(L"d3d12_proxy", kv.key, kv.val, path);
@@ -149,6 +150,7 @@ static void LoadFromIni(ProxyConfig& c, const wchar_t* path) {
     c.forceWarp = getInt(L"ForceWARP", c.forceWarp ? 1 : 0) != 0;
     c.disableDebugLayer = getInt(L"DisableDebugLayer", c.disableDebugLayer ? 1 : 0) != 0;
 c.useD3D12On11 = getInt(L"UseD3D12On11", c.useD3D12On11 ? 1 : 0) != 0;
+c.d3d11ExtraHooks = getInt(L"D3D11ExtraHooks", c.d3d11ExtraHooks ? 1 : 0) != 0;
     c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
     c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
 

@@ -1197,10 +1197,12 @@ static ULONG PatchVtableGuarded(void** vtable) {
         vtable[kSlotCheckFormatSupport] = reinterpret_cast<void*>(&Hook_CheckFormatSupport);
         vtable[kSlotCheckFeatureSupport] = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
 
-        PatchFailLogSlots(vtable);
+        if (Cfg().d3d11ExtraHooks) {
+            PatchFailLogSlots(vtable);
 
-        g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
-        vtable[33] = (void*)&Hook_GetImmediateContext;
+            g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
+            vtable[33] = (void*)&Hook_GetImmediateContext;
+        }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return 33;
     }

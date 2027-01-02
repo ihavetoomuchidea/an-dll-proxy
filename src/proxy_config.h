@@ -57,6 +57,13 @@ struct ProxyConfig {
     // and renders what survives, the rest is dropped.
     bool useD3D12On11 = false;
 
+    // Extra device hooks (fail-log wrappers on unused slots, GetImmediateContext, and
+    // the immediate-context trace). They were the regression source: the engine wraps
+    // the device in its own heap-vtable object, and patching extra slots of the real
+    // vtable desynchronized the wrapper's calls, crashing inside real d3d11.dll on
+    // CheckFeatureSupport. Off by default; the UAV/masquerade repairs stay.
+    bool d3d11ExtraHooks = false;
+
     // ---- extra diagnostics ----
     bool logFormatSupport = false;  // log every FORMAT_SUPPORT probe (noisy, useful for UAV issues)
     bool logAllQueries = false;     // log queries that are handled by passthrough

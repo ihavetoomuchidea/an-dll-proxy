@@ -389,7 +389,8 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
             DriverTypeName(useDriverType));
         if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
-if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
+if (ppImmediateContext && *ppImmediateContext && Cfg().d3d11ExtraHooks)
+    InstallContextHook(*ppImmediateContext);
     } else {
         Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
             DriverTypeName(useDriverType), (void*)useAdapter, Flags);

@@ -451,6 +451,11 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
     HRESULT hr = g_realD3D11CreateDeviceAndSwapChain(
         useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags, requestLevels, requestCount, SDKVersion,
         pSwapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppImmediateContext);
+    TraceCall("D3D11CreateDeviceAndSwapChain exit hr=0x%08X sc=%p dev=%p ctx=%p",
+              (unsigned)hr,
+              (ppSwapChain && *ppSwapChain) ? (void*)*ppSwapChain : nullptr,
+              (ppDevice && *ppDevice) ? (void*)*ppDevice : nullptr,
+              (ppImmediateContext && *ppImmediateContext) ? (void*)*ppImmediateContext : nullptr);
     Log("  D3D11CreateDeviceAndSwapChain -> hr=0x%08X", (unsigned)hr);
     if (SUCCEEDED(hr)) {
         Log("  created: device=%p context=%p featureLevel=%s driverType=%s",

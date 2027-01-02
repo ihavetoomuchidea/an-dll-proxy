@@ -625,6 +625,10 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture2D(
     TraceCall("CreateTexture2D %ux%u fmt=%u bind=0x%X samples=%u",
               desc->Width, desc->Height, (unsigned)desc->Format,
               desc->BindFlags, desc->SampleDesc.Count);
+    Log("CreateTexture2D enter fmt=%u bind=0x%X translate=%d injectTex=%d",
+        (unsigned)desc->Format, desc->BindFlags,
+        Cfg().d3d11TranslateBgraUav ? 1 : 0,
+        Cfg().d3d11InjectUavOnTextures ? 1 : 0);
 
     D3D11_TEXTURE2D_DESC d = *desc;
     bool changed = false;

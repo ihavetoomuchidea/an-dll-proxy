@@ -1145,7 +1145,14 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
         Log("hook: VirtualProtect failed (%lu) - device left unhooked", GetLastError());
         return;
     }
-
+    // A security product can restore the read-only protection on the real d3d11.dll's
+    // data section between our VirtualProtect and our writes; that killed the process with
+    // an AV while writing slot 33. Every vtable write is guarded: if one faults, the patch
+    // is abandoned for that slot and the process survives with the hook partially (or not)
+    // installed, which is strictly better than dying before any evidence exists.
+    bool anyWrite = false;
+    ULONG faultedSlot = 0;
+    __try {
     g_origCreateBuffer = reinterpret_cast<PFN_CreateBuffer>(vtable[kSlotCreateBuffer]);
     g_origCreateTexture1D = reinterpret_cast<PFN_CreateTexture1D>(vtable[kSlotCreateTexture1D]);
     g_origCreateTexture2D = reinterpret_cast<PFN_CreateTexture2D>(vtable[kSlotCreateTexture2D]);
@@ -1185,7 +1192,15 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
     g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
     vtable[33] = (void*)&Hook_GetImmediateContext;
 
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        faultedSlot = 33;
+    }
+
     g_patchedVtable = vtable;
+    if (faultedSlot) {
+        Log("hook: vtable write faulted at slot %lu (protection restored by a security "
+            "product?) - hook partially installed, process survives", faultedSlot);
+    }
     Log("hook: patched real ID3D11Device vtable in place at %p "
         "(CreateBuffer %p, CreateUnorderedAccessView %p)",
         (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);

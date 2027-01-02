@@ -540,13 +540,26 @@ static void ProbeD3D11Battery() {
     ProbeD3D11Swapchain();  // releases g_d3d11 / g_ctx
 }
 
-static void ProbeD3D12Battery() {
-    fprintf(g_log, "\n=== D3D12 ===\n");
-    HRESULT hr = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_1, IID_PPV_ARGS(&g_d3d12));
-    Step(hr, "d3d12.device.create", "FL=11_1");
+static void ProbeD3D12AtFL(D3D_FEATURE_LEVEL fl, bool warp) {
+    fprintf(g_log, "\n=== D3D12 FL=0x%04X %s ===\n", (unsigned)fl, warp ? "WARP" : "HARDWARE");
+    HRESULT hr;
+    if (warp) {
+        IDXGIFactory4* factory = nullptr;
+        hr = CreateDXGIFactory1(IID_PPV_ARGS(&factory));
+        if (FAILED(hr)) { Step(hr, "dxgi.factory4"); return; }
+        IDXGIAdapter* warpAdapter = nullptr;
+        hr = factory->EnumWarpAdapter(IID_PPV_ARGS(&warpAdapter));
+        if (FAILED(hr)) { Step(hr, "dxgi.enumWarpAdapter"); factory->Release(); return; }
+        hr = D3D12CreateDevice(warpAdapter, fl, IID_PPV_ARGS(&g_d3d12));
+        warpAdapter->Release();
+        factory->Release();
+    } else {
+        hr = D3D12CreateDevice(nullptr, fl, IID_PPV_ARGS(&g_d3d12));
+    }
+    Step(hr, "d3d12.device.create");
     if (FAILED(hr)) return;
 
-    D3D12_FEATURE_DATA_SHADER_MODEL sm = { D3D_SHADER_MODEL_6_0 };
+    D3D12_FEATURE_DATA_SHADER_MODEL sm = { D3D_SHADER_MODEL_6_7 };
     hr = g_d3d12->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL, &sm, sizeof(sm));
     Step(hr, "d3d12.feat.shadermodel", "highest=0x%02X", (unsigned)sm.HighestShaderModel);
 
@@ -555,6 +568,15 @@ static void ProbeD3D12Battery() {
 
     g_d3d12->Release();
     g_d3d12 = nullptr;
+}
+
+static void ProbeD3D12Battery() {
+    const D3D_FEATURE_LEVEL hwLevels[] = {
+        D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1,
+        D3D_FEATURE_LEVEL_12_0, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_2,
+    };
+    for (D3D_FEATURE_LEVEL fl : hwLevels) ProbeD3D12AtFL(fl, false);
+    for (D3D_FEATURE_LEVEL fl : hwLevels) ProbeD3D12AtFL(fl, true);
 }
 
 int main() {

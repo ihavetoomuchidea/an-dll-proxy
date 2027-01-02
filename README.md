@@ -159,8 +159,30 @@ CreateUnorderedAccessView FAILED hr=0x80070057
     added after creation; it must be injected in CreateBuffer.
 ```
 
-The device vtable is replaced with a private copy instead of patching `d3d11.dll`'s read-only
-vtable, so nothing in the system DLL is modified.
+### Buffer flag facts verified against a real driver
+
+These were measured, not assumed, because getting them backwards produces exactly the
+`E_INVALIDARG` this proxy exists to fix:
+
+| Buffer | Result |
+| --- | --- |
+| `STRUCTURED` + `ALLOW_RAW_VIEWS` (0x60) | `CreateBuffer` fails with `E_INVALIDARG` - the two flags are mutually exclusive in D3D11 |
+| `STRUCTURED` + `StructureByteStride=0` | `CreateBuffer` fails with `E_INVALIDARG` |
+| `STRUCTURED` + stride 4 + `BIND_UNORDERED_ACCESS` | works; structured UAV creation succeeds |
+| `ALLOW_RAW_VIEWS` + stride 0 + `BIND_UNORDERED_ACCESS` | buffer works; a raw UAV (`Flags=RAW`) still fails |
+
+So a `STRUCTURED` buffer must never be given `ALLOW_RAW_VIEWS`, and its stride must be
+non-zero. The proxy repairs the stride and injects the UAV bind flag, and strips a raw-view
+flag when the caller combined the two.
+
+The seven intercepted device slots are patched **in place** in the real vtable, with
+`VirtualProtect` toggling the page protection around the write. This is deliberate: a private
+copy requires knowing the vtable length, and `ID3D11Device`'s vtable is much longer than the
+43 entries its C++ declaration shows (it also carries `ID3D11Device1..5` plus internal
+entries - measured at >= 90 contiguous slots on Windows 11 26100). A truncated copy leaves
+the tail pointing at heap garbage, so the first call to a slot past the copy jumps to an
+invalid address and the process dies with `EXCEPTION_ACCESS_VIOLATION` far away from the
+actual cause. Patching in place needs no length assumption.
 
 ### What cannot be substituted
 

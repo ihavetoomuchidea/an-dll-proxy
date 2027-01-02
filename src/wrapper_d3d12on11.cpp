@@ -471,13 +471,9 @@ public:
     WrappedDevice(ID3D11Device* d3d11, ID3D11DeviceContext* ctx, D3D_FEATURE_LEVEL fl)
         : m_d3d11(d3d11), m_ctx(ctx), m_fl(fl) {
         if (m_d3d11) m_d3d11->AddRef();
-        SetOwner(this);
     }
     ~WrappedDevice() { if (m_d3d11) m_d3d11->Release(); }
 
-    HRESULT STDMETHODCALLTYPE GetDevice(REFIID riid, void** out) override {
-        return QueryInterface(riid, out);
-    }
     UINT STDMETHODCALLTYPE GetNodeCount() override { return 1; }
     LUID STDMETHODCALLTYPE GetAdapterLuid() override { return m_luid; }
 

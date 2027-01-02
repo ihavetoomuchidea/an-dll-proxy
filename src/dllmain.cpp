@@ -26,16 +26,44 @@ static void InitLog() {
     if (g_logReady) return;
     // If module handle not known yet, try to get it.
     if (!g_selfModule) return;
-    wchar_t path[MAX_PATH] = {};
-    DWORD n = GetModuleFileNameW(g_selfModule, path, MAX_PATH);
-    if (n == 0 || n >= MAX_PATH) return;
-    for (DWORD i = n; i > 0; --i) {
-        if (path[i - 1] == L'\\' || path[i - 1] == L'/') { path[i] = L'\0'; break; }
-        if (i == 1) path[0] = L'\0';
+
+    wchar_t moduleDir[MAX_PATH] = {};
+    DWORD n = GetModuleFileNameW(g_selfModule, moduleDir, MAX_PATH);
+    if (n != 0 && n < MAX_PATH) {
+        for (DWORD i = n; i > 0; --i) {
+            if (moduleDir[i - 1] == L'\\' || moduleDir[i - 1] == L'/') { moduleDir[i] = L'\0'; break; }
+            if (i == 1) moduleDir[0] = L'\0';
+        }
     }
-    wcsncat_s(g_logPath, path, _TRUNCATE);
-    wcsncat_s(g_logPath, L"d3d12_proxy.log", _TRUNCATE);
-    g_logReady = true;
+
+    // Preferred: next to the proxy DLL, where a user looks first.
+    if (moduleDir[0]) {
+        wchar_t path[MAX_PATH] = {};
+        wcsncpy_s(path, moduleDir, _TRUNCATE);
+        wcsncat_s(path, L"d3d12_proxy.log", _TRUNCATE);
+        FILE* probe = nullptr;
+        if (_wfopen_s(&probe, path, L"a") == 0 && probe) {
+            fclose(probe);
+            wcsncpy_s(g_logPath, path, _TRUNCATE);
+            g_logReady = true;
+            return;
+        }
+    }
+
+    // Games under Program Files are not writable for a non-elevated process. Losing the log
+    // there means losing every diagnostic, so fall back to a per-user location.
+    wchar_t fallback[MAX_PATH] = {};
+    n = GetEnvironmentVariableW(L"LOCALAPPDATA", fallback, MAX_PATH);
+    if (n > 0 && n < MAX_PATH) {
+        wcsncat_s(fallback, L"\\", _TRUNCATE);
+        wcsncat_s(fallback, L"d3d12_proxy.log", _TRUNCATE);
+        FILE* probe = nullptr;
+        if (_wfopen_s(&probe, fallback, L"a") == 0 && probe) {
+            fclose(probe);
+            wcsncpy_s(g_logPath, fallback, _TRUNCATE);
+            g_logReady = true;
+        }
+    }
 }
 
 void Log(const char* fmt, ...) {

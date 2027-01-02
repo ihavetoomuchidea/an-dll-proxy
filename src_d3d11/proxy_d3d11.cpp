@@ -20,6 +20,7 @@
 static std::mutex g_logMutex;
 static FILE* g_logFile = nullptr;
 static bool g_logInit = false;
+static wchar_t g_logPathUsed[MAX_PATH] = {};
 static HMODULE g_selfModule = nullptr;
 static bool g_realLoaded = false;
 
@@ -51,21 +52,45 @@ static void InitLog() {
     if (g_logInit) return;
     g_logInit = true;
 
-    wchar_t path[MAX_PATH] = {};
-    if (!g_selfModule) return;
-    DWORD n = GetModuleFileNameW(g_selfModule, path, MAX_PATH);
-    if (n == 0 || n >= MAX_PATH) return;
-    for (DWORD i = n; i > 0; --i) {
-        if (path[i - 1] == L'\\' || path[i - 1] == L'/') {
-            path[i] = L'\0';
-            break;
+    wchar_t moduleDir[MAX_PATH] = {};
+    if (g_selfModule) {
+        DWORD n = GetModuleFileNameW(g_selfModule, moduleDir, MAX_PATH);
+        if (n != 0 && n < MAX_PATH) {
+            for (DWORD i = n; i > 0; --i) {
+                if (moduleDir[i - 1] == L'\\' || moduleDir[i - 1] == L'/') {
+                    moduleDir[i] = L'\0';
+                    break;
+                }
+            }
         }
     }
-    wcsncat_s(path, L"d3d11_proxy.log", _TRUNCATE);
 
-    FILE* f = nullptr;
-    if (_wfopen_s(&f, path, L"w") == 0 && f) {
-        g_logFile = f;
+    // Preferred location: next to the proxy DLL, which is where a user looks first.
+    if (moduleDir[0]) {
+        wchar_t path[MAX_PATH] = {};
+        wcsncpy_s(path, moduleDir, _TRUNCATE);
+        wcsncat_s(path, L"d3d11_proxy.log", _TRUNCATE);
+        FILE* f = nullptr;
+        if (_wfopen_s(&f, path, L"w") == 0 && f) {
+            g_logFile = f;
+            wcsncpy_s(g_logPathUsed, path, _TRUNCATE);
+            return;
+        }
+    }
+
+    // The game may live under Program Files, where a non-elevated process has no write
+    // access. Silently losing the log there means losing all diagnostics, so fall back to
+    // a per-user location that is always writable.
+    wchar_t fallback[MAX_PATH] = {};
+    DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", fallback, MAX_PATH);
+    if (n > 0 && n < MAX_PATH) {
+        wcsncat_s(fallback, L"\\", _TRUNCATE);
+        wcsncat_s(fallback, L"d3d11_proxy.log", _TRUNCATE);
+        FILE* f = nullptr;
+        if (_wfopen_s(&f, fallback, L"w") == 0 && f) {
+            g_logFile = f;
+            wcsncpy_s(g_logPathUsed, fallback, _TRUNCATE);
+        }
     }
 }
 
@@ -178,6 +203,11 @@ static void LoadRealD3D11() {
 
 static void EnsureInit() {
     InitLog();
+    if (g_logPathUsed[0]) {
+        Log("=== d3d11 proxy loaded; log file: %ls ===", g_logPathUsed);
+    } else {
+        Log("=== d3d11 proxy loaded; WARNING log file could not be created (no writable location) ===");
+    }
     LoadRealD3D11();
     (void)Cfg();
 }

@@ -90,6 +90,8 @@ struct Cmd {
     D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle{};
     D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle{};
     D3D12_CPU_DESCRIPTOR_HANDLE viewHandle{};
+    void* pso = nullptr;
+    void* rootsig = nullptr;
 };
 
 // ---------------------------------------------------------------------------
@@ -386,14 +388,14 @@ public:
         m_open = true;
         return S_OK;
     }
-    void STDMETHODCALLTYPE ClearState() override { m_cmds.clear(); }
+    void STDMETHODCALLTYPE ClearState() { m_cmds.clear(); }
 
-    void STDMETHODCALLTYPE Draw(UINT vc, UINT inst, UINT sv, UINT si) override {
+    void STDMETHODCALLTYPE Draw(UINT vc, UINT inst, UINT sv, UINT si) {
         Cmd c{}; c.type = kCmdDrawInstanced;
         c.u1 = vc; c.u2 = inst; c.u3 = sv; c.u4 = si;
         m_cmds.push_back(c);
     }
-    void STDMETHODCALLTYPE DrawIndexed(UINT ic, UINT inst, UINT ie, INT bv, UINT si) override {
+    void STDMETHODCALLTYPE DrawIndexed(UINT ic, UINT inst, UINT ie, INT bv, UINT si) {
         Cmd c{}; c.type = kCmdDrawIndexedInstanced;
         c.u1 = ic; c.u2 = inst; c.u3 = ie; c.i1 = bv; c.u4 = si;
         m_cmds.push_back(c);
@@ -474,7 +476,7 @@ public:
             Cmd c{}; c.type = kCmdSetVB;
             c.slot = start + i;
             c.stride = views[i].StrideInBytes;
-            c.offset = static_cast<UINT>(views[i].OffsetInBytes);
+            c.offset = static_cast<UINT>(views[i].BufferLocation);
             m_cmds.push_back(c);
         }
     }
@@ -488,7 +490,7 @@ public:
     }
     void STDMETHODCALLTYPE OMSetDepthBounds(FLOAT, FLOAT) override {}
     void STDMETHODCALLTYPE ClearDepthStencilView(D3D12_CPU_DESCRIPTOR_HANDLE dsv,
-        D3D12_CLEAR_FLAGS flags, FLOAT depth, UINT8 stencil, UINT, const D3D12_RECT*) override {
+        D3D12_CLEAR_FLAGS flags, FLOAT depth, UINT8 stencil, UINT, const D3D12_RECT*) {
         Cmd c{}; c.type = kCmdClearDSV; c.dsvHandle = dsv; c.u1 = flags;
         c.clear[0] = depth; c.u2 = stencil;
         m_cmds.push_back(c);
@@ -509,7 +511,7 @@ public:
     void STDMETHODCALLTYPE SetMarker(UINT, const void*, UINT) override {}
     void STDMETHODCALLTYPE BeginEvent(UINT, const void*, UINT) override {}
     void STDMETHODCALLTYPE EndEvent() override {}
-    void STDMETHODCALLTYPE ExecuteIndirect(ID3D12CommandSignature*, UINT, ID3D12Resource*, UINT64, ID3D12Resource*, UINT64) override {}
+    void STDMETHODCALLTYPE ExecuteIndirect(ID3D12CommandSignature*, UINT, ID3D12Resource*, UINT64, ID3D12Resource*, UINT64) {}
 
     // ---- Replay onto the D3D11 immediate context ----
     void Replay(ID3D11DeviceContext* ctx) {
@@ -520,7 +522,7 @@ public:
                 ctx->Draw(c.u1, c.u3);
                 break;
             case kCmdDrawIndexedInstanced:
-                ctx->DrawIndexed(c.u1, c.u2, c.u3, c.i1, c.u4);
+                ctx->DrawIndexed(c.u1, c.u3, c.i1, c.u2);
                 break;
             case kCmdDispatch:
                 ctx->Dispatch(c.u1, c.u2, c.u3);
@@ -544,7 +546,7 @@ public:
                 DescEntry e;
                 if (LookupDescriptor(c.rtvHandle.ptr, &e)) rtv = e.rtv;
                 if (LookupDescriptor(c.dsvHandle.ptr, &e)) dsv = e.dsv;
-                ctx->OMSetRenderTargets(c.u1, &rtv, FALSE, dsv);
+                ctx->OMSetRenderTargets(c.u1, &rtv, dsv);
                 break;
             }
             case kCmdClearRTV: {
@@ -556,7 +558,7 @@ public:
             case kCmdClearDSV: {
                 DescEntry e;
                 if (LookupDescriptor(c.dsvHandle.ptr, &e) && e.dsv)
-                    ctx->ClearDepthStencilView(e.dsv, (UINT)c.u1, c.clear[0], (UINT8)c.u2, 0, nullptr);
+                    ctx->ClearDepthStencilView(e.dsv, (D3D11_CLEAR_FLAGS)c.u1, c.clear[0], (UINT8)c.u2, 0, nullptr);
                 break;
             }
             case kCmdSetPSO:
@@ -619,16 +621,7 @@ public:
     LUID STDMETHODCALLTYPE GetAdapterLuid() override { return m_luid; }
 
     HRESULT STDMETHODCALLTYPE CreateCommandQueue(const D3D12_COMMAND_QUEUE_DESC* pDesc, REFIID riid, void** out) override {
-        if (!pDesc || !out) return E_POINTER;
-        *out = nullptr;
-        auto* q = new (std::nothrow) WrappedCommandQueue(m_ctx);
-        if (!q) return E_OUTOFMEMORY;
-        q->SetDevice(this);
-        q->SetDesc(*pDesc);
-        const HRESULT hr = q->QueryInterface(riid, out);
-        q->Release();
-        Log("  d3d12on11: CreateCommandQueue type=%u -> S_OK", (unsigned)pDesc->Type);
-        return hr;
+        return CreateCommandQueueImpl(pDesc, riid, out);
     }
     HRESULT STDMETHODCALLTYPE CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE type, REFIID riid, void** out) override {
         if (!out) return E_POINTER;
@@ -826,6 +819,7 @@ private:
     friend class WrappedCommandQueue;
     ID3D11DeviceContext* Context() const { return m_ctx; }
 
+    HRESULT CreateCommandQueueImpl(const D3D12_COMMAND_QUEUE_DESC* pDesc, REFIID riid, void** out);
     HRESULT CreateCommittedResourceFromDesc(const D3D12_HEAP_PROPERTIES& heap,
                                             const D3D12_RESOURCE_DESC& desc, REFIID riid, void** out);
     HRESULT CheckFeature(D3D12_FEATURE feature, void* data, UINT size);
@@ -904,6 +898,19 @@ private:
     D3D12_COMMAND_QUEUE_DESC m_desc{};
     std::atomic<ULONG> m_refs{1};
 };
+
+HRESULT WrappedDevice::CreateCommandQueueImpl(const D3D12_COMMAND_QUEUE_DESC* pDesc, REFIID riid, void** out) {
+    if (!pDesc || !out) return E_POINTER;
+    *out = nullptr;
+    auto* q = new (std::nothrow) WrappedCommandQueue(m_ctx);
+    if (!q) return E_OUTOFMEMORY;
+    q->SetDevice(this);
+    q->SetDesc(*pDesc);
+    const HRESULT hr = q->QueryInterface(riid, out);
+    q->Release();
+    Log("  d3d12on11: CreateCommandQueue type=%u -> S_OK", (unsigned)pDesc->Type);
+    return hr;
+}
 
 // ---------------------------------------------------------------------------
 // Heap type -> D3D11 usage mapping

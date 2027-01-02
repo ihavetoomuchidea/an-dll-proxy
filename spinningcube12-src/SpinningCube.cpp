@@ -1,4 +1,4 @@
-// SpinningCube.cpp : Defines the entry point for the application.
+﻿// SpinningCube.cpp : Defines the entry point for the application.
 //
 
 #include "pch.h"
@@ -6,6 +6,7 @@
 #include "SpinningCube.h"
 #include "SpinningCubeMain.h"
 #include "DeviceResources.h"
+#include "StepLog.h"
 
 using namespace Microsoft::WRL;
 
@@ -35,6 +36,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 {
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
+
+    StepLog("=== wWinMain enter ===");
+
 
     // TODO: Place code here.
 
@@ -73,6 +77,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 			GetDeviceResources()->Present();
 		}
 	}
+	StepLog("main loop exit; WaitForGpu");
 
 	g_deviceResources->WaitForGpu();
 
@@ -132,9 +137,14 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
    g_hwnd = hWnd;
 
    g_deviceResources = std::make_shared<DX::DeviceResources>();
+   StepLog("InitInstance: DeviceResources ctor done");
    g_deviceResources->SetWindow(hWnd);
    
+   StepLog("CreateRenderers (about)");
+   
    g_spinningCubeMain.CreateRenderers(g_deviceResources);
+   
+   StepLog("CreateRenderers done");
 
    ShowWindow(hWnd, nCmdShow);
    UpdateWindow(hWnd);
@@ -225,8 +235,11 @@ std::shared_ptr<DX::DeviceResources> GetDeviceResources()
 	if (g_deviceResources == nullptr)
 	{
 		g_deviceResources = std::make_shared<DX::DeviceResources>();
+   StepLog("InitInstance: DeviceResources ctor done");
 		g_deviceResources->SetWindow(g_hwnd);
+		StepLog("CreateRenderers (about)");
 		g_spinningCubeMain.CreateRenderers(g_deviceResources);
+		StepLog("CreateRenderers done");
 	}
 	return g_deviceResources;
 }

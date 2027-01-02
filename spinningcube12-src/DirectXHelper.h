@@ -1,11 +1,14 @@
 ﻿#pragma once
 
+#include "StepLog.h"
+
 namespace DX
 {
 	inline void ThrowIfFailed(HRESULT hr)
 	{
 		if (FAILED(hr))
 		{
+			{ const _com_error e(hr); StepLog("ThrowIfFailed hr=0x%08X (%s)", (unsigned)hr, e.ErrorMessage()); }
 			// Set a breakpoint on this line to catch Win32 API errors.
 			_com_issue_error(hr);
 		}

@@ -15,6 +15,7 @@
 #include <windows.h>
 #include <atomic>
 #include <cstring>
+#include <shlobj.h>
 
 namespace {
 
@@ -408,14 +409,36 @@ HRESULT CreateD3D11Backend(D3D_DRIVER_TYPE driverType, D3D_FEATURE_LEVEL fl,
         UINT, const D3D_FEATURE_LEVEL*, UINT, UINT, ID3D11Device**, D3D_FEATURE_LEVEL*, ID3D11DeviceContext**);
     static PFN_D3D11CreateDeviceT pfnCreate = nullptr;
     if (!pfnCreate) {
+        // CRITICAL: never LoadLibrary the system d3d11.dll under its own base name.
+        // The loader registers it as "d3d11.dll"; any later LoadLibrary("d3d11.dll") by
+        // the engine then returns that already-loaded module instead of the engine-dir
+        // d3d11 proxy, silently defeating the UAV repairs. Load a renamed copy so the
+        // original name stays free.
         wchar_t sysDir[MAX_PATH] = {};
         UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
         if (n == 0 || n >= MAX_PATH) return E_FAIL;
+
+        wchar_t backendDir[MAX_PATH] = {};
+        if (!SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_LOCAL_APPDATA, nullptr, 0, backendDir))) return E_FAIL;
+        wcsncat_s(backendDir, L"\\dllproxy", _TRUNCATE);
+        CreateDirectoryW(backendDir, nullptr);
+
         wchar_t path[MAX_PATH] = {};
-        wcsncat_s(path, sysDir, _TRUNCATE);
-        wcsncat_s(path, L"\\d3d11.dll", _TRUNCATE);
+        wcsncat_s(path, backendDir, _TRUNCATE);
+        wcsncat_s(path, L"\\d3d11_backend.dll", _TRUNCATE);
+
+        wchar_t src[MAX_PATH] = {};
+        wcsncat_s(src, sysDir, _TRUNCATE);
+        wcsncat_s(src, L"\\d3d11.dll", _TRUNCATE);
+        if (!CopyFileW(src, path, FALSE)) {
+            Log("  d3d12on11: cannot stage backend copy (%lu)", GetLastError());
+            return E_FAIL;
+        }
         HMODULE d3d11 = LoadLibraryExW(path, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
-        if (!d3d11) return E_FAIL;
+        if (!d3d11) {
+            Log("  d3d12on11: cannot load staged backend (%lu)", GetLastError());
+            return E_FAIL;
+        }
         pfnCreate = reinterpret_cast<PFN_D3D11CreateDeviceT>(GetProcAddress(d3d11, "D3D11CreateDevice"));
         if (!pfnCreate) return E_FAIL;
     }

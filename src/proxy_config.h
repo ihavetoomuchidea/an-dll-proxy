@@ -116,6 +116,12 @@ bool d3d11DisableVtableHook = false;
 // no GetDesc masquerade. Bisects whether the anti-cheat reacts to the existence of the
 // wrapper heap objects or to the behaviour deviation they introduce.
     int d3d11WrapperBypassFix = 0;
+
+// d3d11DisableMasquerade: keep format translation + CheckFormatSupport fix, but skip
+// MasqueradeStore/PatchHeapObj entirely - driver objects are returned unmodified.
+// Bisects whether the embedded anti-cheat reacts to the vtable patching of REAL driver
+// objects (integrity scan) rather than to the format behaviour itself.
+    int d3d11DisableMasquerade = 0;
 };
 
 // Set once in DllMain so the config loader can locate the ini next to the proxy DLL.

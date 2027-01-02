@@ -15,6 +15,7 @@
 
 #include "uav_hook.h"
 #include "proxy_config.h"
+#include "context_hook.h"
 #include "call_trace.h"
 
 #include <cstdio>
@@ -1035,6 +1036,8 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
 // records the HRESULT on failure, so the crash trace names the exact failing call.
 
 static void* g_origGeneric[kVtableSlots] = {};
+typedef void(STDMETHODCALLTYPE* PFN_GetImmediateContext)(ID3D11Device*, ID3D11DeviceContext**);
+static PFN_GetImmediateContext g_origGetImmediateContext = nullptr;
 
 template <int Slot>
 static HRESULT STDMETHODCALLTYPE Hook_FailLog(
@@ -1048,6 +1051,12 @@ static HRESULT STDMETHODCALLTYPE Hook_FailLog(
         Log("Device slot %d FAILED hr=0x%08X self=%p a=%p b=%p", Slot,
             (unsigned)hr, (void*)self, (void*)a, (void*)b);
     }
+    return hr;
+}
+
+static void STDMETHODCALLTYPE Hook_GetImmediateContext(ID3D11Device* self, ID3D11DeviceContext** out) {
+    HRESULT hr = g_origGetImmediateContext(self, out);
+    if (SUCCEEDED(hr) && out && *out) InstallContextHook(*out);
     return hr;
 }
 
@@ -1170,6 +1179,12 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
 
     PatchFailLogSlots(vtable);
+
+    // Hook GetImmediateContext (slot 33): UE RHI init obtains its render context through
+    // this call AFTER device creation, and the context it returns was never hooked. Route
+    // it through a wrapper that installs the context hook on every returned context.
+    g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
+    vtable[33] = (void*)&Hook_GetImmediateContext;
 
     g_patchedVtable = vtable;
     Log("hook: patched real ID3D11Device vtable in place at %p "

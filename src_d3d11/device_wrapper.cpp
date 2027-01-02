@@ -182,8 +182,12 @@ static bool PatchHeapObj(void* obj, int getDescSlot, void* getDescHook) {
 
 // Masquerade registration + heap patch, per object kind.
 static void MasqueradeResource(ID3D11Resource* res, DXGI_FORMAT requested, int kind) {
-    if (!res || Cfg().d3d11WrapperBypassFix != 0 || Cfg().d3d11DisableMasquerade != 0) return;
+    if (!res || Cfg().d3d11WrapperBypassFix != 0) return;
+    // The format bookkeeping map is invisible side-channel state and must ALWAYS be
+    // recorded when translation is on - view-desc translation on the create paths
+    // keys off it (MasqueradeGet). Only the vtable patching below is skippable.
     MasqueradeStore(res, requested);
+    if (Cfg().d3d11DisableMasquerade != 0) return; // no vtable patching of real objects
     static void* hooks[3] = {
         (void*)&Hook_Tex1DGetDesc, (void*)&Hook_Tex2DGetDesc, (void*)&Hook_Tex3DGetDesc
     };
@@ -191,7 +195,9 @@ static void MasqueradeResource(ID3D11Resource* res, DXGI_FORMAT requested, int k
     PatchHeapObj(res, 8, hooks[kind]);
 }
 static void MasqueradeView(ID3D11View* view, DXGI_FORMAT requested) {
-    if (!view || Cfg().d3d11WrapperBypassFix != 0 || Cfg().d3d11DisableMasquerade != 0) return;
+    if (!view || Cfg().d3d11WrapperBypassFix != 0) return;
+    MasqueradeStore(view, requested); // bookkeeping stays even when patching is off
+    if (Cfg().d3d11DisableMasquerade != 0) return; // no vtable patching of real objects
     MasqueradeStore(view, requested);
     // view GetDesc slot: 9 (IUnknown 0..2, DeviceChild 3..6, View 7=GetResource, 8..,
     // per d3d11.h ID3D11View has GetResource at 7 then GetDesc at 8 for RTV/SRV/UAV

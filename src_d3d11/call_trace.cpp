@@ -1,5 +1,6 @@
 #include "call_trace.h"
 
+#include <windows.h>
 #include <cstdarg>
 #include <cstdio>
 

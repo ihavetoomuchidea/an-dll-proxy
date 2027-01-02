@@ -1103,10 +1103,9 @@ static void PatchFailLogSlots(void** vtable) {
     vtable[27] = (void*)&Hook_FailLog<27>;
     vtable[28] = (void*)&Hook_FailLog<28>;
     vtable[30] = (void*)&Hook_FailLog<30>;
-    vtable[39] = (void*)&Hook_FailLog<39>;
     VirtualProtect(vtable, bytes, oldProtect, &oldProtect);
     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
-    Log("hook: fail-log wrappers installed on device slots 10..39 (excl. 14)");
+    Log("hook: fail-log wrappers installed on device slots 10..33 (excl. 14)");
 }
 
 void InstallD3D11DeviceHook(ID3D11Device* device) {

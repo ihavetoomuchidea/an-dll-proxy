@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <intrin.h>
+#include <cstdint>
 
 // Loader data table entry offsets (x64): the three list links are at +0x00/+0x08/+0x10,
 // DllBase at +0x20, BaseDllName UNICODE_STRING at +0x58.

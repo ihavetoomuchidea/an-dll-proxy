@@ -104,6 +104,12 @@ bool d3d11DisableVtableHook = false;
 // Purpose: discriminate whether the embedded anti-cheat reacts to the proxy's
 // instrumentation (VEH hook / log files) rather than to the wrapper objects themselves.
     int aceQuiet = 0;
+
+// d3d11DisableDeviceWrapper: skip InstallDeviceWrapper entirely - the engine gets the
+// real ID3D11Device pointer and sees bit-identical behaviour. Combined with
+// D3D11DisableVtableHook=1 this is the pure-forwarder baseline used to bisect whether
+// the embedded anti-cheat reacts to the wrapper objects or to something else.
+    int d3d11DisableDeviceWrapper = 0;
 };
 
 // Set once in DllMain so the config loader can locate the ini next to the proxy DLL.

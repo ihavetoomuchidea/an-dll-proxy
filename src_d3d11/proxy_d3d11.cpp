@@ -392,7 +392,8 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
             DriverTypeName(useDriverType));
         // ACE-safe UAV repair: heap COM wrapper instead of system-DLL vtable patching.
-        if (ppDevice && *ppDevice) InstallDeviceWrapper(ppDevice);
+        // Skippable for the pure-forwarder anti-cheat bisect baseline.
+        if (ppDevice && *ppDevice && Cfg().d3d11DisableDeviceWrapper == 0) InstallDeviceWrapper(ppDevice);
     } else {
         Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
             DriverTypeName(useDriverType), (void*)useAdapter, Flags);
@@ -465,7 +466,7 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
             (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
             DriverTypeName(useDriverType));
-        if (ppDevice && *ppDevice) InstallDeviceWrapper(ppDevice);
+        if (ppDevice && *ppDevice && Cfg().d3d11DisableDeviceWrapper == 0) InstallDeviceWrapper(ppDevice);
     }
     return hr;
 }

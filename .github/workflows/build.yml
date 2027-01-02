@@ -98,7 +98,10 @@ jobs:
           }
 
           # Optional artifacts.
-          foreach ($item in @{ 'd3d12_spin_cube.exe' = 'd3d12_spin_cube.exe' }.GetEnumerator()) {
+          foreach ($item in @{
+              'd3d12_spin_cube.exe' = 'd3d12_spin_cube.exe'
+              'dx12_probe.exe'      = 'dx12_probe.exe'
+            }.GetEnumerator()) {
             $file = Get-Built $item.Key
             if ($file) {
               Copy-Item $file.FullName (Join-Path 'dist' $item.Value) -Force

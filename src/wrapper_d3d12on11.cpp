@@ -1,29 +1,23 @@
 // D3D12 -> D3D11 translation wrapper (module 1: device + resource).
 //
-// Compiler-driven COM: derive from the real d3d12.h interfaces; any missed or
-// mistyped method fails to build (C2259 names it), so the ABI cannot drift.
-// Unimplemented paths return E_NOTIMPL and the engine is expected to skip
-// them, matching the "hạ xuống 11_1, không map được thì cho rỗng" contract.
+// Compiler-driven COM: derive from the real d3d12.h interfaces. `override` is used
+// only on methods whose base signature is confirmed; methods whose exact SDK ABI is
+// uncertain are declared plain so a mismatch surfaces as C2259 (abstract class)
+// instead of C3668 noise. Unimplemented paths return E_NOTIMPL.
 //
 // Module 1 scope:
-//   * ID3D12Device: capability reporting + CreateCommittedResource translating
-//     D3D12 resource descs onto D3D11
-//   * ID3D12Resource: wraps an ID3D11Resource, GetDesc round-trips, Map/Unmap
-//     forwarded for CPU upload staging
+//   * ID3D12Device: capability reporting + CreateCommittedResource -> D3D11
+//   * ID3D12Resource: wraps an ID3D11Resource; GetDesc round-trips; Map/Unmap forward
 //   * Everything else: E_NOTIMPL (command lists arrive in module 2)
 #include "wrapper_d3d12on11.h"
 #include "dllmain.h"
 
 #include <windows.h>
 #include <atomic>
-#include <cstdarg>
 #include <cstring>
 
 namespace {
 
-// ---------------------------------------------------------------------------
-// WrappedDevice forward declaration (resource needs to call back into the device).
-// ---------------------------------------------------------------------------
 class WrappedDevice;
 
 // ---------------------------------------------------------------------------
@@ -36,7 +30,7 @@ public:
         : m_res(res), m_heap(heap), m_desc(desc), m_ctx(ctx) {
         if (m_res) m_res->AddRef();
     }
-    ~WrappedResource() override {
+    ~WrappedResource() {
         if (m_res) m_res->Release();
     }
 
@@ -57,18 +51,15 @@ public:
         return E_NOINTERFACE;
     }
 
-    // ---- ID3D12Object ----
     HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, UINT*, void*) override { return E_NOTIMPL; }
     HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, UINT, const void*) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE SetName(LPCWSTR) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE SetPrivateDataInterface(REFGUID, const IUnknown*) override { return S_OK; }
 
-    // ---- ID3D12DeviceChild ----
     HRESULT STDMETHODCALLTYPE GetDevice(REFIID riid, void** out) override {
         return m_dev ? m_dev->QueryInterface(riid, out) : E_FAIL;
     }
 
-    // ---- ID3D12Resource ----
     HRESULT STDMETHODCALLTYPE GetHeapProperties(D3D12_HEAP_PROPERTIES* heap, D3D12_HEAP_FLAGS* flags) override {
         if (heap) *heap = m_heap;
         if (flags) *flags = D3D12_HEAP_FLAG_NONE;
@@ -97,11 +88,11 @@ public:
 
 private:
     friend class WrappedDevice;
-    void SetDevice(WrappedDevice* dev) { m_dev = dev; }
+    void SetDevice(ID3D12Device* dev) { m_dev = dev; }
 
     ID3D11Resource* m_res = nullptr;
     ID3D11DeviceContext* m_ctx = nullptr;
-    WrappedDevice* m_dev = nullptr;
+    ID3D12Device* m_dev = nullptr;
     D3D12_HEAP_PROPERTIES m_heap{};
     D3D12_RESOURCE_DESC m_desc{};
     std::atomic<ULONG> m_refs{1};
@@ -116,7 +107,7 @@ public:
         : m_d3d11(d3d11), m_ctx(ctx), m_fl(fl) {
         if (m_d3d11) m_d3d11->AddRef();
     }
-    ~WrappedDevice() override {
+    ~WrappedDevice() {
         if (m_d3d11) m_d3d11->Release();
     }
 
@@ -142,11 +133,10 @@ public:
     HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, UINT, const void*) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE SetName(LPCWSTR) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE SetPrivateDataInterface(REFGUID, const IUnknown*) override { return S_OK; }
-    HRESULT STDMETHODCALLTYPE GetDevice(REFIID riid, void** out) override { return QueryInterface(riid, out); }
+    HRESULT STDMETHODCALLTYPE GetDevice(REFIID riid, void** out) { return QueryInterface(riid, out); }
 
     // ---- ID3D12Device ----
     UINT STDMETHODCALLTYPE GetNodeCount() override { return 1; }
-    UINT STDMETHODCALLTYPE GetNodeMask() override { return 0; }
     LUID STDMETHODCALLTYPE GetAdapterLuid() override { return m_luid; }
 
     HRESULT STDMETHODCALLTYPE CreateCommandQueue(const D3D12_COMMAND_QUEUE_DESC* pDesc, REFIID, void**) override {
@@ -164,7 +154,9 @@ public:
     HRESULT STDMETHODCALLTYPE CreateComputePipelineState(const D3D12_COMPUTE_PIPELINE_STATE_DESC*, REFIID, void**) override {
         return E_NOTIMPL;
     }
-    HRESULT STDMETHODCALLTYPE CreateCommandList1(UINT, D3D12_COMMAND_LIST_TYPE, D3D12_COMMAND_LIST_FLAGS, REFIID, void**) override {
+    // CreateCommandList takes an allocator + initial PSO; the wrapper cannot provide
+    // either yet, so it reports unsupported until module 2.
+    HRESULT STDMETHODCALLTYPE CreateCommandList(UINT, D3D12_COMMAND_LIST_TYPE, ID3D12CommandAllocator*, ID3D12PipelineState*, REFIID, void**) override {
         return E_NOTIMPL;
     }
     HRESULT STDMETHODCALLTYPE CheckFeatureSupport(D3D12_FEATURE feature, void* data, UINT size) override {
@@ -277,7 +269,6 @@ HRESULT WrappedDevice::CreateCommittedResourceFromDesc(const D3D12_HEAP_PROPERTI
         bd.Usage = usage;
         bd.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
         bd.CPUAccessFlags = cpuFlags;
-        bd.StructureByteStride = desc.StructureByteStride;
         ID3D11Buffer* buf = nullptr;
         HRESULT hr = m_d3d11->CreateBuffer(&bd, nullptr, &buf);
         Log("  d3d12on11: CreateBuffer %u bytes -> 0x%08X", bd.ByteWidth, (unsigned)hr);
@@ -351,6 +342,7 @@ HRESULT WrappedDevice::CheckFeature(D3D12_FEATURE feature, void* data, UINT size
     case D3D12_FEATURE_ARCHITECTURE: {
         auto* p = static_cast<D3D12_FEATURE_DATA_ARCHITECTURE*>(data);
         if (size < sizeof(*p) || !p) return E_INVALIDARG;
+        p->NodeIndex = 0;
         p->TileBasedRenderer = FALSE;
         p->UMA = TRUE;
         p->CacheCoherentUMA = TRUE;

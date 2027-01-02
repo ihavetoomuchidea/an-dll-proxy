@@ -388,14 +388,14 @@ public:
         m_open = true;
         return S_OK;
     }
-    void STDMETHODCALLTYPE ClearState() { m_cmds.clear(); }
+    void STDMETHODCALLTYPE ClearState(ID3D12PipelineState*) override { m_cmds.clear(); }
 
-    void STDMETHODCALLTYPE Draw(UINT vc, UINT inst, UINT sv, UINT si) {
+    void STDMETHODCALLTYPE DrawInstanced(UINT vc, UINT inst, UINT sv, UINT si) override {
         Cmd c{}; c.type = kCmdDrawInstanced;
         c.u1 = vc; c.u2 = inst; c.u3 = sv; c.u4 = si;
         m_cmds.push_back(c);
     }
-    void STDMETHODCALLTYPE DrawIndexed(UINT ic, UINT inst, UINT ie, INT bv, UINT si) {
+    void STDMETHODCALLTYPE DrawIndexedInstanced(UINT ic, UINT inst, UINT ie, INT bv, UINT si) override {
         Cmd c{}; c.type = kCmdDrawIndexedInstanced;
         c.u1 = ic; c.u2 = inst; c.u3 = ie; c.i1 = bv; c.u4 = si;
         m_cmds.push_back(c);
@@ -507,7 +507,7 @@ public:
     void STDMETHODCALLTYPE BeginQuery(ID3D12QueryHeap*, D3D12_QUERY_TYPE, UINT) override {}
     void STDMETHODCALLTYPE EndQuery(ID3D12QueryHeap*, D3D12_QUERY_TYPE, UINT) override {}
     void STDMETHODCALLTYPE ResolveQueryData(ID3D12QueryHeap*, D3D12_QUERY_TYPE, UINT, UINT, ID3D12Resource*, UINT64) override {}
-    void STDMETHODCALLTYPE SetPredication(ID3D12QueryHeap*, UINT, BOOL) override {}
+    void STDMETHODCALLTYPE SetPredication(ID3D12Resource*, UINT64, D3D12_PREDICATION_OP) override {}
     void STDMETHODCALLTYPE SetMarker(UINT, const void*, UINT) override {}
     void STDMETHODCALLTYPE BeginEvent(UINT, const void*, UINT) override {}
     void STDMETHODCALLTYPE EndEvent() override {}
@@ -519,10 +519,10 @@ public:
         for (const Cmd& c : m_cmds) {
             switch (c.type) {
             case kCmdDrawInstanced:
-                ctx->Draw(c.u1, c.u3);
+                ctx->DrawInstanced(c.u1, c.u2, c.u3, c.u4);
                 break;
             case kCmdDrawIndexedInstanced:
-                ctx->DrawIndexed(c.u1, c.u3, c.i1, c.u2);
+                ctx->DrawIndexedInstanced(c.u1, c.u2, c.u3, c.i1, c.u4);
                 break;
             case kCmdDispatch:
                 ctx->Dispatch(c.u1, c.u2, c.u3);
@@ -558,7 +558,7 @@ public:
             case kCmdClearDSV: {
                 DescEntry e;
                 if (LookupDescriptor(c.dsvHandle.ptr, &e) && e.dsv)
-                    ctx->ClearDepthStencilView(e.dsv, (D3D11_CLEAR_FLAGS)c.u1, c.clear[0], (UINT8)c.u2, 0, nullptr);
+                    ctx->ClearDepthStencilView(e.dsv, c.u1, c.clear[0], c.u2, 0, nullptr);
                 break;
             }
             case kCmdSetPSO:
@@ -886,7 +886,6 @@ public:
         if (freq) *freq = 1000000000;
         return S_OK;
     }
-    HRESULT STDMETHODCALLTYPE GetClockInfo(UINT64*) override { return E_NOTIMPL; }
 
     void SetDevice(ID3D12Device* dev) { m_dev = dev; }
     void SetDesc(const D3D12_COMMAND_QUEUE_DESC& d) { m_desc = d; }
@@ -1047,10 +1046,9 @@ HRESULT CreateD3D11Backend(D3D_DRIVER_TYPE driverType, D3D_FEATURE_LEVEL fl,
         UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
         if (n == 0 || n >= MAX_PATH) return E_FAIL;
         wchar_t backendDir[MAX_PATH] = {};
-        wchar_t* appData = nullptr;
-        if (FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &appData))) return E_FAIL;
+        wchar_t appData[MAX_PATH] = {};
+        if (!GetEnvironmentVariableW(L"LOCALAPPDATA", appData, MAX_PATH)) return E_FAIL;
         wcsncpy_s(backendDir, appData, _TRUNCATE);
-        CoTaskMemFree(appData);
         wcsncat_s(backendDir, L"\\dllproxy", _TRUNCATE);
         CreateDirectoryW(backendDir, nullptr);
         wchar_t path[MAX_PATH] = {};

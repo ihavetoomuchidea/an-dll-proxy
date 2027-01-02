@@ -80,7 +80,9 @@ static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
         if (!fn) {
             // Leaf function: the return address sits at the top of the stack.
             if (!c.Rsp) break;
-            const ULONG64 ret = *(ULONG64*)c.Rsp;
+            ULONG64 ret = 0;
+            // RSP can point into a guard/decommitted page inside VM-packed code.
+            __try { ret = *(volatile ULONG64*)c.Rsp; } __except (EXCEPTION_EXECUTE_HANDLER) { break; }
             if (ret <= pc || ret == 0) break;
             c.Rip = ret;
             c.Rsp += 8;
@@ -92,7 +94,19 @@ static void WalkStackFromContextImpl(CONTEXT* ctx, char* line, int lineSize,
         const ULONG64 oldRip = c.Rip;
         const ULONG64 oldRsp = c.Rsp;
         // UNW_FLAG_NHANDLER (0): just unwind, do not run any language handler.
-        unwind(0 /*HandlerType*/, imageBase, pc, fn, &c, &handlerData, &establisher, nullptr);
+        // VM-packed code can carry junk unwind metadata; a fault inside RtlVirtualUnwind
+        // would kill this handler process-wide and truncate the crash log. Degrade to the
+        // leaf-frame pop instead, which still yields a usable (if shorter) chain.
+        __try {
+            unwind(0 /*HandlerType*/, imageBase, pc, fn, &c, &handlerData, &establisher, nullptr);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            c.Rip = oldRip; c.Rsp = oldRsp;
+            if (!c.Rsp) break;
+            ULONG64 ret = 0;
+            __try { ret = *(volatile ULONG64*)c.Rsp; } __except (EXCEPTION_EXECUTE_HANDLER) { break; }
+            if (!ret || ret <= pc) break;
+            c.Rip = ret; c.Rsp += 8;
+        }
         if (c.Rip == oldRip && c.Rsp == oldRsp) break;  // no progress, avoid a loop
     }
 }
@@ -234,20 +248,22 @@ static LONG CALLBACK CrashHandler(EXCEPTION_POINTERS* info) {
     // where the exception dispatcher and every registered VEH sit on top of the real frames,
     // so it shows dispatch machinery instead of the faulting call chain. Unwinding from the
     // CONTEXT record of the fault gives the genuine sequence of callers.
-    Append("stack (unwound from faulting context):\r\n");
-    WalkStackFromContext(info->ContextRecord, line, sizeof(line), frame, sizeof(frame));
-
     // The tail of hooked calls right before the fault. This is what ties a crash that
     // happens far from the proxy back to the exact D3D11 call the engine was making.
     // The sequence number is always reported: an empty ring is itself a finding, because
     // it proves the faulting process had not made a single hooked call yet (and is likely
     // not the process that owns the device the engine is using).
+    // This is dumped BEFORE the stack walk: a fault inside the unwinder (VM-packed code
+    // carries junk unwind metadata) previously truncated the log before this section ran.
     wsprintfA(line, "trace seq      : %lu\r\n", TraceCurrentSeq());
     Append(line);
     TraceDumpRecent([](const char* text) { AppendRaw(text, (DWORD)lstrlenA(text)); }, 24);
     if (TraceCurrentSeq() == 0) {
         Append("  (ring empty: this process never made a hooked D3D11 call)\r\n");
     }
+
+    Append("stack (unwound from faulting context):\r\n");
+    WalkStackFromContext(info->ContextRecord, line, sizeof(line), frame, sizeof(frame));
 
     Append("=== END CRASH RECORDER ===\r\n");
 

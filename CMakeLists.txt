@@ -23,17 +23,20 @@ option(BUILD_D3D12ON11 "Build the D3D12On11 wrapper (needs the Windows SDK d3d12
 # and any VS install with the SDK). If missing, the wrapper is compiled out and the proxy
 # keeps its plain D3D12 behaviour.
 if (BUILD_D3D12ON11)
-    get_filename_component(SDK_LIB_ROOT "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Kits\\Installed Roots;KitsRoot10]" ABSOLUTE CACHE)
-    file(GLOB SDK_D3D12ON11 RELATIVE "${SDK_LIB_ROOT}" "${SDK_LIB_ROOT}/*/um/x64/d3d12on11.lib")
-    if (NOT SDK_D3D12ON11)
+    # GitHub runners and VS shells set WindowsSdkDir + WindowsSDKVersion; the registry path
+    # is only a fallback for environments where those variables are missing.
+    file(TO_CMAKE_PATH "$ENV{WindowsSdkDir}" SDK_DIR_ENV)
+    string(REPLACE "\\" "" SDK_VER_ENV "$ENV{WindowsSDKVersion}")
+    find_library(D3D12ON11_LIB d3d12on11
+        PATHS "${SDK_DIR_ENV}Lib/${SDK_VER_ENV}um/x64"
+              "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64")
+    if (NOT D3D12ON11_LIB)
         message(STATUS "d3d12on11.lib not found - building without the D3D12On11 wrapper")
         set(BUILD_D3D12ON11 OFF)
     else()
-        list(SORT SDK_D3D12ON11 ORDER DESCENDING)
-        list(GET SDK_D3D12ON11 0 SDK_UM_SUB)
-        get_filename_component(SDK_UM_DIR "${SDK_LIB_ROOT}/${SDK_UM_SUB}" DIRECTORY)
-        get_filename_component(SDK_INC_ROOT "${SDK_LIB_ROOT}" DIRECTORY)
-        message(STATUS "d3d12on11 lib: ${SDK_LIB_ROOT}/${SDK_UM_SUB}")
+        get_filename_component(SDK_UM_DIR "${D3D12ON11_LIB}" DIRECTORY)
+        get_filename_component(SDK_INC_ROOT "${SDK_UM_DIR}/../../../Include" ABSOLUTE)
+        message(STATUS "d3d12on11 lib: ${D3D12ON11_LIB}")
     endif()
 endif()
 

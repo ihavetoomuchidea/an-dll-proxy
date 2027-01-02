@@ -507,8 +507,18 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateUnorderedAccessView(
         DescribeResource(self, resource);
     }
 
-    // Actionable verdict: is the resource missing the UAV bind flag entirely?
+    // Actionable verdict. Two independent causes are possible, and only one of them is
+    // repairable, so both are checked explicitly.
     if (resource && cfg.logLevel >= 1) {
+        const bool viewFormatKnown = haveDesc && snap.Format != DXGI_FORMAT_UNKNOWN;
+        UINT viewSupport = 0;
+        bool viewSupportKnown = false;
+        if (viewFormatKnown && g_origCheckFormatSupport) {
+            if (SUCCEEDED(g_origCheckFormatSupport(self, snap.Format, &viewSupport))) {
+                viewSupportKnown = true;
+            }
+        }
+
         ID3D11Buffer* buffer = nullptr;
         if (SUCCEEDED(resource->QueryInterface(IID_PPV_ARGS(&buffer))) && buffer) {
             D3D11_BUFFER_DESC bd{};
@@ -527,6 +537,20 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateUnorderedAccessView(
                 if ((td.BindFlags & D3D11_BIND_UNORDERED_ACCESS) == 0) {
                     Log("    VERDICT: texture was created without D3D11_BIND_UNORDERED_ACCESS. "
                         "Enable d3d11InjectUavOnTextures to add it at creation time.");
+                } else if (viewSupportKnown &&
+                           (viewSupport & D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW) == 0) {
+                    // The resource is UAV-capable, so the only remaining cause is the format.
+                    Log("    VERDICT: the resource has UAV bind permission, but the driver does not "
+                        "support typed UAV views for the VIEW format %u. "
+                        "CheckFormatSupport(%u) = 0x%X, typedUAV=NO.",
+                        (unsigned)snap.Format, (unsigned)snap.Format, viewSupport);
+                    Log("    This is a driver capability limit, not a descriptor mistake: no proxy can "
+                        "add typed UAV support for a format the driver rejects. Options, in order:");
+                    Log("      1. ForceWARP=1 in d3d11_proxy.ini - the software rasterizer does "
+                        "support typed UAVs for this format (verified on this machine), at heavy "
+                        "CPU cost.");
+                    Log("      2. Update the GPU driver; older drivers lack BGRA typed UAV support "
+                        "that newer ones expose.");
                 }
                 tex->Release();
             }

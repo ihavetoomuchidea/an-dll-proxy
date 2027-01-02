@@ -90,6 +90,37 @@ Log của game sau khi cài bản sửa: **0 dòng `FAILED`, 0 dòng `VERDICT`**
 
 ---
 
+## 2b. Nghiệm pháp quyết định: dịch format BGRA -> RGBA (đã hoạt động)
+
+`B8G8R8A8` không có typed UAV trên GPU này, nhưng `R8G8B8A8` thì có, và **hai layout là 4
+byte/pixel giống hệt nhau**. Nên có thể tạo texture ở họ RGBA rồi dịch mọi view, giá trị
+float4 mà shader đọc/ghi **không đổi**.
+
+Đo trực tiếp trên Intel HD 5500:
+
+| Hình dạng | SRV | RTV | UAV |
+| --- | --- | --- | --- |
+| resource 90, views 87 (game gốc) | OK | OK | **FAIL** `0x80070057` |
+| resource 27, views 28 (dịch) | OK | OK | **OK** |
+| resource 27, views 87 (lẫn lộn) | FAIL | FAIL | FAIL |
+
+Kết luận: phải dịch **nhất quán cả resource lẫn mọi view**. Đã cài đặt trong proxy
+(`D3D11TranslateBgraUav=1`), hook `CreateTexture1D/2D/3D`, `CreateShaderResourceView`,
+`CreateRenderTargetView`, `CreateUnorderedAccessView`.
+
+Kiểm chứng lại đúng ca của game, trên **GPU thật** (`driverType=HARDWARE`):
+
+```
+tex OK | SRV87 OK | RTV87 OK | UAV87 ** OK **
+CreateTexture2D FIX: format 90 (BGRA) -> 27 (RGBA) so a typed UAV is possible (452x256)
+CreateShaderResourceView  FIX: 87 -> 28
+CreateRenderTargetView    FIX: 87 -> 28
+CreateUnorderedAccessView FIX: 87 -> 28
+```
+
+Đánh đổi: các biến thể sRGB mất hành vi sRGB (chỉ UNORM RGBA mới có typed UAV trên GPU
+này), nên có thể lệch gamma nhẹ ở đúng target đó.
+
 ## 3. Chặn hiện tại
 
 Sau khi qua UAV, game hiện hộp thoại:

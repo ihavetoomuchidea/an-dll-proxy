@@ -281,10 +281,27 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         STEP(g_cl->Reset(g_alloc, g_pso), "ClReset")
         D3D12_CPU_DESCRIPTOR_HANDLE h = g_rtvHeap->GetCPUDescriptorHandleForHeapStart();
         h.ptr += g_frameIndex * g_rtvSize;
+        // Back buffers from a FLIP swapchain sit in COMMON state after Present; D3D12
+        // requires an explicit transition to RENDER_TARGET before drawing. Hardware
+        // drivers tolerate the omission; WARP removes the device (observed).
+        D3D12_RESOURCE_BARRIER barrier = {};
+        barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        barrier.Transition.pResource = g_rt[g_frameIndex];
+        barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COMMON;
+        barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+        g_cl->ResourceBarrier(1, &barrier);
         g_cl->OMSetRenderTargets(1, &h, FALSE, nullptr);
         g_cl->RSSetViewports(1, &vp);
         g_cl->RSSetScissorRects(1, &sr);
         g_cl->DrawInstanced(3, 1, 0, 0);
+        D3D12_RESOURCE_BARRIER back = {};
+        back.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        back.Transition.pResource = g_rt[g_frameIndex];
+        back.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        back.Transition.StateAfter = D3D12_RESOURCE_STATE_COMMON;
+        back.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+        g_cl->ResourceBarrier(1, &back);
         STEP(g_cl->Close(), "ClClose")
 
         ID3D12CommandList* lists[] = { g_cl };

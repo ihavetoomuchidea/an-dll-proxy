@@ -218,6 +218,35 @@ public:
     HRESULT STDMETHODCALLTYPE CreateCommandSignature(const D3D12_COMMAND_SIGNATURE_DESC*, ID3D12RootSignature*, REFIID, void**) override { return E_NOTIMPL; }
     void STDMETHODCALLTYPE GetResourceTiling(ID3D12Resource*, UINT*, D3D12_PACKED_MIP_INFO*, D3D12_TILE_SHAPE*, UINT*, UINT, D3D12_SUBRESOURCE_TILING*) override {}
 
+    // Shared-handle / residency / fence bookkeeping: no D3D11 equivalent at this level.
+    HRESULT STDMETHODCALLTYPE CreateSharedHandle(ID3D12DeviceChild*, const SECURITY_ATTRIBUTES*, DWORD, LPCWSTR, HANDLE*) override { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE OpenSharedHandle(HANDLE, REFIID, void**) override { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE OpenSharedHandleByName(LPCWSTR, DWORD, HANDLE*) override { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE MakeResident(UINT, ID3D12Pageable* const*) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE Evict(UINT, ID3D12Pageable* const*) override { return S_OK; }
+    HRESULT STDMETHODCALLTYPE CreateFence(UINT64 initial, D3D12_FENCE_FLAGS, REFIID, void**) override { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE GetDeviceRemovedReason() override { return S_OK; }
+    void STDMETHODCALLTYPE GetCopyableFootprints(const D3D12_RESOURCE_DESC* desc, UINT firstSub, UINT numSubs,
+        UINT64 baseOffset, D3D12_PLACED_SUBRESOURCE_FOOTPRINT* layouts, UINT* numRows,
+        UINT64* rowSizes, UINT64* totalBytes) override {
+        // 256-aligned block layout, one mip, full-size rows: good enough for the
+        // upload paths the engine exercises first; refine in module 2 if needed.
+        for (UINT i = 0; i < numSubs; ++i) {
+            if (layouts) {
+                layouts[i].Offset = baseOffset + i * 256;
+                layouts[i].Footprint.Format = desc ? desc->Format : DXGI_FORMAT_UNKNOWN;
+                layouts[i].Footprint.Width = desc ? static_cast<UINT>(desc->Width) : 0;
+                layouts[i].Footprint.Height = desc ? desc->Height : 0;
+                layouts[i].Footprint.Depth = desc ? desc->DepthOrArraySize : 0;
+                layouts[i].Footprint.RowPitch = 256;
+            }
+            if (numRows) numRows[i] = 1;
+            if (rowSizes) rowSizes[i] = 0;
+        }
+        if (totalBytes) *totalBytes = 0;
+    }
+    HRESULT STDMETHODCALLTYPE SetStablePowerState(BOOL) override { return E_NOTIMPL; }
+
 private:
     friend class WrappedResource;
     ID3D11DeviceContext* Context() const { return m_ctx; }
@@ -336,7 +365,6 @@ HRESULT WrappedDevice::CheckFeature(D3D12_FEATURE feature, void* data, UINT size
         ZeroMemory(p, sizeof(*p));
         p->ResourceBindingTier = D3D12_RESOURCE_BINDING_TIER_1;
         p->TiledResourcesTier = D3D12_TILED_RESOURCES_TIER_1;
-        p->MinMaxFiltering = TRUE;
         return S_OK;
     }
     case D3D12_FEATURE_ARCHITECTURE: {

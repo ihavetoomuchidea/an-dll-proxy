@@ -114,6 +114,7 @@ static void WriteDefaultIni(const wchar_t* path) {
         { L"DeviceCreateLevel",      L"11_1" },
         { L"DowngradeReportSuccess", L"1"    },
         { L"ForceWARP",              L"0"    },
+        { L"DisableDebugLayer",      L"0"    },
         { L"LogFormatSupport",       L"0"    },
         { L"LogAllQueries",          L"0"    },
         { L"D3D11InjectUavOnStructuredBuffers", L"1" },
@@ -143,6 +144,7 @@ static void LoadFromIni(ProxyConfig& c, const wchar_t* path) {
     c.forceDeviceCreateLevel = getInt(L"ForceDeviceCreateLevel", c.forceDeviceCreateLevel ? 1 : 0) != 0;
     c.downgradeReportSuccess = getInt(L"DowngradeReportSuccess", c.downgradeReportSuccess ? 1 : 0) != 0;
     c.forceWarp = getInt(L"ForceWARP", c.forceWarp ? 1 : 0) != 0;
+    c.disableDebugLayer = getInt(L"DisableDebugLayer", c.disableDebugLayer ? 1 : 0) != 0;
     c.logFormatSupport = getInt(L"LogFormatSupport", c.logFormatSupport ? 1 : 0) != 0;
     c.logAllQueries = getInt(L"LogAllQueries", c.logAllQueries ? 1 : 0) != 0;
 

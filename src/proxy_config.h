@@ -42,6 +42,14 @@ struct ProxyConfig {
     // When enabled, capability clamps are skipped (WARP genuinely supports the higher levels).
     bool forceWarp = false;
 
+    // ---- debug layer ----
+    // disableDebugLayer: make D3D12GetDebugInterface always report that the SDK component is
+    // missing. The Agility SDK debug layer (D3D12SDKLayers.dll) validates every call, which
+    // on weak hardware costs more than it renders, and it rejects things the release path
+    // accepts. Returning the same HRESULT the runtime uses when the layer is not installed
+    // is the cleanest way to keep it off: callers already handle that failure.
+    bool disableDebugLayer = false;
+
     // ---- extra diagnostics ----
     bool logFormatSupport = false;  // log every FORMAT_SUPPORT probe (noisy, useful for UAV issues)
     bool logAllQueries = false;     // log queries that are handled by passthrough

@@ -163,6 +163,7 @@ needed to change behaviour. Every decision is written to `d3d12_proxy.log`.
 | `DowngradeReportSuccess` | `1` | Return `S_OK` even if only a lower level could be created |
 | `LogFormatSupport` | `0` | Log every `FORMAT_SUPPORT` probe with its `support1`/`support2` flags |
 | `LogAllQueries` | `0` | Log forwarded queries too |
+| `DisableDebugLayer` | `0` | Make `D3D12GetDebugInterface` report the SDK component missing, so the Agility SDK debug layer is never loaded |
 
 ### Reading the log
 

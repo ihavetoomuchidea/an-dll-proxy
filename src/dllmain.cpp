@@ -456,10 +456,28 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
 }
 
 extern "C" HRESULT WINAPI Proxy_D3D12GetDebugInterface(REFIID riid, void** ppvDebug) {
-    EnsureInit(); Log("D3D12GetDebugInterface called");
+    EnsureInit();
+    const ProxyConfig& cfg = Cfg();
+    Log("D3D12GetDebugInterface called (riid=%08lX-%04hX-...)",
+        (unsigned long)riid.Data1, riid.Data2);
+
+    // DisableDebugLayer: refuse cleanly with the HRESULT the runtime itself returns when the
+    // debug layer component is not installed. Callers already handle this, whereas loading
+    // D3D12SDKLayers.dll would validate every D3D12 call and reject release-valid usage.
+    if (cfg.disableDebugLayer) {
+        Log("  DisableDebugLayer=1 -> returning DXGI_ERROR_SDK_COMPONENT_MISSING (debug layer stays off)");
+        if (ppvDebug) *ppvDebug = nullptr;
+        return static_cast<HRESULT>(0x887A002D);  // DXGI_ERROR_SDK_COMPONENT_MISSING
+    }
+
     if (!g_real_D3D12GetDebugInterface) return E_NOINTERFACE;
     HRESULT hr = g_real_D3D12GetDebugInterface(riid, ppvDebug);
-    Log("  -> 0x%08X", (unsigned)hr); return hr;
+    Log("  -> 0x%08X", (unsigned)hr);
+    if (SUCCEEDED(hr)) {
+        Log("  NOTE: debug layer granted. The Agility SDK debug layer (D3D12SDKLayers.dll) is now active:"
+            " expect heavy CPU cost and stricter validation. Set DisableDebugLayer=1 to keep it off.");
+    }
+    return hr;
 }
 
 extern "C" HRESULT WINAPI Proxy_D3D12CreateRootSignatureDeserializer(

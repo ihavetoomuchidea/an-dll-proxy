@@ -175,6 +175,30 @@ So a `STRUCTURED` buffer must never be given `ALLOW_RAW_VIEWS`, and its stride m
 non-zero. The proxy repairs the stride and injects the UAV bind flag, and strips a raw-view
 flag when the caller combined the two.
 
+### Format limits that no descriptor repair can fix
+
+The second, unrelated cause of `CreateUnorderedAccessView` -> `E_INVALIDARG` is that the
+driver does not support typed UAV views for the **view format**. The resource can be
+perfectly legal (correct bind flags, no MSAA) and the call still fails.
+
+Measured on Intel HD 5500 (Broadwell, driver 20.19.15.5171):
+
+| Format | `CheckFormatSupport` | `TYPED_UNORDERED_ACCESS_VIEW` | UAV creation |
+| --- | --- | --- | --- |
+| 87 `B8G8R8A8_UNORM` | `0x31FEF3F3` | **no** | fails `0x80070057` |
+| 90 `B8G8R8A8_TYPELESS` | `0x001210F0` | no | (typeless, checked via the typed view) |
+| 28 `R8G8B8A8_UNORM` | `0x33FEF3F3` | yes | OK |
+| 41 `R32_FLOAT` | `0x06F6F7FB` | yes | OK |
+
+The same BGRA view succeeds on **WARP**, which supports typed UAVs for every format. So when
+an engine insists on a BGRA UAV, the only working path on such a driver is
+`ForceWARP=1`.
+
+Note the shape of the failure: the engine queried `CheckFormatSupport(90)` many times but
+never queried `87`. It assumed BGRA typed-UAV support instead of asking, so reporting the
+truth would not have prevented it - the proxy cannot steer the engine away from that format.
+That is why the proxy diagnoses this case explicitly instead of pretending to repair it.
+
 The seven intercepted device slots are patched **in place** in the real vtable, with
 `VirtualProtect` toggling the page protection around the write. This is deliberate: a private
 copy requires knowing the vtable length, and `ID3D11Device`'s vtable is much longer than the

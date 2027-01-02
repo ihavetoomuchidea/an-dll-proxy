@@ -71,7 +71,16 @@ static void DescribeAddress(ULONG_PTR address, char* out, size_t count) {
     char modName[MAX_PATH] = {};
     WideCharToMultiByte(CP_ACP, 0, base, -1, modName, MAX_PATH, nullptr, nullptr);
     const ULONG_PTR offset = address - (ULONG_PTR)mod;
-    wsprintfA(out, "0x%p %s+0x%llX", (void*)address, modName, (unsigned long long)offset);
+    // wsprintfA has no 64-bit length modifier, so the offset is emitted in two 32-bit halves.
+    // Module-relative offsets fit in 32 bits for any real DLL, but printing both keeps it
+    // correct even for an enormous image.
+    const unsigned long lo = (unsigned long)(offset & 0xFFFFFFFFu);
+    const unsigned long hi = (unsigned long)(offset >> 32);
+    if (hi != 0) {
+        wsprintfA(out, "0x%p %s+0x%lX%08lX", (void*)address, modName, hi, lo);
+    } else {
+        wsprintfA(out, "0x%p %s+0x%lX", (void*)address, modName, lo);
+    }
 }
 
 static LONG CALLBACK CrashHandler(EXCEPTION_POINTERS* info) {

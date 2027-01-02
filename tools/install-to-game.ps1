@@ -151,6 +151,7 @@ MaxFeatureLevel=11_1
 D3D11InjectUavOnStructuredBuffers=1
 D3D11FixRawViewStride=1
 D3D11InjectUavOnTextures=0
+D3D11TranslateBgraUav=1
 LogFormatSupport=1
 ForceWARP=0
 '@

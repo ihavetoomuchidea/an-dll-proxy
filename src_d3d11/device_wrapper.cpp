@@ -222,7 +222,9 @@ public:
 
     HRESULT STDMETHODCALLTYPE CreateBuffer(const D3D11_BUFFER_DESC* d, const D3D11_SUBRESOURCE_DATA* ini,
         ID3D11Buffer** out) override {
-        return m_real->CreateBuffer(d, ini, out);
+        HRESULT hr = m_real->CreateBuffer(d, ini, out);
+        if (FAILED(hr)) TraceCall("CreateBuffer FAILED hr=0x%08X size=%u bind=0x%X", (unsigned)hr, d ? d->ByteWidth : 0, d ? d->BindFlags : 0);
+        return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateTexture1D(const D3D11_TEXTURE1D_DESC* d,
         const D3D11_SUBRESOURCE_DATA* ini, ID3D11Texture1D** out) override {
@@ -236,7 +238,7 @@ public:
             TraceCall("CreateTexture1D fmt=%u->%u bind=0x%X hr=S_OK",
                       (unsigned)d->Format, (unsigned)td.Format, d->BindFlags);
             if (changed) MasqueradeResource(*out, d->Format, 0);
-        }
+        } else TraceCall("CreateTexture1D FAILED hr=0x%08X fmt=%u bind=0x%X", (unsigned)hr, (unsigned)d->Format, d->BindFlags);
         return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateTexture2D(const D3D11_TEXTURE2D_DESC* d,
@@ -251,7 +253,7 @@ public:
             TraceCall("CreateTexture2D %ux%u fmt=%u->%u bind=0x%X hr=S_OK",
                       d->Width, d->Height, (unsigned)d->Format, (unsigned)td.Format, d->BindFlags);
             if (changed) MasqueradeResource(*out, d->Format, 1);
-        }
+        } else TraceCall("CreateTexture2D FAILED hr=0x%08X fmt=%u bind=0x%X", (unsigned)hr, (unsigned)d->Format, d->BindFlags);
         return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateTexture3D(const D3D11_TEXTURE3D_DESC* d,
@@ -264,7 +266,7 @@ public:
         HRESULT hr = m_real->CreateTexture3D(&td, ini, out);
         if (SUCCEEDED(hr)) {
             if (changed) MasqueradeResource(*out, d->Format, 2);
-        }
+        } else TraceCall("CreateTexture3D FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)d->Format);
         return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateShaderResourceView(ID3D11Resource* res,
@@ -283,7 +285,7 @@ public:
         if (SUCCEEDED(hr) && *out && d) {
             TraceCall("CreateSRV fmt=%u->%u hr=S_OK", (unsigned)d->Format, (unsigned)(use ? use->Format : d->Format));
             MasqueradeView(*out, d->Format);
-        }
+        } else TraceCall("CreateSRV FAILED hr=0x%08X res=%p fmt=%u", (unsigned)hr, (void*)res, d ? (unsigned)d->Format : 0);
         return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateUnorderedAccessView(ID3D11Resource* res,
@@ -303,7 +305,7 @@ public:
         if (SUCCEEDED(hr) && *out && d) {
             TraceCall("CreateUAV fmt=%u->%u hr=S_OK", (unsigned)d->Format, (unsigned)(use ? use->Format : d->Format));
             MasqueradeView(*out, d->Format);
-        }
+        } else TraceCall("CreateUAV FAILED hr=0x%08X res=%p fmt=%u", (unsigned)hr, (void*)res, d ? (unsigned)d->Format : 0);
         return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateRenderTargetView(ID3D11Resource* res,
@@ -322,7 +324,7 @@ public:
         if (SUCCEEDED(hr) && *out && d) {
             TraceCall("CreateRTV fmt=%u->%u hr=S_OK", (unsigned)d->Format, (unsigned)(use ? use->Format : d->Format));
             MasqueradeView(*out, d->Format);
-        }
+        } else TraceCall("CreateRTV FAILED hr=0x%08X res=%p fmt=%u", (unsigned)hr, (void*)res, d ? (unsigned)d->Format : 0);
         return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateDepthStencilView(ID3D11Resource* res,
@@ -378,7 +380,9 @@ public:
     }
     HRESULT STDMETHODCALLTYPE CreateSamplerState(const D3D11_SAMPLER_DESC* d,
         ID3D11SamplerState** out) override {
-        return m_real->CreateSamplerState(d, out);
+        HRESULT hr = m_real->CreateSamplerState(d, out);
+        if (FAILED(hr)) TraceCall("CreateSamplerState FAILED hr=0x%08X", (unsigned)hr);
+        return hr;
     }
     HRESULT STDMETHODCALLTYPE CreateQuery(const D3D11_QUERY_DESC* d, ID3D11Query** out) override {
         return m_real->CreateQuery(d, out);
@@ -399,13 +403,17 @@ public:
         m_real->CheckCounterInfo(info);
     }
     HRESULT STDMETHODCALLTYPE CreateDeferredContext(UINT flags, ID3D11DeviceContext** out) override {
-        return m_real->CreateDeferredContext(flags, out);
+        HRESULT hr = m_real->CreateDeferredContext(flags, out);
+        if (FAILED(hr)) TraceCall("CreateDeferredContext FAILED hr=0x%08X flags=0x%X", (unsigned)hr, flags);
+        return hr;
     }
     HRESULT STDMETHODCALLTYPE OpenSharedResource(HANDLE h, REFIID riid, void** out) override {
         return m_real->OpenSharedResource(h, riid, out);
     }
     HRESULT STDMETHODCALLTYPE CheckFormatSupport(DXGI_FORMAT f, UINT* out) override {
+        TraceCall("CheckFormatSupport fmt=%u enter", (unsigned)f);
         HRESULT hr = m_real->CheckFormatSupport(f, out);
+        if (FAILED(hr)) TraceCall("CheckFormatSupport FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)f);
         if (SUCCEEDED(hr) && out && Cfg().d3d11WrapperBypassFix == 0 &&
             ResourceTranslate(f) != DXGI_FORMAT_UNKNOWN) {
             // The engine's enable check: BGRA typed UAV is what the stock driver refuses.
@@ -418,7 +426,9 @@ public:
         return m_real->CheckMultisampleQualityLevels(f, samples, out);
     }
     HRESULT STDMETHODCALLTYPE CheckFeatureSupport(D3D11_FEATURE feature, void* data, UINT size) override {
-        return m_real->CheckFeatureSupport(feature, data, size);
+        HRESULT hr = m_real->CheckFeatureSupport(feature, data, size);
+        if (FAILED(hr)) TraceCall("CheckFeatureSupport FAILED hr=0x%08X feature=%u", (unsigned)hr, (unsigned)feature);
+        return hr;
     }
     HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID name, UINT* size, void* data) override {
         return m_real->GetPrivateData(name, size, data);

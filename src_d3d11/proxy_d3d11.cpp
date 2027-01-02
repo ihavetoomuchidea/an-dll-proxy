@@ -16,6 +16,7 @@
 
 #include "proxy_config.h"
 #include "uav_hook.h"
+#include "device_wrapper.h"
 #include "crash_recorder.h"
 #include "stealth.h"
 #include "call_trace.h"
@@ -387,7 +388,8 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
             (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
             DriverTypeName(useDriverType));
-        if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+        // ACE-safe UAV repair: heap COM wrapper instead of system-DLL vtable patching.
+        if (ppDevice && *ppDevice) InstallDeviceWrapper(ppDevice);
     } else {
         Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
             DriverTypeName(useDriverType), (void*)useAdapter, Flags);
@@ -460,7 +462,7 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
             (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
             DriverTypeName(useDriverType));
-        if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
+        if (ppDevice && *ppDevice) InstallDeviceWrapper(ppDevice);
     }
     return hr;
 }

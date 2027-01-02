@@ -72,6 +72,7 @@ if (BUILD_D3D11_PROXY)
     add_library(proxy_d3d11 SHARED
         src_d3d11/proxy_d3d11.cpp
         src_d3d11/uav_hook.cpp
+        src_d3d11/device_wrapper.cpp
         src_d3d11/call_trace.cpp
         src_d3d11/stealth.cpp
         src_d3d11/crash_recorder.cpp

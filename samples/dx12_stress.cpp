@@ -127,6 +127,19 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
     Logf("=== dx12_stress (WARP burn-in) ===");
     LogModules();
 
+    const bool debug = (cmd && wcsstr(cmd, L"debug") != nullptr);
+    if (debug) {
+        // Debug layer needs d3d12SDKLayers.dll next to the exe (the game ships one).
+        ID3D12Debug* dbg = nullptr;
+        if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&dbg)))) {
+            dbg->EnableDebugLayer();
+            dbg->Release();
+            Logf("debug layer ENABLED");
+        } else {
+            Logf("debug layer unavailable (d3d12SDKLayers.dll missing?)");
+        }
+    }
+
     if (cmd && swscanf(cmd, L"%u %u", &g_w, &g_h) != 2) { g_w = 640; g_h = 480; }
     Logf("resolution: %ux%u", g_w, g_h);
 
@@ -276,6 +289,10 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
 
         ID3D12CommandList* lists[] = { g_cl };
         g_q->ExecuteCommandLists(1, lists);
+        if (debug) {
+            const HRESULT r0 = g_dev->GetDeviceRemovedReason();
+            if (FAILED(r0)) Logf("device removed AFTER ExecuteCommandLists: 0x%08X", (unsigned)r0);
+        }
         {
             const HRESULT phr = g_sc->Present(1, 0);
             if (phr == DXGI_ERROR_DEVICE_REMOVED || phr == DXGI_ERROR_DEVICE_RESET) {

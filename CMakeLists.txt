@@ -1,4 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
+
+# Vendored DirectX-Headers (d3d12.h) take priority over any SDK version.
+include_directories(BEFORE ${CMAKE_CURRENT_SOURCE_DIR}/vendor)
 project(d3d12_proxy LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)

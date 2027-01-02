@@ -125,6 +125,18 @@ public:
             AddRef();
             return S_OK;
         }
+        // UE RHI init QIs for the newest device interface it knows (ID3D12Device5+).
+        // Returning E_NOINTERFACE for any of these makes the engine treat the device as
+        // obsolete and abandon the D3D12 path entirely. Expose the newest interface we
+        // can safely emulate (they only add methods, which fall back to E_NOTIMPL paths).
+        if (riid == __uuidof(ID3D12Device1) || riid == __uuidof(ID3D12Device2) ||
+            riid == __uuidof(ID3D12Device3) || riid == __uuidof(ID3D12Device4) ||
+            riid == __uuidof(ID3D12Device5)) {
+            Log("  d3d12on11: QI for newer ID3D12DeviceN accepted");
+            *out = static_cast<ID3D12Device*>(this);
+            AddRef();
+            return S_OK;
+        }
         return E_NOINTERFACE;
     }
 

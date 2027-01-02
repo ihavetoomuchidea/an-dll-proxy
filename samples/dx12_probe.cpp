@@ -268,7 +268,7 @@ static void ProbeD3D11BufferCombos() {
 }
 
 // ---------------------------------------------------------------------------
-static void ProbeD3D11Swapchain'() {
+static void ProbeD3D11Swapchain() {
     fprintf(g_log, "\n=== D3D11 swapchain ===\n");
 
     WNDCLASSW wc = {};

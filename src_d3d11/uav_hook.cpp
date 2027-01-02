@@ -1,4 +1,4 @@
-﻿// ID3D11Device interception for the d3d11.dll proxy.
+// ID3D11Device interception for the d3d11.dll proxy.
 //
 // Why a device-level hook and not a full COM wrapper: the whole point is to observe and
 // adjust resource descriptors at the moment they reach the real driver. A replacement
@@ -1038,65 +1038,46 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
 static void* g_origGeneric[kVtableSlots] = {};
 static ULONG PatchVtableGuarded(void** vtable);
 typedef void(STDMETHODCALLTYPE* PFN_GetImmediateContext)(ID3D11Device*, ID3D11DeviceContext**);
-static PFN_GetImmediateContext g_origGetImmediateContext = nullptr;
 
 template <int Slot>
 static HRESULT STDMETHODCALLTYPE Hook_FailLog(
-    ID3D11Device* self, UINT64 a, UINT64 b, UINT64 c, UINT64 d)
+    ID3D11Device* self, UINT64 a1, UINT64 a2, UINT64 a3, UINT64 a4,
+    UINT64 a5, UINT64 a6, UINT64 a7, UINT64 a8, UINT64 a9,
+    UINT64 a10, UINT64 a11, UINT64 a12, UINT64 a13, UINT64 a14)
 {
     HRESULT hr = reinterpret_cast<HRESULT (STDMETHODCALLTYPE*)(ID3D11Device*,
-        UINT64, UINT64, UINT64, UINT64)>(g_origGeneric[Slot])(self, a, b, c, d);
+        UINT64, UINT64, UINT64, UINT64, UINT64, UINT64, UINT64,
+        UINT64, UINT64, UINT64, UINT64, UINT64, UINT64, UINT64)>(g_origGeneric[Slot])(
+        self, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14);
     if (FAILED(hr)) {
-        TraceCall("slot %d FAILED hr=0x%08X self=%p a=%p b=%p", Slot,
-                  (unsigned)hr, (void*)self, (void*)a, (void*)b);
-        Log("Device slot %d FAILED hr=0x%08X self=%p a=%p b=%p", Slot,
-            (unsigned)hr, (void*)self, (void*)a, (void*)b);
-    }
-    return hr;
-}
-
-static void STDMETHODCALLTYPE Hook_GetImmediateContext(ID3D11Device* self, ID3D11DeviceContext** out) {
-    g_origGetImmediateContext(self, out);
-    if (out && *out) InstallContextHook(*out);
-}
-
-// Full-signature wrappers for the two slots whose real argument lists exceed the
-// register window; a generic passthrough would drop their 5th+ arguments.
-typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateInputLayout)(
-    ID3D11Device*, const D3D11_INPUT_ELEMENT_DESC*, UINT, const void*, SIZE_T, ID3D11InputLayout**);
-static HRESULT STDMETHODCALLTYPE Hook_CreateInputLayout(
-    ID3D11Device* self, const D3D11_INPUT_ELEMENT_DESC* elements, UINT count,
-    const void* bytecode, SIZE_T size, ID3D11InputLayout** out)
-{
-    TraceCall("CreateInputLayout count=%u bytecode=%p size=%llu",
-              count, bytecode, (unsigned long long)size);
-    HRESULT hr = reinterpret_cast<PFN_CreateInputLayout>(g_origGeneric[11])(
-        self, elements, count, bytecode, size, out);
-    if (FAILED(hr)) {
-        TraceCall("CreateInputLayout FAILED hr=0x%08X count=%u", (unsigned)hr, count);
-        Log("Device slot 11 (CreateInputLayout) FAILED hr=0x%08X count=%u", (unsigned)hr, count);
+        TraceCall("slot %d FAILED hr=0x%08X self=%p a1=%p a2=%p a3=%p", Slot,
+                  (unsigned)hr, (void*)self, (void*)a1, (void*)a2, (void*)a3);
+        Log("Device slot %d FAILED hr=0x%08X self=%p a1=%p a2=%p a3=%p", Slot,
+            (unsigned)hr, (void*)self, (void*)a1, (void*)a2, (void*)a3);
     }
     return hr;
 }
 
 static void PatchFailLogSlots(void** vtable) {
     static const int slots[] = {
-        10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-        24, 25, 26, 27, 28, 30, 39
+        // Shader creation (12..18) is the point of this pass: the fatal gap before the
+        // crash sits in un-hooked shader compilation. Wide-arg forwarding (15 stack args)
+        // makes every signature safe, including slot 14's nine-argument list.
+        10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+        24, 25, 26, 27, 28, 29, 30, 32
     };
-    // slot 11 has its own full-signature wrapper
     for (int s : slots) {
         if (!g_origGeneric[s]) g_origGeneric[s] = vtable[s];
     }
-    if (!g_origGeneric[11]) g_origGeneric[11] = vtable[11];
 
     DWORD oldProtect = 0;
     SIZE_T bytes = sizeof(void*) * kVtableSlots;
     if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) return;
-    vtable[11] = (void*)&Hook_CreateInputLayout;
     vtable[10] = (void*)&Hook_FailLog<10>;
+    vtable[11] = (void*)&Hook_FailLog<11>;
     vtable[12] = (void*)&Hook_FailLog<12>;
     vtable[13] = (void*)&Hook_FailLog<13>;
+    vtable[14] = (void*)&Hook_FailLog<14>;
     vtable[15] = (void*)&Hook_FailLog<15>;
     vtable[16] = (void*)&Hook_FailLog<16>;
     vtable[17] = (void*)&Hook_FailLog<17>;
@@ -1111,10 +1092,12 @@ static void PatchFailLogSlots(void** vtable) {
     vtable[26] = (void*)&Hook_FailLog<26>;
     vtable[27] = (void*)&Hook_FailLog<27>;
     vtable[28] = (void*)&Hook_FailLog<28>;
+    vtable[29] = (void*)&Hook_FailLog<29>;
     vtable[30] = (void*)&Hook_FailLog<30>;
+    vtable[32] = (void*)&Hook_FailLog<32>;
     VirtualProtect(vtable, bytes, oldProtect, &oldProtect);
     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
-    Log("hook: fail-log wrappers installed on device slots 10..33 (excl. 14)");
+    Log("hook: fail-log wrappers installed on device slots 10..32 (shader creation included)");
 }
 
 void InstallD3D11DeviceHook(ID3D11Device* device) {
@@ -1199,9 +1182,11 @@ static ULONG PatchVtableGuarded(void** vtable) {
 
         if (Cfg().d3d11ExtraHooks) {
             PatchFailLogSlots(vtable);
-
-            g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
-            vtable[33] = (void*)&Hook_GetImmediateContext;
+    // NOTE on slot numbering (from d3d11.h): 33 = CheckFeatureSupport, 40 =
+    // GetImmediateContext. An earlier build hooked slot 33 believing it was
+    // GetImmediateContext; that replaced CheckFeatureSupport with a two-argument
+    // wrapper and crashed inside real d3d11.dll. GetImmediateContext (slot 40) is
+    // intentionally NOT hooked here.
         }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return 33;

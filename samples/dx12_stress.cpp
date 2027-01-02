@@ -315,10 +315,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         // present chain even if the draw itself is broken.
         {
             const bool magenta = ((frames / 30) % 2) == 0;
-            const float dbg[4] = magenta
-                ? float[4]{ 1.0f, 0.0f, 1.0f, 1.0f }
-                : float[4]{ 0.0f, 1.0f, 1.0f, 1.0f };
-            g_cl->ClearRenderTargetView(h, dbg, 0, nullptr);
+            const float dbgA[4] = { 1.0f, 0.0f, 1.0f, 1.0f };   // magenta
+            const float dbgB[4] = { 0.0f, 1.0f, 1.0f, 1.0f };  // cyan
+            g_cl->ClearRenderTargetView(h, magenta ? dbgA : dbgB, 0, nullptr);
         }
         g_cl->RSSetViewports(1, &vp);
         g_cl->RSSetScissorRects(1, &sr);

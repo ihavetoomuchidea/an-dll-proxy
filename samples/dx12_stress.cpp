@@ -319,6 +319,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
             const float dbgB[4] = { 0.0f, 1.0f, 1.0f, 1.0f };  // cyan
             g_cl->ClearRenderTargetView(h, magenta ? dbgA : dbgB, 0, nullptr);
         }
+        // D3D12 default primitive topology is UNDEFINED: without this call the input
+        // assembler draws nothing (the PSO topology type only validates the class).
+        g_cl->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
         g_cl->RSSetViewports(1, &vp);
         g_cl->RSSetScissorRects(1, &sr);
         g_cl->DrawInstanced(3, 1, 0, 0);

@@ -998,6 +998,90 @@ static HRESULT STDMETHODCALLTYPE Hook_CheckFeatureSupport(
 // ---------------------------------------------------------------------------
 // installation
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Generic failure logging for the remaining device vtable slots
+// ---------------------------------------------------------------------------
+// UE reports "Unknown error (d3d11.dll)" when VerifyD3D11Result sees a failing HRESULT
+// from a call the proxy does not trace (shader/state/layout/query creation). Rather than
+// guessing, every remaining Create*/Check* slot gets a wrapper that forwards the call and
+// records the HRESULT on failure, so the crash trace names the exact failing call.
+
+static void* g_origGeneric[kVtableSlots] = {};
+
+template <int Slot>
+static HRESULT STDMETHODCALLTYPE Hook_FailLog(
+    ID3D11Device* self, UINT64 a, UINT64 b, UINT64 c, UINT64 d)
+{
+    HRESULT hr = reinterpret_cast<HRESULT (STDMETHODCALLTYPE*)(ID3D11Device*,
+        UINT64, UINT64, UINT64, UINT64)>(g_origGeneric[Slot])(self, a, b, c, d);
+    if (FAILED(hr)) {
+        TraceCall("slot %d FAILED hr=0x%08X self=%p a=%p b=%p", Slot,
+                  (unsigned)hr, (void*)self, (void*)a, (void*)b);
+        Log("Device slot %d FAILED hr=0x%08X self=%p a=%p b=%p", Slot,
+            (unsigned)hr, (void*)self, (void*)a, (void*)b);
+    }
+    return hr;
+}
+
+// Full-signature wrappers for the two slots whose real argument lists exceed the
+// register window; a generic passthrough would drop their 5th+ arguments.
+typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateInputLayout)(
+    ID3D11Device*, const D3D11_INPUT_ELEMENT_DESC*, UINT, const void*, SIZE_T, ID3D11InputLayout**);
+static HRESULT STDMETHODCALLTYPE Hook_CreateInputLayout(
+    ID3D11Device* self, const D3D11_INPUT_ELEMENT_DESC* elements, UINT count,
+    const void* bytecode, SIZE_T size, ID3D11InputLayout** out)
+{
+    TraceCall("CreateInputLayout count=%u bytecode=%p size=%llu",
+              count, bytecode, (unsigned long long)size);
+    HRESULT hr = reinterpret_cast<PFN_CreateInputLayout>(g_origGeneric[11])(
+        self, elements, count, bytecode, size, out);
+    if (FAILED(hr)) {
+        TraceCall("CreateInputLayout FAILED hr=0x%08X count=%u", (unsigned)hr, count);
+        Log("Device slot 11 (CreateInputLayout) FAILED hr=0x%08X count=%u", (unsigned)hr, count);
+    }
+    return hr;
+}
+
+static void PatchFailLogSlots(void** vtable) {
+    static const int slots[] = {
+        10, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+        24, 25, 26, 27, 28, 30, 39
+    };
+    // slot 11 has its own full-signature wrapper
+    for (int s : slots) {
+        if (!g_origGeneric[s]) g_origGeneric[s] = vtable[s];
+    }
+    if (!g_origGeneric[11]) g_origGeneric[11] = vtable[11];
+
+    DWORD oldProtect = 0;
+    SIZE_T bytes = sizeof(void*) * kVtableSlots;
+    if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) return;
+    vtable[11] = (void*)&Hook_CreateInputLayout;
+    vtable[10] = (void*)&Hook_FailLog<10>;
+    vtable[12] = (void*)&Hook_FailLog<12>;
+    vtable[13] = (void*)&Hook_FailLog<13>;
+    vtable[15] = (void*)&Hook_FailLog<15>;
+    vtable[16] = (void*)&Hook_FailLog<16>;
+    vtable[17] = (void*)&Hook_FailLog<17>;
+    vtable[18] = (void*)&Hook_FailLog<18>;
+    vtable[19] = (void*)&Hook_FailLog<19>;
+    vtable[20] = (void*)&Hook_FailLog<20>;
+    vtable[21] = (void*)&Hook_FailLog<21>;
+    vtable[22] = (void*)&Hook_FailLog<22>;
+    vtable[23] = (void*)&Hook_FailLog<23>;
+    vtable[24] = (void*)&Hook_FailLog<24>;
+    vtable[25] = (void*)&Hook_FailLog<25>;
+    vtable[26] = (void*)&Hook_FailLog<26>;
+    vtable[27] = (void*)&Hook_FailLog<27>;
+    vtable[28] = (void*)&Hook_FailLog<28>;
+    vtable[30] = (void*)&Hook_FailLog<30>;
+    vtable[39] = (void*)&Hook_FailLog<39>;
+    VirtualProtect(vtable, bytes, oldProtect, &oldProtect);
+    FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+    Log("hook: fail-log wrappers installed on device slots 10..39 (excl. 14)");
+}
+
 void InstallD3D11DeviceHook(ID3D11Device* device) {
     if (!device) return;
     std::lock_guard<std::mutex> lock(g_hookMutex);
@@ -1058,6 +1142,8 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
     DWORD ignored = 0;
     VirtualProtect(vtable, bytes, oldProtect, &ignored);
     FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+
+    PatchFailLogSlots(vtable);
 
     g_patchedVtable = vtable;
     Log("hook: patched real ID3D11Device vtable in place at %p "

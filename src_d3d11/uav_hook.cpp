@@ -88,7 +88,7 @@ static std::unordered_map<void*, void*> g_texReleaseOrig;     // vtable -> origi
 static std::unordered_map<void*, void*> g_texGetDescOrig;     // vtable -> original GetDesc
 static std::unordered_map<void*, int> g_texKind;              // vtable -> interface kind
 
-static void STDMETHODCALLTYPE Hook_TexRelease(IUnknown* self);
+static ULONG STDMETHODCALLTYPE Hook_TexRelease(IUnknown* self);
 static void STDMETHODCALLTYPE Hook_Tex1DGetDesc(ID3D11Texture1D*, D3D11_TEXTURE1D_DESC*);
 static void STDMETHODCALLTYPE Hook_Tex2DGetDesc(ID3D11Texture2D*, D3D11_TEXTURE2D_DESC*);
 static void STDMETHODCALLTYPE Hook_Tex3DGetDesc(ID3D11Texture3D*, D3D11_TEXTURE3D_DESC*);

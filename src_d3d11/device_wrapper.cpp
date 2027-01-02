@@ -388,12 +388,14 @@ public:
     HRESULT STDMETHODCALLTYPE CreateCounter(const D3D11_COUNTER_DESC* d, ID3D11Counter** out) override {
         return m_real->CreateCounter(d, out);
     }
+    // Exact signatures from d3d11.h: LPSTR out-params with UINT sizes for the strings.
     HRESULT STDMETHODCALLTYPE CheckCounter(const D3D11_COUNTER_DESC* d, D3D11_COUNTER_TYPE* type,
-        UINT* outCount, UINT* numBits, const char** name, const char** units, const char** desc) override {
-        return m_real->CheckCounter(d, type, outCount, numBits, name, units, desc);
+        UINT* outCount, LPSTR name, UINT* nameLen, LPSTR units, UINT* unitsLen,
+        LPSTR desc, UINT* descLen) override {
+        return m_real->CheckCounter(d, type, outCount, name, nameLen, units, unitsLen, desc, descLen);
     }
-    HRESULT STDMETHODCALLTYPE CheckCounterInfo(D3D11_COUNTER_INFO* info) override {
-        return m_real->CheckCounterInfo(info);
+    void STDMETHODCALLTYPE CheckCounterInfo(D3D11_COUNTER_INFO* info) override {
+        m_real->CheckCounterInfo(info);
     }
     HRESULT STDMETHODCALLTYPE CreateDeferredContext(UINT flags, ID3D11DeviceContext** out) override {
         return m_real->CreateDeferredContext(flags, out);

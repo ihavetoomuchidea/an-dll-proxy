@@ -100,7 +100,7 @@ D3D11_FEATURE_DATA_ARCHITECTURE_INFO arch = {};
 
     D3D11_FEATURE_DATA_D3D10_X_HARDWARE_OPTIONS hwo = {};
     hr = g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D10_X_HARDWARE_OPTIONS, &hwo, sizeof(hwo));
-    Step(hr, "feat.D3D10_X_HW", "cs4raw=%d", hwo.ComputeShaders_Plus_RawAndStructuredBuffers_Via_Shader_4X ? 1 : 0);
+    Step(hr, "feat.D3D10_X_HW");
 }
 
 // ---------------------------------------------------------------------------
@@ -298,7 +298,7 @@ static void ProbeD3D11Swapchain() {
         if (back) back->Release();
 
         if (g_ctx && back) {
-            hr = sc->Present(0, 0);'
+            hr = sc->Present(0, 0);
             Step(hr, "swapchain.present");
         }
 
@@ -492,8 +492,7 @@ static void ProbeDxgiAdapter() {
 LARGE_INTEGER vsize = {};
             hr = a1->CheckInterfaceSupport(__uuidof(IDXGIDevice), &vsize);
             if (SUCCEEDED(hr)) {
-                Step(S_OK, "dxgi.driverversion", "ver=0x%llX", (unsigned long long)vsize.QuadPart);'
-            } else {
+                Step(S_OK, "dxgi.driverversion", "ver=0x%llX", (unsigned long long)vsize.QuadPart);} else {
                 Step(hr, "dxgi.driverversion", "(checkinterfacesupport unsupported)");
             }
             a1->Release();

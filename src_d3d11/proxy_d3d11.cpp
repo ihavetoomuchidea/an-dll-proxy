@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <d3d11.h>
 #include <dxgi.h>
+#include <dxgi1_4.h>   // IDXGIFactory4::EnumWarpAdapter
 #include <cstdio>
 #include <cstdarg>
 #include <mutex>

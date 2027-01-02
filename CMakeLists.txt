@@ -17,41 +17,11 @@ else()
 endif()
 
 option(BUILD_D3D11_PROXY "Build the d3d11.dll proxy (FL 11_1 / SM 5.1 with UAV repair)" ON)
-option(BUILD_D3D12ON11 "Build the D3D12On11 wrapper (needs the Windows SDK d3d12on11 lib)" OFF)
-
-# Locate d3d12on11.lib in the installed Windows SDK (present on GitHub windows-latest runners
-# and any VS install with the SDK). If missing, the wrapper is compiled out and the proxy
-# keeps its plain D3D12 behaviour.
-if (BUILD_D3D12ON11)
-    # The lib lives in every installed Windows SDK under Lib/<ver>/um/x64. find_library
-    # cannot expand wildcards, so glob the known roots directly; the env-var path is used
-    # when set (VS shells, MSVC toolchain env on runners).
-    file(TO_CMAKE_PATH "$ENV{WindowsSdkDir}" SDK_DIR_ENV)
-    string(REPLACE "\\" "" SDK_VER_ENV "$ENV{WindowsSDKVersion}")
-    set(_d3d12on11_globs
-        "${SDK_DIR_ENV}Lib/${SDK_VER_ENV}um/x64/d3d12on11.lib"
-        "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64/d3d12on11.lib")
-    file(GLOB D3D12ON11_LIB ${_d3d12on11_globs})
-    if (D3D12ON11_LIB)
-        list(GET D3D12ON11_LIB 0 D3D12ON11_LIB)
-    endif()
-    if (NOT D3D12ON11_LIB)
-        # Diagnostics: list what the runner actually has so absence is provable.
-        file(GLOB _kit_libs "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64/d3d12.lib")
-        message(STATUS "d3d12on11 candidates: [${_kit_libs}]")
-        message(STATUS "d3d12on11.lib not found - building without the D3D12On11 wrapper")
-        set(BUILD_D3D12ON11 OFF)
-    else()
-        get_filename_component(SDK_UM_DIR "${D3D12ON11_LIB}" DIRECTORY)
-        get_filename_component(SDK_INC_ROOT "${SDK_UM_DIR}/../../../Include" ABSOLUTE)
-        message(STATUS "d3d12on11 lib: ${D3D12ON11_LIB}")
-    endif()
-endif()
-
 add_library(proxy_d3d12 SHARED
     src/dllmain.cpp
     src/device_hook.cpp
     src/proxy_config.cpp
+    src/wrapper_d3d12on11.cpp
     src/d3d12.def
     ${EXTRA_THUNKS}
 )
@@ -61,6 +31,7 @@ add_library(proxy_d3d12core SHARED
     src/dllmain.cpp
     src/device_hook.cpp
     src/proxy_config.cpp
+    src/wrapper_d3d12on11.cpp
     src/d3d12core.def
     ${EXTRA_THUNKS}
 )
@@ -86,12 +57,6 @@ endif()
 
 target_link_libraries(proxy_d3d12 PRIVATE dxguid dxgi)
 target_link_libraries(proxy_d3d12core PRIVATE dxguid dxgi)
-if (BUILD_D3D12ON11)
-    target_compile_definitions(proxy_d3d12 PRIVATE USE_D3D12ON11=1)
-    target_include_directories(proxy_d3d12 PRIVATE "${SDK_INC_ROOT}")
-    target_link_directories(proxy_d3d12 BEFORE PRIVATE "${SDK_UM_DIR}")
-    target_link_libraries(proxy_d3d12 PRIVATE d3d12on11)
-endif()
 
 # ---------------------------------------------------------------------------
 # d3d11.dll proxy

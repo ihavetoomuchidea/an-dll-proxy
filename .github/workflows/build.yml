@@ -33,7 +33,6 @@ jobs:
           cmake -S . -B build -A x64
           -DBUILD_SPIN_CUBE=ON
           -DBUILD_LAUNCHER=ON
-          -DBUILD_D3D12ON11=ON
 
       - name: Build (Release)
         shell: pwsh

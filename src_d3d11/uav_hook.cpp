@@ -80,7 +80,7 @@ static void** g_patchedVtable = nullptr;
 // GetType 7 + GetDesc 8, then the interface's own GetDesc):
 enum : int {
     kSlotTexRelease = 2,
-    kSlotTexGetDesc = 9,
+    kSlotTexGetDesc = 8,  // ID3D11Resource::GetDesc is slot 8 (IUnknown 0-2, DeviceChild 3-6, GetType 7, GetDesc 8). Slot 9 was wrong: an internal entry, so real GetDesc calls were never intercepted.
 };
 
 static std::mutex g_masqMutex;

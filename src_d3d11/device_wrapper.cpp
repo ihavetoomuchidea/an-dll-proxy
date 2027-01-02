@@ -388,6 +388,13 @@ public:
     HRESULT STDMETHODCALLTYPE CreateCounter(const D3D11_COUNTER_DESC* d, ID3D11Counter** out) override {
         return m_real->CreateCounter(d, out);
     }
+    HRESULT STDMETHODCALLTYPE CheckCounter(const D3D11_COUNTER_DESC* d, D3D11_COUNTER_TYPE* type,
+        UINT* outCount, UINT* numBits, const char** name, const char** units, const char** desc) override {
+        return m_real->CheckCounter(d, type, outCount, numBits, name, units, desc);
+    }
+    HRESULT STDMETHODCALLTYPE CheckCounterInfo(D3D11_COUNTER_INFO* info) override {
+        return m_real->CheckCounterInfo(info);
+    }
     HRESULT STDMETHODCALLTYPE CreateDeferredContext(UINT flags, ID3D11DeviceContext** out) override {
         return m_real->CreateDeferredContext(flags, out);
     }

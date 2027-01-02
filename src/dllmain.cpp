@@ -410,6 +410,102 @@ static void MaybeHookDevice(REFIID /*riid*/, void** ppDevice) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Adapter wrapper: tames DXGI_MEMORY_SEGMENT_GROUP_LOCAL budget queries.
+// ---------------------------------------------------------------------------
+// UE's WindowsD3D12Device calls IDxgiAdapter3::SetVideoMemoryReservation with
+// FMath::Min(AvailableForReservation, GTotalGraphicsMemory). On WARP the swapchain
+// memory is process memory, not VRAM, so the driver rejects the reservation with
+// E_INVALIDARG (observed in the fatal error). The wrapper clamps every reservation
+// request to the driver-reported budget so the call always succeeds, and reports the
+// full budget so the engine's total-graphics-memory estimate stays sane.
+#include <dxgi1_4.h>
+
+class WarpAdapterWrapper : public IDXGIAdapter3 {
+public:
+    explicit WarpAdapterWrapper(IDXGIAdapter3* real) : m_real(real) { if (m_real) m_real->AddRef(); }
+    ~WarpAdapterWrapper() override { if (m_real) m_real->Release(); }
+
+    ULONG STDMETHODCALLTYPE AddRef() override { return ++m_refs; }
+    ULONG STDMETHODCALLTYPE Release() override {
+        const ULONG r = --m_refs;
+        if (!r) delete this;
+        return r;
+    }
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** out) override {
+        if (!out) return E_POINTER;
+        if (riid == __uuidof(IUnknown) || riid == __uuidof(IDXGIObject) ||
+            riid == __uuidof(IDXGIAdapter) || riid == __uuidof(IDXGIAdapter1) ||
+            riid == __uuidof(IDXGIAdapter2) || riid == __uuidof(IDXGIAdapter3)) {
+            *out = static_cast<IDXGIAdapter3*>(this);
+            AddRef();
+            return S_OK;
+        }
+        // The engine may QI for DXGI-specific device/factory child interfaces; forward.
+        return m_real->QueryInterface(riid, out);
+    }
+
+    HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID name, UINT* size, void* data) override {
+        return m_real->GetPrivateData(name, size, data);
+    }
+    HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID name, UINT size, const void* data) override {
+        return m_real->SetPrivateData(name, size, data);
+    }
+    HRESULT STDMETHODCALLTYPE GetParent(REFIID riid, void** out) override {
+        return m_real->GetParent(riid, out);
+    }
+    HRESULT STDMETHODCALLTYPE EnumOutputs(UINT index, IDXGIOutput** out) override {
+        return m_real->EnumOutputs(index, out);
+    }
+    HRESULT STDMETHODCALLTYPE GetDesc(DXGI_ADAPTER_DESC* desc) override {
+        return m_real->GetDesc(desc);
+    }
+    HRESULT STDMETHODCALLTYPE CheckInterfaceSupport(REFGUID name, LARGE_INTEGER* version) override {
+        return m_real->CheckInterfaceSupport(name, version);
+    }
+    HRESULT STDMETHODCALLTYPE EnumOutputs1(UINT, IDXGIOutput**, UINT) override { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE GetDesc1(DXGI_ADAPTER_DESC1* desc) override {
+        return m_real->GetDesc1(desc);
+    }
+    HRESULT STDMETHODCALLTYPE GetDesc2(DXGI_ADAPTER_DESC2* desc) override {
+        return m_real->GetDesc2(desc);
+    }
+
+    // ID3DKMT-free passthrough: memory reservation is the only surface we change.
+    HRESULT STDMETHODCALLTYPE RegisterHardwareContentProtectionDevice(IUnknown*) override { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE QueryVideoMemoryInfo(UINT node, DXGI_MEMORY_SEGMENT_GROUP segment,
+        DXGI_QUERY_VIDEO_MEMORY_INFO* info) override {
+        const HRESULT hr = m_real->QueryVideoMemoryInfo(node, segment, info);
+        if (SUCCEEDED(hr) && info && info->Budget > 0) {
+            // Keep the reported budget, but ensure there is always something reservable.
+            if (info->AvailableForReservation > info->Budget / 2)
+                info->AvailableForReservation = info->Budget / 2;
+        }
+        return hr;
+    }
+    HRESULT STDMETHODCALLTYPE SetVideoMemoryReservation(UINT node, DXGI_MEMORY_SEGMENT_GROUP segment,
+        UINT64 reservation) override {
+        // Clamp to at most half of the current budget: WARP reserves whole-system memory,
+        // and full reservation is what makes the driver return E_INVALIDARG.
+        DXGI_QUERY_VIDEO_MEMORY_INFO info = {};
+        if (SUCCEEDED(m_real->QueryVideoMemoryInfo(node, segment, &info)) && info.Budget > 0) {
+            const UINT64 capped = info.Budget / 2;
+            if (reservation > capped) {
+                Log("  adapter: clamping SetVideoMemoryReservation %llu -> %llu (WARP cap)",
+                    (unsigned long long)reservation, (unsigned long long)capped);
+                reservation = capped;
+            }
+        }
+        return m_real->SetVideoMemoryReservation(node, segment, reservation);
+    }
+    HRESULT STDMETHODCALLTYPE RegisterVideoMemoryManagerChangeNotification(IDXGIAdapter3*, IUnknown*) override { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE UnregisterVideoMemoryManagerChangeNotification(DWORD) override { return E_NOTIMPL; }
+
+private:
+    IDXGIAdapter3* m_real = nullptr;
+    std::atomic<ULONG> m_refs{1};
+};
+
 extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
 {
@@ -441,6 +537,16 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
         IUnknown* warp = ResolveWarpAdapter();
         if (warp) {
             Log("  ForceWARP=1: ignoring engine-selected adapter (%p), creating device on WARP", (void*)pAdapter);
+            // Wrap the WARP adapter so SetVideoMemoryReservation clamps to the budget
+            // (UE calls it with the full AvailableForReservation; WARP rejects that with
+            // E_INVALIDARG, the fatal we are fixing).
+            IDXGIAdapter3* warp3 = nullptr;
+            if (SUCCEEDED(warp->QueryInterface(__uuidof(IDXGIAdapter3), (void**)&warp3)) && warp3) {
+                static WarpAdapterWrapper s_warpWrap(warp3);
+                warp3->Release();
+                warp = &s_warpWrap;
+                Log("  adapter wrapped for memory-reservation clamping");
+            }
             static const D3D_FEATURE_LEVEL kWarpAttempts[] = {
                 D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1, D3D_FEATURE_LEVEL_12_0,
                 D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0,

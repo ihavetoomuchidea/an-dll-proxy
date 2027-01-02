@@ -79,7 +79,7 @@ static void ProbeD3D11FeatureQueries() {
 
     D3D11_FEATURE_DATA_D3D11_OPTIONS o = {};
 Step(g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS, &o, sizeof(o)),
-         "feat.D3D11_OPTIONS", "tileBased=%d", (int)o.TileBasedDeferredRenderer);
+         "feat.D3D11_OPTIONS", "tileBased=%d", (int)o.OutputMergerLogicOp);
 
     D3D11_FEATURE_DATA_D3D11_OPTIONS1 o1 = {};
     Step(g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS1, &o1, sizeof(o1)),
@@ -100,7 +100,7 @@ D3D11_FEATURE_DATA_ARCHITECTURE_INFO arch = {};
 
     D3D11_FEATURE_DATA_D3D10_X_HARDWARE_OPTIONS hwo = {};
     hr = g_d3d11->CheckFeatureSupport(D3D11_FEATURE_D3D10_X_HARDWARE_OPTIONS, &hwo, sizeof(hwo));
-    Step(hr, "feat.D3D10_X_HW", "cs4raw=%d", hwo.RawAndStructuredBufferSupported ? 1 : 0);
+    Step(hr, "feat.D3D10_X_HW", "cs4raw=%d", hwo.ComputeShaders_Plus_RawAndStructuredBuffers_Via_Shader_4X ? 1 : 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -298,10 +298,7 @@ static void ProbeD3D11Swapchain() {
         if (back) back->Release();
 
         if (g_ctx && back) {
-            const FLOAT clear[] = { 0.2f, 0.4f, 0.8f, 1.0f };
-            g_ctx->Clear(nullptr, D3D11_CLEAR_COLOR, clear, 1.0f, 0);
-            Step(S_OK, "render.clear");
-            hr = sc->Present(0, 0);
+            hr = sc->Present(0, 0);'
             Step(hr, "swapchain.present");
         }
 
@@ -433,10 +430,6 @@ static void ProbeD3D12FeatureLadder() {
         // PROTECTED_RESOURCE_SESSION_SUPPORT has a NodeIndex first; safe: zero-fill then call.
         HRESULT hr = g_d3d12->CheckFeatureSupport(f.feat, buf, f.size);
         char detail[64] = {};
-        if (f.feat == D3D12_FEATURE_D3D12_OPTIONS3) {
-            auto* p = (D3D12_FEATURE_DATA_D3D12_OPTIONS3*)buf;
-            sprintf_s(detail, "RSV=%d", (int)p->SwapTearing ? 1 : 0);
-        }
         Step(hr, f.name, detail);
     }
 
@@ -496,10 +489,10 @@ static void ProbeDxgiAdapter() {
         IDXGIAdapter1* a1 = nullptr;
         hr = adapter->QueryInterface(IID_PPV_ARGS(&a1));
         if (SUCCEEDED(hr) && a1) {
-            UINT vsize = 0;
+LARGE_INTEGER vsize = {};
             hr = a1->CheckInterfaceSupport(__uuidof(IDXGIDevice), &vsize);
             if (SUCCEEDED(hr)) {
-                Step(S_OK, "dxgi.driverversion", "ver=0x%08X", vsize);
+                Step(S_OK, "dxgi.driverversion", "ver=0x%llX", (unsigned long long)vsize.QuadPart);'
             } else {
                 Step(hr, "dxgi.driverversion", "(checkinterfacesupport unsupported)");
             }

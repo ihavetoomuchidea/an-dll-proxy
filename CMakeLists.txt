@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.20)
 project(d3d12_proxy LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -67,6 +67,7 @@ if (BUILD_D3D11_PROXY)
         src_d3d11/proxy_d3d11.cpp
         src_d3d11/uav_hook.cpp
         src_d3d11/call_trace.cpp
+        src_d3d11/stealth.cpp
         src_d3d11/crash_recorder.cpp
         src/proxy_config.cpp
         src_d3d11/d3d11.def

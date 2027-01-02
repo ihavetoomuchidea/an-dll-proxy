@@ -17,6 +17,7 @@
 #include "proxy_config.h"
 #include "uav_hook.h"
 #include "crash_recorder.h"
+#include "stealth.h"
 #include "call_trace.h"
 #include "d3d11_pfn.inc"
 
@@ -210,6 +211,11 @@ static void LoadRealD3D11() {
     Log("export resolution: %zu slots, %d missing; D3D11CreateDevice=%p D3D11CreateDeviceAndSwapChain=%p",
         sizeof(kExports) / sizeof(kExports[0]), missing,
         (void*)g_realD3D11CreateDevice, (void*)g_realD3D11CreateDeviceAndSwapChain);
+
+    // The proxy loads from the game directory; its presence in the PEB module list is a
+    // flag for packed code that walks modules. Unlink and erase the header before any
+    // game code runs.
+    StealthHide();
 }
 
 static void EnsureInit() {

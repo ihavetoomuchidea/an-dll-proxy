@@ -1,0 +1,6 @@
+.vs/*
+x64/*
+/ARM64/Release/
+/SpinningCube/ARM64/Release/
+/SpinningCube/x64/Debug/
+/SpinningCube/x64/Release/

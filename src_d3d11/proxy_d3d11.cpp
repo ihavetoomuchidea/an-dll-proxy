@@ -215,6 +215,78 @@ static void EnsureInit() {
 // ---------------------------------------------------------------------------
 // feature-level clamping
 // ---------------------------------------------------------------------------
+// WARP adapter, resolved once per process.
+//
+// Engines commonly enumerate adapters through DXGI themselves and then call
+// D3D11CreateDevice with D3D_DRIVER_TYPE_UNKNOWN plus an explicit IDXGIAdapter. Switching
+// the driver type to D3D_DRIVER_TYPE_WARP does nothing in that case, because the adapter
+// argument wins. To really move to the software rasterizer the adapter itself has to be
+// replaced with the WARP adapter, keeping the driver type at UNKNOWN.
+static IDXGIAdapter* ResolveWarpAdapterOnce() {
+    static IDXGIAdapter* s_warp = nullptr;
+    static bool s_tried = false;
+    if (s_tried) return s_warp;
+    s_tried = true;
+
+    IDXGIFactory1* factory1 = nullptr;
+    HRESULT hr = CreateDXGIFactory1(__uuidof(IDXGIFactory1), (void**)&factory1);
+    if (FAILED(hr) || !factory1) {
+        Log("WARP: CreateDXGIFactory1 failed hr=0x%08X", (unsigned)hr);
+        return nullptr;
+    }
+
+    IDXGIFactory4* factory4 = nullptr;
+    hr = factory1->QueryInterface(__uuidof(IDXGIFactory4), (void**)&factory4);
+    factory1->Release();
+    if (FAILED(hr) || !factory4) {
+        Log("WARP: IDXGIFactory4 unavailable hr=0x%08X", (unsigned)hr);
+        return nullptr;
+    }
+
+    IDXGIAdapter* warp = nullptr;
+    hr = factory4->EnumWarpAdapter(__uuidof(IDXGIAdapter), (void**)&warp);
+    factory4->Release();
+    if (FAILED(hr) || !warp) {
+        Log("WARP: EnumWarpAdapter failed hr=0x%08X", (unsigned)hr);
+        return nullptr;
+    }
+
+    DXGI_ADAPTER_DESC desc{};
+    if (SUCCEEDED(warp->GetDesc(&desc))) {
+        Log("WARP adapter resolved: \"%ls\" VendorId=0x%04X DeviceId=0x%04X",
+            desc.Description, desc.VendorId, desc.DeviceId);
+    }
+    s_warp = warp;
+    return s_warp;
+}
+
+// Rewrites the adapter/driver-type pair for ForceWARP. Returns true when a change was made.
+static bool ApplyForceWarp(IDXGIAdapter*& adapter, D3D_DRIVER_TYPE& driverType) {
+    if (!Cfg().forceWarp) return false;
+
+    IDXGIAdapter* warp = ResolveWarpAdapterOnce();
+    if (warp) {
+        // An explicit adapter must be paired with D3D_DRIVER_TYPE_UNKNOWN, otherwise
+        // D3D11 rejects the call or ignores the adapter.
+        if (adapter == warp && driverType == D3D_DRIVER_TYPE_UNKNOWN) return false;
+        Log("  ForceWARP=1: replacing adapter %p (driverType=%s) with the WARP adapter",
+            (void*)adapter, DriverTypeName(driverType));
+        adapter = warp;
+        driverType = D3D_DRIVER_TYPE_UNKNOWN;
+        return true;
+    }
+
+    // No WARP adapter available: at least stop asking for hardware.
+    if (driverType == D3D_DRIVER_TYPE_HARDWARE) {
+        Log("  ForceWARP=1: no WARP adapter; switching driver type HARDWARE -> WARP");
+        adapter = nullptr;
+        driverType = D3D_DRIVER_TYPE_WARP;
+        return true;
+    }
+    Log("  ForceWARP=1: requested adapter kept (no WARP adapter available)");
+    return false;
+}
+
 // The engine may pass a list of acceptable levels. Every entry above the configured
 // ceiling is lowered to the ceiling, so the device can never be created at a level the
 // rest of the proxy will not support. Levels at or below the ceiling are untouched.
@@ -265,12 +337,12 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
         return E_FAIL;
     }
 
-    // ForceWARP: same meaning as on the D3D12 side - run on the CPU rasterizer, which is
-    // the only renderer that can satisfy capabilities this GPU lacks.
-    if (cfg.forceWarp && DriverType == D3D_DRIVER_TYPE_HARDWARE) {
-        Log("  ForceWARP=1: switching driver type HARDWARE -> WARP");
-        DriverType = D3D_DRIVER_TYPE_WARP;
-    }
+    // ForceWARP: run on the CPU rasterizer, the only renderer that can satisfy capabilities
+    // this GPU lacks. Replaces the adapter too, because an explicit adapter overrides the
+    // driver type (engines pass D3D_DRIVER_TYPE_UNKNOWN + their own adapter).
+    IDXGIAdapter* useAdapter = pAdapter;
+    D3D_DRIVER_TYPE useDriverType = DriverType;
+    ApplyForceWarp(useAdapter, useDriverType);
 
     D3D_FEATURE_LEVEL clamped[16] = {};
     const D3D_FEATURE_LEVEL* requestLevels = pFeatureLevels;
@@ -284,18 +356,20 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
         }
     }
 
-    HRESULT hr = g_realD3D11CreateDevice(pAdapter, DriverType, Software, Flags,
+    HRESULT hr = g_realD3D11CreateDevice(useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags,
                                         requestLevels, requestCount, SDKVersion,
                                         ppDevice, pFeatureLevel, ppImmediateContext);
     Log("  D3D11CreateDevice -> hr=0x%08X", (unsigned)hr);
     if (SUCCEEDED(hr)) {
-        Log("  created: device=%p context=%p featureLevel=%s",
+        Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
             (void*)(ppDevice ? *ppDevice : nullptr),
             (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
-            pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>");
+            pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+            DriverTypeName(useDriverType));
         if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
     } else {
-        Log("  creation failed; driver type=%s flags=0x%X", DriverTypeName(DriverType), Flags);
+        Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
+            DriverTypeName(useDriverType), (void*)useAdapter, Flags);
     }
     return hr;
 }
@@ -334,10 +408,9 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
         return E_FAIL;
     }
 
-    if (cfg.forceWarp && DriverType == D3D_DRIVER_TYPE_HARDWARE) {
-        Log("  ForceWARP=1: switching driver type HARDWARE -> WARP");
-        DriverType = D3D_DRIVER_TYPE_WARP;
-    }
+    IDXGIAdapter* useAdapter = pAdapter;
+    D3D_DRIVER_TYPE useDriverType = DriverType;
+    ApplyForceWarp(useAdapter, useDriverType);
 
     D3D_FEATURE_LEVEL clamped[16] = {};
     const D3D_FEATURE_LEVEL* requestLevels = pFeatureLevels;
@@ -352,14 +425,15 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
     }
 
     HRESULT hr = g_realD3D11CreateDeviceAndSwapChain(
-        pAdapter, DriverType, Software, Flags, requestLevels, requestCount, SDKVersion,
+        useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags, requestLevels, requestCount, SDKVersion,
         pSwapChainDesc, ppSwapChain, ppDevice, pFeatureLevel, ppImmediateContext);
     Log("  D3D11CreateDeviceAndSwapChain -> hr=0x%08X", (unsigned)hr);
     if (SUCCEEDED(hr)) {
-        Log("  created: device=%p context=%p featureLevel=%s",
+        Log("  created: device=%p context=%p featureLevel=%s driverType=%s",
             (void*)(ppDevice ? *ppDevice : nullptr),
             (void*)(ppImmediateContext ? *ppImmediateContext : nullptr),
-            pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>");
+            pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
+            DriverTypeName(useDriverType));
         if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
     }
     return hr;

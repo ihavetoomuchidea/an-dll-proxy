@@ -66,13 +66,21 @@ static void InitLog() {
         }
     }
 
+    // The proxy is routinely loaded in several processes at once (the game plus its helper
+    // processes), and the engine may also create more than one device. A single shared log
+    // opened with "w" gets truncated and interleaved by every new loader, which destroys
+    // exactly the evidence needed to diagnose a startup failure. So the file name carries
+    // the PID, and the file is opened for append.
+    wchar_t name[MAX_PATH] = {};
+    swprintf_s(name, L"d3d11_proxy-%lu.log", GetCurrentProcessId());
+
     // Preferred location: next to the proxy DLL, which is where a user looks first.
     if (moduleDir[0]) {
         wchar_t path[MAX_PATH] = {};
         wcsncpy_s(path, moduleDir, _TRUNCATE);
-        wcsncat_s(path, L"d3d11_proxy.log", _TRUNCATE);
+        wcsncat_s(path, name, _TRUNCATE);
         FILE* f = nullptr;
-        if (_wfopen_s(&f, path, L"w") == 0 && f) {
+        if (_wfopen_s(&f, path, L"a") == 0 && f) {
             g_logFile = f;
             wcsncpy_s(g_logPathUsed, path, _TRUNCATE);
             return;
@@ -86,7 +94,7 @@ static void InitLog() {
     DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", fallback, MAX_PATH);
     if (n > 0 && n < MAX_PATH) {
         wcsncat_s(fallback, L"\\", _TRUNCATE);
-        wcsncat_s(fallback, L"d3d11_proxy.log", _TRUNCATE);
+        wcsncat_s(fallback, name, _TRUNCATE);
         FILE* f = nullptr;
         if (_wfopen_s(&f, fallback, L"w") == 0 && f) {
             g_logFile = f;

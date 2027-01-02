@@ -138,12 +138,14 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         if (f) {
             IDXGIAdapter* wa = nullptr;
             f->EnumWarpAdapter(IID_PPV_ARGS(&wa));
-            hr = D3D12CreateDevice(wa, D3D_FEATURE_LEVEL_12_1, IID_PPV_ARGS(&g_dev));
+        // FL 12_1 WARP device-removes at first Present on this Windows build;
+        // FL 11_1 is the level spin_cube proved working (see its PASS log).
+        hr = D3D12CreateDevice(wa, D3D_FEATURE_LEVEL_11_1, IID_PPV_ARGS(&g_dev));
             if (wa) wa->Release();
             f->Release();
         }
         if (!g_dev) hr = E_FAIL;
-        Logf("device (WARP adapter, FL12_1): hr=0x%08X %s", (unsigned)hr, g_dev ? "OK" : "FAIL");
+        Logf("device (WARP adapter, FL11_1): hr=0x%08X %s", (unsigned)hr, g_dev ? "OK" : "FAIL");
         if (!g_dev) return 1;
     }
 

@@ -172,7 +172,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
             nullptr, nullptr, hInst, nullptr);
         DXGI_SWAP_CHAIN_DESC1 sd = {};
         sd.Width = g_w; sd.Height = g_h;
-        sd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+        // BGRA swapchain device-removes WARP at first Present on this machine
+        // (the game's UAV path is BGRA too); RGBA is what spin_cube proved working.
+        sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
         sd.SampleDesc.Count = 1;
         sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
         sd.BufferCount = 2;
@@ -236,7 +238,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         pd.SampleMask = UINT_MAX;
         pd.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
         pd.NumRenderTargets = 1;
-        pd.RTVFormats[0] = DXGI_FORMAT_B8G8R8A8_UNORM;
+        pd.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
         pd.SampleDesc.Count = 1;
         STEP(g_dev->CreateGraphicsPipelineState(&pd, IID_PPV_ARGS(&g_pso)), "CreatePSO")
         vs->Release(); ps->Release();

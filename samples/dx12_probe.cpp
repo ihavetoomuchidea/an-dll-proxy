@@ -297,7 +297,8 @@ static void ProbeD3D11Swapchain() {
         D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, 2, D3D11_SDK_VERSION,
         &sd, &sc, &g_d3d11, &fl, &g_ctx);
     Step(hr, "swapchain.create", "FL=%u", (unsigned)fl);
-    if (SUCCEEDED(hr) && sc) {\n        IDXGIFactory* factory = nullptr;
+    if (SUCCEEDED(hr) && sc) {
+        IDXGIFactory* factory = nullptr;
         hr = sc->GetParent(IID_PPV_ARGS(&factory));
         Step(hr, "swapchain.getparent.factory");
         if (factory) factory->Release();

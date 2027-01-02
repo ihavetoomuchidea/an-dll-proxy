@@ -424,7 +424,7 @@ static void MaybeHookDevice(REFIID /*riid*/, void** ppDevice) {
 class WarpAdapterWrapper : public IDXGIAdapter3 {
 public:
     explicit WarpAdapterWrapper(IDXGIAdapter3* real) : m_real(real) { if (m_real) m_real->AddRef(); }
-    ~WarpAdapterWrapper() override { if (m_real) m_real->Release(); }
+    ~WarpAdapterWrapper() { if (m_real) m_real->Release(); }
 
     ULONG STDMETHODCALLTYPE AddRef() override { return ++m_refs; }
     ULONG STDMETHODCALLTYPE Release() override {
@@ -463,7 +463,6 @@ public:
     HRESULT STDMETHODCALLTYPE CheckInterfaceSupport(REFGUID name, LARGE_INTEGER* version) override {
         return m_real->CheckInterfaceSupport(name, version);
     }
-    HRESULT STDMETHODCALLTYPE EnumOutputs1(UINT, IDXGIOutput**, UINT) override { return E_NOTIMPL; }
     HRESULT STDMETHODCALLTYPE GetDesc1(DXGI_ADAPTER_DESC1* desc) override {
         return m_real->GetDesc1(desc);
     }
@@ -471,8 +470,6 @@ public:
         return m_real->GetDesc2(desc);
     }
 
-    // ID3DKMT-free passthrough: memory reservation is the only surface we change.
-    HRESULT STDMETHODCALLTYPE RegisterHardwareContentProtectionDevice(IUnknown*) override { return E_NOTIMPL; }
     HRESULT STDMETHODCALLTYPE QueryVideoMemoryInfo(UINT node, DXGI_MEMORY_SEGMENT_GROUP segment,
         DXGI_QUERY_VIDEO_MEMORY_INFO* info) override {
         const HRESULT hr = m_real->QueryVideoMemoryInfo(node, segment, info);
@@ -498,9 +495,6 @@ public:
         }
         return m_real->SetVideoMemoryReservation(node, segment, reservation);
     }
-    HRESULT STDMETHODCALLTYPE RegisterVideoMemoryManagerChangeNotification(IDXGIAdapter3*, IUnknown*) override { return E_NOTIMPL; }
-    HRESULT STDMETHODCALLTYPE UnregisterVideoMemoryManagerChangeNotification(DWORD) override { return E_NOTIMPL; }
-
 private:
     IDXGIAdapter3* m_real = nullptr;
     std::atomic<ULONG> m_refs{1};

@@ -16,6 +16,7 @@
 
 #include "proxy_config.h"
 #include "uav_hook.h"
+#include "crash_recorder.h"
 #include "d3d11_pfn.inc"
 
 static std::mutex g_logMutex;
@@ -212,6 +213,7 @@ static void LoadRealD3D11() {
 
 static void EnsureInit() {
     InitLog();
+    OpenCrashLog();
     if (g_logPathUsed[0]) {
         Log("=== d3d11 proxy loaded; log file: %ls ===", g_logPathUsed);
     } else {
@@ -456,6 +458,9 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID) {
         g_selfModule = hinstDLL;
         ProxyConfigSetModule(hinstDLL);
         ProxyConfigSetIniName(L"d3d11_proxy.ini");
+        // Register first so our recorder runs before the publisher SDK's handler and the
+        // engine's handler, and so the crash still gets a callstack.
+        InstallCrashRecorder(hinstDLL);
         DisableThreadLibraryCalls(hinstDLL);
         // No file I/O here: the loader lock is held. Everything initialises lazily.
     } else if (fdwReason == DLL_PROCESS_DETACH) {

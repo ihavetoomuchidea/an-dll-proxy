@@ -1145,14 +1145,30 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
         Log("hook: VirtualProtect failed (%lu) - device left unhooked", GetLastError());
         return;
     }
-    // A security product can restore the read-only protection on the real d3d11.dll's
-    // data section between our VirtualProtect and our writes; that killed the process with
-    // an AV while writing slot 33. Every vtable write is guarded: if one faults, the patch
-    // is abandoned for that slot and the process survives with the hook partially (or not)
-    // installed, which is strictly better than dying before any evidence exists.
-    bool anyWrite = false;
     ULONG faultedSlot = 0;
-    __try {
+    faultedSlot = PatchVtableGuarded(vtable);
+    DWORD ignored = 0;
+    VirtualProtect(vtable, bytes, oldProtect, &ignored);
+    FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+    g_patchedVtable = vtable;
+    if (faultedSlot) {
+        Log("hook: vtable write faulted at slot %lu (protection restored by a security "
+            "product?) - hook partially installed, process survives", faultedSlot);
+    }
+    Log("hook: patched real ID3D11Device vtable in place at %p "
+        "(CreateBuffer %p, CreateUnorderedAccessView %p)",
+        (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
+    Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
+        "CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport");
+}
+
+// Writes every planned hook into the vtable under SEH. A security product can restore the
+// read-only protection on the real d3d11.dll's data section between our VirtualProtect and
+// our writes; that killed the process with an AV while writing slot 33. If one write
+// faults, the patch is abandoned with the slot number reported and the process survives.
+// Lives in its own function because __try is not allowed in a function that requires
+// object unwinding (the outer one holds RAII objects on its stack).
+static ULONG PatchVtableGuarded(void** vtable) {
     g_origCreateBuffer = reinterpret_cast<PFN_CreateBuffer>(vtable[kSlotCreateBuffer]);
     g_origCreateTexture1D = reinterpret_cast<PFN_CreateTexture1D>(vtable[kSlotCreateTexture1D]);
     g_origCreateTexture2D = reinterpret_cast<PFN_CreateTexture2D>(vtable[kSlotCreateTexture2D]);
@@ -1167,8 +1183,9 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
     const bool alreadyOurs =
         g_origCreateBuffer == &Hook_CreateBuffer &&
         g_origCreateUAV == &Hook_CreateUnorderedAccessView;
+    if (alreadyOurs) return 0;
 
-    if (!alreadyOurs) {
+    __try {
         vtable[kSlotCreateBuffer] = reinterpret_cast<void*>(&Hook_CreateBuffer);
         vtable[kSlotCreateTexture1D] = reinterpret_cast<void*>(&Hook_CreateTexture1D);
         vtable[kSlotCreateTexture2D] = reinterpret_cast<void*>(&Hook_CreateTexture2D);
@@ -1178,32 +1195,13 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
         vtable[kSlotCreateRenderTargetView] = reinterpret_cast<void*>(&Hook_CreateRenderTargetView);
         vtable[kSlotCheckFormatSupport] = reinterpret_cast<void*>(&Hook_CheckFormatSupport);
         vtable[kSlotCheckFeatureSupport] = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
-    }
 
-    DWORD ignored = 0;
-    VirtualProtect(vtable, bytes, oldProtect, &ignored);
-    FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+        PatchFailLogSlots(vtable);
 
-    PatchFailLogSlots(vtable);
-
-    // Hook GetImmediateContext (slot 33): UE RHI init obtains its render context through
-    // this call AFTER device creation, and the context it returns was never hooked. Route
-    // it through a wrapper that installs the context hook on every returned context.
-    g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
-    vtable[33] = (void*)&Hook_GetImmediateContext;
-
+        g_origGetImmediateContext = reinterpret_cast<PFN_GetImmediateContext>(vtable[33]);
+        vtable[33] = (void*)&Hook_GetImmediateContext;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
-        faultedSlot = 33;
+        return 33;
     }
-
-    g_patchedVtable = vtable;
-    if (faultedSlot) {
-        Log("hook: vtable write faulted at slot %lu (protection restored by a security "
-            "product?) - hook partially installed, process survives", faultedSlot);
-    }
-    Log("hook: patched real ID3D11Device vtable in place at %p "
-        "(CreateBuffer %p, CreateUnorderedAccessView %p)",
-        (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
-    Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
-        "CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport");
+    return 0;
 }

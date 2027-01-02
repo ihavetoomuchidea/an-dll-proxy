@@ -54,6 +54,24 @@ jobs:
             exit $code
           }
 
+      # Standalone D3D12 sample (clandrew/spinningcube12) built from its stock
+      # MSBuild project - used as a clean-room reference app for wrapper testing.
+      - name: Build SpinningCube sample (MSBuild, Release x64)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+          $msbuild = Join-Path $vsPath 'MSBuild\Current\Bin\MSBuild.exe'
+          & $msbuild spinningcube12-src\SpinningCube.vcxproj /p:Configuration=Release /p:Platform=x64 `
+            /p:PlatformToolset=v143 /m /v:m
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Get-ChildItem spinningcube12-src -Recurse -Filter SpinningCube.exe |
+            Where-Object FullName -match 'x64\\Release' | Select-Object -First 1
+          if (-not $exe) { throw 'SpinningCube.exe not produced' }
+          Copy-Item $exe.FullName dist\SpinningCube.exe -Force
+          Write-Host "OK SpinningCube.exe  <-  $($exe.FullName)"
+
       # Publish the compiler output where it can be read without repository admin rights.
       - name: Publish build log (failure only)
         if: failure()

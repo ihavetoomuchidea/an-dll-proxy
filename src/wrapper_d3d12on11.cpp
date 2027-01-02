@@ -32,7 +32,7 @@ namespace w12 {
 // ancestor chain of that interface, which is exactly how D3D12 COM behaves.
 // ---------------------------------------------------------------------------
 template <typename I>
-class ComBase : public I {
+class ComObjectBase : public I {
 public:
     ULONG STDMETHODCALLTYPE AddRef() override { return ++m_refs; }
     ULONG STDMETHODCALLTYPE Release() override {
@@ -54,14 +54,21 @@ public:
     HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, UINT, const void*) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE SetName(LPCWSTR) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE SetPrivateDataInterface(REFGUID, const IUnknown*) override { return S_OK; }
+protected:
+    std::atomic<ULONG> m_refs{1};
+};
+
+// Adds the ID3D12DeviceChild::GetDevice leg for every interface that has it (ID3D12Device
+// derives from ID3D12Object only, which is why this is a separate layer).
+template <typename I>
+class ComChildBase : public ComObjectBase<I> {
+public:
     HRESULT STDMETHODCALLTYPE GetDevice(REFIID riid, void** out) override {
         return m_owner ? m_owner->QueryInterface(riid, out) : E_NOTIMPL;
     }
     void SetOwner(ID3D12Device* dev) { m_owner = dev; }
-
 protected:
     ID3D12Device* m_owner = nullptr;
-    std::atomic<ULONG> m_refs{1};
 };
 
 // ---------------------------------------------------------------------------
@@ -123,7 +130,7 @@ struct Cmd {
 class WrappedCommandList;
 
 // WrappedResource: ID3D12Resource over an ID3D11Resource
-class WrappedResource : public ComBase<ID3D12Resource> {
+class WrappedResource : public ComChildBase<ID3D12Resource> {
 public:
     WrappedResource(ID3D11Resource* res, const D3D12_HEAP_PROPERTIES& heap,
                     const D3D12_RESOURCE_DESC& desc, ID3D11DeviceContext* ctx)
@@ -167,12 +174,12 @@ private:
 };
 
 // Opaque stubs
-class WrappedPSO : public ComBase<ID3D12PipelineState> {
+class WrappedPSO : public ComChildBase<ID3D12PipelineState> {
 public:
     HRESULT STDMETHODCALLTYPE GetCachedBlob(ID3DBlob**) override { return E_NOTIMPL; }
 };
 
-class WrappedRootSignature : public ComBase<ID3D12RootSignature> {
+class WrappedRootSignature : public ComChildBase<ID3D12RootSignature> {
 public:
     WrappedRootSignature(const void* blob, SIZE_T size) {
         m_bytes.resize(size);
@@ -182,7 +189,7 @@ private:
     std::vector<uint8_t> m_bytes;
 };
 
-class WrappedFence : public ComBase<ID3D12Fence> {
+class WrappedFence : public ComChildBase<ID3D12Fence> {
 public:
     WrappedFence(UINT64 initial) : m_value(initial) {}
     UINT64 STDMETHODCALLTYPE GetCompletedValue() override { return m_value; }
@@ -204,7 +211,7 @@ private:
     HANDLE m_event = nullptr;
 };
 
-class WrappedDescriptorHeap : public ComBase<ID3D12DescriptorHeap> {
+class WrappedDescriptorHeap : public ComChildBase<ID3D12DescriptorHeap> {
 public:
     WrappedDescriptorHeap(const D3D12_DESCRIPTOR_HEAP_DESC& desc) : m_desc(desc) {}
     D3D12_DESCRIPTOR_HEAP_DESC STDMETHODCALLTYPE GetDesc() override { return m_desc; }
@@ -220,13 +227,13 @@ private:
     UINT64 m_base = 0;
 };
 
-class WrappedCommandAllocator : public ComBase<ID3D12CommandAllocator> {
+class WrappedCommandAllocator : public ComChildBase<ID3D12CommandAllocator> {
 public:
     HRESULT STDMETHODCALLTYPE Reset() override { return S_OK; }
 };
 
 // WrappedCommandList: records commands; Close/Reset manage the buffer
-class WrappedCommandList : public ComBase<ID3D12GraphicsCommandList> {
+class WrappedCommandList : public ComChildBase<ID3D12GraphicsCommandList> {
 public:
     D3D12_COMMAND_LIST_TYPE STDMETHODCALLTYPE GetType() override { return D3D12_COMMAND_LIST_TYPE_DIRECT; }
     HRESULT STDMETHODCALLTYPE Close() override { m_open = false; return S_OK; }
@@ -324,6 +331,10 @@ public:
     void STDMETHODCALLTYPE ResourceBarrier(UINT, const D3D12_RESOURCE_BARRIER*) override {}
     void STDMETHODCALLTYPE ExecuteBundle(ID3D12GraphicsCommandList*) override {}
     void STDMETHODCALLTYPE SetDescriptorHeaps(UINT, ID3D12DescriptorHeap* const*) override {}
+    void STDMETHODCALLTYPE SetMarker(UINT, const void*, UINT) override {}
+    void STDMETHODCALLTYPE BeginEvent(UINT, const void*, UINT) override {}
+    void STDMETHODCALLTYPE EndEvent() override {}
+    void STDMETHODCALLTYPE SetPredication(ID3D12Resource*, UINT64, D3D12_PREDICATION_OP) override {}
     void STDMETHODCALLTYPE SetComputeRootSignature(ID3D12RootSignature* rs) override {
         Cmd c{}; c.type = kCmdSetRootSig; c.rootsig = (void*)rs;
         m_cmds.push_back(c);
@@ -411,12 +422,14 @@ private:
 };
 
 // WrappedCommandQueue: owns the D3D11 immediate context; ExecuteCommandLists replays
-class WrappedCommandQueue : public ComBase<ID3D12CommandQueue> {
+class WrappedCommandQueue : public ComChildBase<ID3D12CommandQueue> {
 public:
     WrappedCommandQueue(ID3D11DeviceContext* ctx) : m_ctx(ctx) { if (m_ctx) m_ctx->AddRef(); }
     ~WrappedCommandQueue() { if (m_ctx) m_ctx->Release(); }
 
     D3D12_COMMAND_QUEUE_DESC STDMETHODCALLTYPE GetDesc() override { return m_desc; }
+    void STDMETHODCALLTYPE UpdateTileMappings(ID3D12Resource*, UINT, const D3D12_TILED_RESOURCE_COORDINATE*, const D3D12_TILE_REGION_SIZE*, ID3D12Heap*, UINT, const D3D12_TILE_RANGE_FLAGS*, const UINT*, const UINT*, D3D12_TILE_MAPPING_FLAGS) override {}
+    void STDMETHODCALLTYPE CopyTileMappings(ID3D12Resource*, const D3D12_TILED_RESOURCE_COORDINATE*, ID3D12Resource*, const D3D12_TILED_RESOURCE_COORDINATE*, const D3D12_TILE_REGION_SIZE*, D3D12_TILE_MAPPING_FLAGS) override {}
     void STDMETHODCALLTYPE ExecuteCommandLists(UINT count, ID3D12CommandList* const* lists) override {
         if (!m_ctx) return;
         for (UINT i = 0; i < count; ++i) {
@@ -453,7 +466,7 @@ private:
 // ---------------------------------------------------------------------------
 // WrappedDevice
 // ---------------------------------------------------------------------------
-class WrappedDevice : public ComBase<ID3D12Device> {
+class WrappedDevice : public ComObjectBase<ID3D12Device> {
 public:
     WrappedDevice(ID3D11Device* d3d11, ID3D11DeviceContext* ctx, D3D_FEATURE_LEVEL fl)
         : m_d3d11(d3d11), m_ctx(ctx), m_fl(fl) {

@@ -92,7 +92,11 @@ static void STDMETHODCALLTYPE Hook_Tex2DGetDesc(ID3D11Texture2D* self, D3D11_TEX
         reinterpret_cast<Fn>(it->second)(self, d);
     if (!d) return;
     DXGI_FORMAT orig = MasqueradeGet(self);
-    if (orig != DXGI_FORMAT_UNKNOWN) d->Format = orig;
+    if (orig != DXGI_FORMAT_UNKNOWN) {
+        const DXGI_FORMAT before = d->Format;
+        d->Format = orig;
+        TraceCall("GetDesc tex2d masq %u->%u %ux%u", (unsigned)before, (unsigned)orig, d->Width, d->Height);
+    }
 }
 static void STDMETHODCALLTYPE Hook_Tex1DGetDesc(ID3D11Texture1D* self, D3D11_TEXTURE1D_DESC* d) {
     using Fn = void(STDMETHODCALLTYPE*)(ID3D11Texture1D*, D3D11_TEXTURE1D_DESC*);
@@ -122,7 +126,10 @@ static void STDMETHODCALLTYPE Hook_ViewGetDesc(ID3D11View* self, void* desc) {
         reinterpret_cast<Fn>(it->second)(self, desc);
     if (!desc) return;
     DXGI_FORMAT orig = MasqueradeGet(self);
-    if (orig != DXGI_FORMAT_UNKNOWN) *reinterpret_cast<DXGI_FORMAT*>(desc) = orig;
+    if (orig != DXGI_FORMAT_UNKNOWN) {
+        *reinterpret_cast<DXGI_FORMAT*>(desc) = orig;
+        TraceCall("GetDesc view masq ->%u", (unsigned)orig);
+    }
 }
 // Release hook: drop the masquerade entry when refcount hits zero (recycled ptrs stay safe)
 static ULONG STDMETHODCALLTYPE Hook_Rel(IUnknown* self) {

@@ -257,7 +257,7 @@ static LONG CALLBACK CrashHandler(EXCEPTION_POINTERS* info) {
     // carries junk unwind metadata) previously truncated the log before this section ran.
     wsprintfA(line, "trace seq      : %lu\r\n", TraceCurrentSeq());
     Append(line);
-    TraceDumpRecent([](const char* text) { AppendRaw(text, (DWORD)lstrlenA(text)); }, 24);
+    TraceDumpRecent([](const char* text) { AppendRaw(text, (DWORD)lstrlenA(text)); }, 64);
     if (TraceCurrentSeq() == 0) {
         Append("  (ring empty: this process never made a hooked D3D11 call)\r\n");
     }

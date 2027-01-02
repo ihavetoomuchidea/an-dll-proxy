@@ -3,7 +3,7 @@
 // Compiler-driven COM: derives from the real d3d12.h interfaces (vendored DirectX-Headers),
 // so a missed or mistyped method fails the build (C2259/C3668 names it) and the ABI cannot
 // silently drift. Untranslatable paths return E_NOTIMPL; unknown capability queries return
-// zeroed S_OK ("không map được thì cho rỗng").
+// zeroed S_OK ("kh?ng map ???c th? cho r?ng").
 //
 // Architecture:
 //   * WrappedDevice: capability reporting + resource creation onto a real D3D11 device
@@ -556,10 +556,10 @@ public:
             }
             case kCmdClearDSV: {
                 DescEntry e;
-"                // module 3: D3D11 DSV clear goes through a typed function pointer once
+                // module 3: D3D11 DSV clear goes through a typed function pointer once
                 // the replay learns the exact header the CI compiles against.
                 (void)c;
-                break;"
+                break;
             }
             case kCmdSetPSO:
             case kCmdSetRootSig:
@@ -873,7 +873,7 @@ public:
             if (cl) cl->Replay(m_ctx);
         }
     }
-'    void STDMETHODCALLTYPE SetMarker(UINT, const void*, UINT) override {}
+    void STDMETHODCALLTYPE SetMarker(UINT, const void*, UINT) override {}
     void STDMETHODCALLTYPE BeginEvent(UINT, const void*, UINT) override {}
     void STDMETHODCALLTYPE EndEvent() override {}
     HRESULT STDMETHODCALLTYPE GetClockCalibration(UINT64* gpuTimestamp, UINT64* cpuTimestamp) override {
@@ -885,7 +885,7 @@ public:
         auto* f = static_cast<WrappedFence*>(fence);
         if (f) f->SignalFromQueue(value);
         return S_OK;
-    }'
+    }
     HRESULT STDMETHODCALLTYPE Wait(ID3D12Fence*, UINT64) override { return S_OK; }
     HRESULT STDMETHODCALLTYPE GetTimestampFrequency(UINT64* freq) override {
         if (freq) *freq = 1000000000;
@@ -1031,7 +1031,7 @@ HRESULT WrappedDevice::CheckFeature(D3D12_FEATURE feature, void* data, UINT size
         return S_OK;
     }
     default:
-        // "không map được thì cho rỗng": zeroed caps are interpreted as unavailable.
+        // "kh?ng map ???c th? cho r?ng": zeroed caps are interpreted as unavailable.
         ZeroMemory(data, size);
         Log("  d3d12on11: CheckFeatureSupport feature=%u -> zeroed", (unsigned)feature);
         return S_OK;

@@ -1055,9 +1055,8 @@ static HRESULT STDMETHODCALLTYPE Hook_FailLog(
 }
 
 static void STDMETHODCALLTYPE Hook_GetImmediateContext(ID3D11Device* self, ID3D11DeviceContext** out) {
-    HRESULT hr = g_origGetImmediateContext(self, out);
-    if (SUCCEEDED(hr) && out && *out) InstallContextHook(*out);
-    return hr;
+    g_origGetImmediateContext(self, out);
+    if (out && *out) InstallContextHook(*out);
 }
 
 // Full-signature wrappers for the two slots whose real argument lists exceed the

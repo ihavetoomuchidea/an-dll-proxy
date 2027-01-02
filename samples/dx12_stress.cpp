@@ -143,8 +143,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
     if (cmd && swscanf(cmd, L"%u %u", &g_w, &g_h) != 2) { g_w = 640; g_h = 480; }
     Logf("resolution: %ux%u", g_w, g_h);
 
-    // --- device via the proxy (ForceWARP=1 routes to WARP); fallback: real WARP adapter
+    // --- device via the proxy (ForceWARP=0 passes hardware through)
     HRESULT hr;
+    #define STEP(expr, name) { HRESULT _h = (expr); if (FAILED(_h)) { Logf("FAIL %s hr=0x%08X", name, (unsigned)_h); return 2; } }
     {
         // spin_cube's proven path: HARDWARE adapter at FL 11_0 (the Intel Broadwell
         // D3D12 driver renders at 60fps there). WARP itself device-removes at first

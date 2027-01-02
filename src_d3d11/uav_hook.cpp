@@ -181,6 +181,15 @@ static void STDMETHODCALLTYPE Hook_Tex3DGetDesc(ID3D11Texture3D* self, D3D11_TEX
     if (d) RewriteIfMasqueraded(self, &d->Format);
 }
 
+// Views (RTV/SRV/UAV) share the same desc layout head: DXGI_FORMAT Format at offset 0.
+// The engine compares the returned format against what it requested, so translated views
+// must report the requested format back, exactly like translated textures.
+static void STDMETHODCALLTYPE Hook_ViewGetDesc(ID3D11View* self, void* desc) {
+    using Fn = void (STDMETHODCALLTYPE*)(ID3D11View*, void*);
+    reinterpret_cast<Fn>(TexGetDescOrigFor(self))(self, desc);
+    if (desc) RewriteIfMasqueraded(self, reinterpret_cast<DXGI_FORMAT*>(desc));
+}
+
 static PFN_CreateBuffer g_origCreateBuffer = nullptr;
 static PFN_CreateTexture1D g_origCreateTexture1D = nullptr;
 static PFN_CreateTexture2D g_origCreateTexture2D = nullptr;

@@ -31,12 +31,13 @@ enum : int {
     kSlotCreateTexture1D = 4,
     kSlotCreateTexture2D = 5,
     kSlotCreateTexture3D = 6,
+    kSlotCreateShaderResourceView = 7,
     kSlotCreateUnorderedAccessView = 8,
+    kSlotCreateRenderTargetView = 9,
     kSlotCheckFormatSupport = 29,
     kSlotCheckFeatureSupport = 33,
-    // Only the highest slot actually written matters. Slots 0..33 are used above; the guard
-    // list below extends the patched range so the original-pointer snapshot covers what we
-    // touch, nothing more. No assumption is made about the real vtable length.
+    // Only the highest slot actually written matters. Slots 0..33 are used above; the range
+    // below covers exactly what we touch. No assumption is made about the real vtable length.
     kVtableSlots = 34,
 };
 
@@ -53,6 +54,10 @@ typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateUnorderedAccessView)(
 typedef HRESULT(STDMETHODCALLTYPE* PFN_CheckFormatSupport)(ID3D11Device*, DXGI_FORMAT, UINT*);
 typedef HRESULT(STDMETHODCALLTYPE* PFN_CheckFeatureSupport)(
     ID3D11Device*, D3D11_FEATURE, void*, UINT);
+typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateShaderResourceView)(
+    ID3D11Device*, ID3D11Resource*, const D3D11_SHADER_RESOURCE_VIEW_DESC*, ID3D11ShaderResourceView**);
+typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateRenderTargetView)(
+    ID3D11Device*, ID3D11Resource*, const D3D11_RENDER_TARGET_VIEW_DESC*, ID3D11RenderTargetView**);
 
 static std::mutex g_hookMutex;
 static void** g_patchedVtable = nullptr;
@@ -64,6 +69,8 @@ static PFN_CreateTexture3D g_origCreateTexture3D = nullptr;
 static PFN_CreateUnorderedAccessView g_origCreateUAV = nullptr;
 static PFN_CheckFormatSupport g_origCheckFormatSupport = nullptr;
 static PFN_CheckFeatureSupport g_origCheckFeatureSupport = nullptr;
+static PFN_CreateShaderResourceView g_origCreateSRV = nullptr;
+static PFN_CreateRenderTargetView g_origCreateRTV = nullptr;
 
 // ---------------------------------------------------------------------------
 // logging helpers
@@ -374,6 +381,100 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateBuffer(
 // Adds D3D11_BIND_UNORDERED_ACCESS to a texture descriptor when the format really supports
 // typed UAVs. Guarded by a format-support query so we never turn a working texture into a
 // failing one.
+// ---------------------------------------------------------------------------
+// BGRA -> RGBA UAV translation
+// ---------------------------------------------------------------------------
+// Some 8-bit-era GPUs have no typed UAV support for the B8G8R8A8 family (measured on Intel
+// HD 5500: format 87 reports typedUAV=NO) while R8G8B8A8_UNORM does. Both layouts are four
+// bytes per pixel, so relabelling is value-preserving for anything that goes through views:
+// a shader writes float4(r,g,b,a) and reads it back identically, as long as every view of
+// that texture agrees on the format.
+//
+// Measured viability of creating a texture as 27 (R8G8B8A8_TYPELESS) with views at 28:
+//   SRV OK, RTV OK, UAV OK
+// whereas the engine's original shape (resource 90, views 87) fails UAV with E_INVALIDARG.
+
+static bool IsBgraFamily(DXGI_FORMAT f) {
+    // 87 B8G8R8A8_UNORM, 88 B8G8R8X8_UNORM, 89 B8G8R8A8_TYPELESS,
+    // 90 B8G8R8A8_UNORM_SRGB, 91 B8G8R8X8_TYPELESS, 92 B8G8R8X8_UNORM_SRGB
+    return f >= 87 && f <= 92;
+}
+
+static DXGI_FORMAT TranslatedViewFormat() { return DXGI_FORMAT_R8G8B8A8_UNORM; }        // 28
+static DXGI_FORMAT TranslatedResourceFormat() { return DXGI_FORMAT_R8G8B8A8_TYPELESS; }  // 27
+
+// Actual format of an existing resource, or UNKNOWN when it cannot be queried.
+static DXGI_FORMAT ResourceFormat(ID3D11Resource* resource) {
+    if (!resource) return DXGI_FORMAT_UNKNOWN;
+    D3D11_RESOURCE_DIMENSION dim = D3D11_RESOURCE_DIMENSION_UNKNOWN;
+    resource->GetType(&dim);
+    switch (dim) {
+    case D3D11_RESOURCE_DIMENSION_TEXTURE1D: {
+        ID3D11Texture1D* t = nullptr;
+        if (SUCCEEDED(resource->QueryInterface(IID_PPV_ARGS(&t))) && t) {
+            D3D11_TEXTURE1D_DESC d{};
+            t->GetDesc(&d);
+            t->Release();
+            return d.Format;
+        }
+        break;
+    }
+    case D3D11_RESOURCE_DIMENSION_TEXTURE2D: {
+        ID3D11Texture2D* t = nullptr;
+        if (SUCCEEDED(resource->QueryInterface(IID_PPV_ARGS(&t))) && t) {
+            D3D11_TEXTURE2D_DESC d{};
+            t->GetDesc(&d);
+            t->Release();
+            return d.Format;
+        }
+        break;
+    }
+    case D3D11_RESOURCE_DIMENSION_TEXTURE3D: {
+        ID3D11Texture3D* t = nullptr;
+        if (SUCCEEDED(resource->QueryInterface(IID_PPV_ARGS(&t))) && t) {
+            D3D11_TEXTURE3D_DESC d{};
+            t->GetDesc(&d);
+            t->Release();
+            return d.Format;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    return DXGI_FORMAT_UNKNOWN;
+}
+
+// Should this texture be created in the RGBA family instead of BGRA?
+static bool ShouldTranslateResourceFormat(UINT bindFlags, DXGI_FORMAT format) {
+    if (!Cfg().d3d11TranslateBgraUav) return false;
+    if ((bindFlags & D3D11_BIND_UNORDERED_ACCESS) == 0) return false;
+    return IsBgraFamily(format);
+}
+
+// Rewrites a view format when the resource was translated. Returns the format to use.
+static DXGI_FORMAT TranslateViewFormatForResource(
+    ID3D11Device* self, ID3D11Resource* resource, DXGI_FORMAT requested, const char* what)
+{
+    if (!Cfg().d3d11TranslateBgraUav) return requested;
+    if (!resource || !IsBgraFamily(requested)) return requested;
+
+    const DXGI_FORMAT actual = ResourceFormat(resource);
+    if (actual != TranslatedResourceFormat()) return requested;
+
+    const DXGI_FORMAT translated = TranslatedViewFormat();
+    if (g_origCheckFormatSupport) {
+        UINT support = 0;
+        if (SUCCEEDED(g_origCheckFormatSupport(self, translated, &support)) &&
+            (support & D3D11_FORMAT_SUPPORT_TEXTURE2D) == 0) {
+            return requested;
+        }
+    }
+    Log("Create%sView FIX: view format %u (BGRA) -> %u (RGBA); resource is the translated %u",
+        what, (unsigned)requested, (unsigned)translated, (unsigned)actual);
+    return translated;
+}
+
 static bool MaybeAddTextureUav(ID3D11Device* self, DXGI_FORMAT format, UINT miscFlags,
                                UINT sampleCount, UINT* bindFlags, const char* what) {
     const ProxyConfig& cfg = Cfg();
@@ -400,8 +501,19 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture2D(
     if (!desc) return g_origCreateTexture2D(self, desc, initialData, outTexture);
 
     D3D11_TEXTURE2D_DESC d = *desc;
-    const bool changed = MaybeAddTextureUav(self, d.Format, d.MiscFlags, d.SampleDesc.Count,
-                                            &d.BindFlags, "Texture2D");
+    bool changed = false;
+
+    if (ShouldTranslateResourceFormat(d.BindFlags, d.Format) && d.SampleDesc.Count <= 1) {
+        Log("CreateTexture2D FIX: format %u (BGRA) -> %u (RGBA) so a typed UAV is possible "
+            "(%ux%u, UAV bind present)", (unsigned)d.Format, (unsigned)TranslatedResourceFormat(),
+            d.Width, d.Height);
+        d.Format = TranslatedResourceFormat();
+        changed = true;
+    }
+
+    if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, d.SampleDesc.Count,
+                           &d.BindFlags, "Texture2D")) changed = true;
+
     HRESULT hr = g_origCreateTexture2D(self, changed ? &d : desc, initialData, outTexture);
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture2D FAILED hr=0x%08X %ux%u fmt=%u bind=0x%X samples=%u",
@@ -419,7 +531,14 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture1D(
     if (!desc) return g_origCreateTexture1D(self, desc, initialData, outTexture);
 
     D3D11_TEXTURE1D_DESC d = *desc;
-    const bool changed = MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture1D");
+    bool changed = false;
+    if (ShouldTranslateResourceFormat(d.BindFlags, d.Format)) {
+        Log("CreateTexture1D FIX: format %u (BGRA) -> %u (RGBA) for typed UAV support",
+            (unsigned)d.Format, (unsigned)TranslatedResourceFormat());
+        d.Format = TranslatedResourceFormat();
+        changed = true;
+    }
+    if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture1D")) changed = true;
     HRESULT hr = g_origCreateTexture1D(self, changed ? &d : desc, initialData, outTexture);
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture1D FAILED hr=0x%08X width=%u fmt=%u bind=0x%X",
@@ -436,7 +555,14 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateTexture3D(
     if (!desc) return g_origCreateTexture3D(self, desc, initialData, outTexture);
 
     D3D11_TEXTURE3D_DESC d = *desc;
-    const bool changed = MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture3D");
+    bool changed = false;
+    if (ShouldTranslateResourceFormat(d.BindFlags, d.Format)) {
+        Log("CreateTexture3D FIX: format %u (BGRA) -> %u (RGBA) for typed UAV support",
+            (unsigned)d.Format, (unsigned)TranslatedResourceFormat());
+        d.Format = TranslatedResourceFormat();
+        changed = true;
+    }
+    if (MaybeAddTextureUav(self, d.Format, d.MiscFlags, 1, &d.BindFlags, "Texture3D")) changed = true;
     HRESULT hr = g_origCreateTexture3D(self, changed ? &d : desc, initialData, outTexture);
     if (FAILED(hr) && Cfg().logLevel >= 1) {
         Log("CreateTexture3D FAILED hr=0x%08X %ux%ux%u fmt=%u bind=0x%X",
@@ -452,12 +578,53 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateUnorderedAccessView(
 {
     if (!g_origCreateUAV) return E_FAIL;
 
+    // If the texture was translated to the RGBA family, the view must be translated too or
+    // D3D11 rejects the mismatch.
+    D3D11_UNORDERED_ACCESS_VIEW_DESC translatedDesc{};
+    const D3D11_UNORDERED_ACCESS_VIEW_DESC* useDesc = desc;
+    if (resource) {
+        if (desc) {
+            const DXGI_FORMAT fmt = TranslateViewFormatForResource(self, resource, desc->Format, "UnorderedAccess");
+            if (fmt != desc->Format) {
+                translatedDesc = *desc;
+                translatedDesc.Format = fmt;
+                useDesc = &translatedDesc;
+            }
+        } else if (IsBgraFamily(ResourceFormat(resource))) {
+            // No desc: D3D11 would default to the resource format, which is BGRA and cannot
+            // be a typed UAV here. Build an explicit descriptor over the whole resource.
+            D3D11_RESOURCE_DIMENSION dim = D3D11_RESOURCE_DIMENSION_UNKNOWN;
+            resource->GetType(&dim);
+            translatedDesc.Format = TranslatedViewFormat();
+            if (dim == D3D11_RESOURCE_DIMENSION_TEXTURE2D) {
+                ID3D11Texture2D* t = nullptr;
+                if (SUCCEEDED(resource->QueryInterface(IID_PPV_ARGS(&t))) && t) {
+                    D3D11_TEXTURE2D_DESC td{};
+                    t->GetDesc(&td);
+                    t->Release();
+                    if (td.ArraySize > 1) {
+                        translatedDesc.ViewDimension = D3D11_UAV_DIMENSION_TEXTURE2DARRAY;
+                        translatedDesc.Texture2DArray.MipSlice = 0;
+                        translatedDesc.Texture2DArray.FirstArraySlice = 0;
+                        translatedDesc.Texture2DArray.ArraySize = td.ArraySize;
+                    } else {
+                        translatedDesc.ViewDimension = D3D11_UAV_DIMENSION_TEXTURE2D;
+                        translatedDesc.Texture2D.MipSlice = 0;
+                    }
+                    useDesc = &translatedDesc;
+                    Log("CreateUnorderedAccessView FIX: null desc on a translated texture -> explicit "
+                        "RGBA (format %u) descriptor", (unsigned)translatedDesc.Format);
+                }
+            }
+        }
+    }
+
     // Snapshot the desc: it is caller-owned and the failure path needs it.
     D3D11_UNORDERED_ACCESS_VIEW_DESC snap{};
-    const bool haveDesc = (desc != nullptr);
-    if (haveDesc) snap = *desc;
+    const bool haveDesc = (useDesc != nullptr);
+    if (haveDesc) snap = *useDesc;
 
-    HRESULT hr = g_origCreateUAV(self, resource, desc, outView);
+    HRESULT hr = g_origCreateUAV(self, resource, useDesc, outView);
     const ProxyConfig& cfg = Cfg();
     if (SUCCEEDED(hr)) return hr;
 
@@ -559,6 +726,44 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateUnorderedAccessView(
     return hr;
 }
 
+// Views other than UAVs must also follow the translation, otherwise the engine would ask
+// for a BGRA view on an RGBA texture and get E_INVALIDARG.
+static HRESULT STDMETHODCALLTYPE Hook_CreateShaderResourceView(
+    ID3D11Device* self, ID3D11Resource* resource,
+    const D3D11_SHADER_RESOURCE_VIEW_DESC* desc, ID3D11ShaderResourceView** outView)
+{
+    if (!g_origCreateSRV) return E_FAIL;
+    D3D11_SHADER_RESOURCE_VIEW_DESC translated{};
+    const D3D11_SHADER_RESOURCE_VIEW_DESC* useDesc = desc;
+    if (desc && resource) {
+        const DXGI_FORMAT fmt = TranslateViewFormatForResource(self, resource, desc->Format, "ShaderResource");
+        if (fmt != desc->Format) {
+            translated = *desc;
+            translated.Format = fmt;
+            useDesc = &translated;
+        }
+    }
+    return g_origCreateSRV(self, resource, useDesc, outView);
+}
+
+static HRESULT STDMETHODCALLTYPE Hook_CreateRenderTargetView(
+    ID3D11Device* self, ID3D11Resource* resource,
+    const D3D11_RENDER_TARGET_VIEW_DESC* desc, ID3D11RenderTargetView** outView)
+{
+    if (!g_origCreateRTV) return E_FAIL;
+    D3D11_RENDER_TARGET_VIEW_DESC translated{};
+    const D3D11_RENDER_TARGET_VIEW_DESC* useDesc = desc;
+    if (desc && resource) {
+        const DXGI_FORMAT fmt = TranslateViewFormatForResource(self, resource, desc->Format, "RenderTarget");
+        if (fmt != desc->Format) {
+            translated = *desc;
+            translated.Format = fmt;
+            useDesc = &translated;
+        }
+    }
+    return g_origCreateRTV(self, resource, useDesc, outView);
+}
+
 static HRESULT STDMETHODCALLTYPE Hook_CheckFormatSupport(
     ID3D11Device* self, DXGI_FORMAT format, UINT* outSupport)
 {
@@ -643,7 +848,9 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
     g_origCreateTexture1D = reinterpret_cast<PFN_CreateTexture1D>(vtable[kSlotCreateTexture1D]);
     g_origCreateTexture2D = reinterpret_cast<PFN_CreateTexture2D>(vtable[kSlotCreateTexture2D]);
     g_origCreateTexture3D = reinterpret_cast<PFN_CreateTexture3D>(vtable[kSlotCreateTexture3D]);
+    g_origCreateSRV = reinterpret_cast<PFN_CreateShaderResourceView>(vtable[kSlotCreateShaderResourceView]);
     g_origCreateUAV = reinterpret_cast<PFN_CreateUnorderedAccessView>(vtable[kSlotCreateUnorderedAccessView]);
+    g_origCreateRTV = reinterpret_cast<PFN_CreateRenderTargetView>(vtable[kSlotCreateRenderTargetView]);
     g_origCheckFormatSupport = reinterpret_cast<PFN_CheckFormatSupport>(vtable[kSlotCheckFormatSupport]);
     g_origCheckFeatureSupport = reinterpret_cast<PFN_CheckFeatureSupport>(vtable[kSlotCheckFeatureSupport]);
 
@@ -657,7 +864,9 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
         vtable[kSlotCreateTexture1D] = reinterpret_cast<void*>(&Hook_CreateTexture1D);
         vtable[kSlotCreateTexture2D] = reinterpret_cast<void*>(&Hook_CreateTexture2D);
         vtable[kSlotCreateTexture3D] = reinterpret_cast<void*>(&Hook_CreateTexture3D);
+        vtable[kSlotCreateShaderResourceView] = reinterpret_cast<void*>(&Hook_CreateShaderResourceView);
         vtable[kSlotCreateUnorderedAccessView] = reinterpret_cast<void*>(&Hook_CreateUnorderedAccessView);
+        vtable[kSlotCreateRenderTargetView] = reinterpret_cast<void*>(&Hook_CreateRenderTargetView);
         vtable[kSlotCheckFormatSupport] = reinterpret_cast<void*>(&Hook_CheckFormatSupport);
         vtable[kSlotCheckFeatureSupport] = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
     }
@@ -671,5 +880,5 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
         "(CreateBuffer %p, CreateUnorderedAccessView %p)",
         (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
     Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
-        "CheckFormatSupport, CheckFeatureSupport");
+        "CreateShaderResourceView, CreateRenderTargetView, CheckFormatSupport, CheckFeatureSupport");
 }

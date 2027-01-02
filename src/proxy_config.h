@@ -66,6 +66,17 @@ struct ProxyConfig {
     bool d3d11InjectUavOnStructuredBuffers = true;  // add BIND_UNORDERED_ACCESS to structured buffers
     bool d3d11FixRawViewStride = true;              // stride 0 -> 4 + ALLOW_RAW_VIEWS for structured buffers
     bool d3d11InjectUavOnTextures = false;          // add BIND_UNORDERED_ACCESS to UAV-capable textures
+
+    // Translate BGRA textures that need a UAV into the RGBA family.
+    //
+    // B8G8R8A8 has no typed UAV support on some 8-bit-era GPUs (measured: Intel HD 5500
+    // returns typedUAV=NO for format 87), while R8G8B8A8_UNORM does. The two layouts are
+    // byte-identical, so creating the texture as R8G8B8A8_TYPELESS and translating every
+    // view to R8G8B8A8_UNORM preserves the float4 values a shader reads and writes; only the
+    // byte labelling changes, and that labelling is invisible once all views agree.
+    // Caveat: sRGB variants lose their sRGB behaviour, since only the UNORM RGBA format
+    // supports typed UAVs on such hardware.
+    bool d3d11TranslateBgraUav = true;
 };
 
 // Set once in DllMain so the config loader can locate the ini next to the proxy DLL.

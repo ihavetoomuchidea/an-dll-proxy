@@ -261,7 +261,15 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
 
         ID3D12CommandList* lists[] = { g_cl };
         g_q->ExecuteCommandLists(1, lists);
-        STEP(g_sc->Present(1, 0), "Present")
+        {
+            const HRESULT phr = g_sc->Present(1, 0);
+            if (phr == DXGI_ERROR_DEVICE_REMOVED || phr == DXGI_ERROR_DEVICE_RESET) {
+                Logf("WARP device removed/reset at frame %u (hr=0x%08X) - aborting burn",
+                     frames, (unsigned)phr);
+                running = false;
+                break;
+            }
+        }
 
         WaitGpu();
         g_frameIndex = (g_frameIndex + 1) % 2;

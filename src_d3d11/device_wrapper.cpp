@@ -422,6 +422,7 @@ public:
         HRESULT hr = m_real->CheckFormatSupport(f, out);
         if (FAILED(hr)) TraceCall("CheckFormatSupport FAILED hr=0x%08X fmt=%u", (unsigned)hr, (unsigned)f);
         if (SUCCEEDED(hr) && out && Cfg().d3d11WrapperBypassFix == 0 &&
+            Cfg().d3d11InjectUavBit != 0 &&
             ResourceTranslate(f) != DXGI_FORMAT_UNKNOWN) {
             // The engine's enable check: BGRA typed UAV is what the stock driver refuses.
             // With translation available in this wrapper, the bit is true.

@@ -122,6 +122,11 @@ bool d3d11DisableVtableHook = false;
 // Bisects whether the embedded anti-cheat reacts to the vtable patching of REAL driver
 // objects (integrity scan) rather than to the format behaviour itself.
     int d3d11DisableMasquerade = 0;
+
+// d3d11InjectUavBit: 1 = CheckFormatSupport ORs the TYPED_UAV bit for translatable
+// formats (BGRA). 0 = report the real driver answer untouched. Bisects whether the
+// embedded anti-cheat cross-references capability bits against the real device.
+    int d3d11InjectUavBit = 1;
 };
 
 // Set once in DllMain so the config loader can locate the ini next to the proxy DLL.

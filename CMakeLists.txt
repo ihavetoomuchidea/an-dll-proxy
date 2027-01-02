@@ -17,6 +17,25 @@ else()
 endif()
 
 option(BUILD_D3D11_PROXY "Build the d3d11.dll proxy (FL 11_1 / SM 5.1 with UAV repair)" ON)
+option(BUILD_D3D12ON11 "Build the D3D12On11 wrapper (needs the Windows SDK d3d12on11 lib)" OFF)
+
+# Locate d3d12on11.lib in the installed Windows SDK (present on GitHub windows-latest runners
+# and any VS install with the SDK). If missing, the wrapper is compiled out and the proxy
+# keeps its plain D3D12 behaviour.
+if (BUILD_D3D12ON11)
+    get_filename_component(SDK_LIB_ROOT "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows Kits\\Installed Roots;KitsRoot10]" ABSOLUTE CACHE)
+    file(GLOB SDK_D3D12ON11 RELATIVE "${SDK_LIB_ROOT}" "${SDK_LIB_ROOT}/*/um/x64/d3d12on11.lib")
+    if (NOT SDK_D3D12ON11)
+        message(STATUS "d3d12on11.lib not found - building without the D3D12On11 wrapper")
+        set(BUILD_D3D12ON11 OFF)
+    else()
+        list(SORT SDK_D3D12ON11 ORDER DESCENDING)
+        list(GET SDK_D3D12ON11 0 SDK_UM_SUB)
+        get_filename_component(SDK_UM_DIR "${SDK_LIB_ROOT}/${SDK_UM_SUB}" DIRECTORY)
+        get_filename_component(SDK_INC_ROOT "${SDK_LIB_ROOT}" DIRECTORY)
+        message(STATUS "d3d12on11 lib: ${SDK_LIB_ROOT}/${SDK_UM_SUB}")
+    endif()
+endif()
 
 add_library(proxy_d3d12 SHARED
     src/dllmain.cpp
@@ -56,6 +75,12 @@ endif()
 
 target_link_libraries(proxy_d3d12 PRIVATE dxguid dxgi)
 target_link_libraries(proxy_d3d12core PRIVATE dxguid dxgi)
+if (BUILD_D3D12ON11)
+    target_compile_definitions(proxy_d3d12 PRIVATE USE_D3D12ON11=1)
+    target_include_directories(proxy_d3d12 PRIVATE "${SDK_INC_ROOT}")
+    target_link_directories(proxy_d3d12 BEFORE PRIVATE "${SDK_UM_DIR}")
+    target_link_libraries(proxy_d3d12 PRIVATE d3d12on11)
+endif()
 
 # ---------------------------------------------------------------------------
 # d3d11.dll proxy

@@ -50,6 +50,13 @@ struct ProxyConfig {
     // is the cleanest way to keep it off: callers already handle that failure.
     bool disableDebugLayer = false;
 
+    // ---- D3D12On11 wrapper ----
+    // Create the D3D12 device on top of a D3D11 device instead of the hardware driver.
+    // Only FL 11_1 and below; SM6 shaders cannot compile through this path and any engine
+    // feature needing them fails at pipeline creation. Accepted trade-off: the game opens
+    // and renders what survives, the rest is dropped.
+    bool useD3D12On11 = false;
+
     // ---- extra diagnostics ----
     bool logFormatSupport = false;  // log every FORMAT_SUPPORT probe (noisy, useful for UAV issues)
     bool logAllQueries = false;     // log queries that are handled by passthrough

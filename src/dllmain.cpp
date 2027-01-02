@@ -11,6 +11,9 @@
 #include "proxy_config.h"
 
 #pragma comment(lib, "dxguid.lib")
+#if USE_D3D12ON11
+#pragma comment(lib, "d3d12on11.lib")
+#endif
 
 // Agility SDK handshake (defined further down; used by LoadRealD3D12 and DllMain).
 extern "C" UINT D3D12SDKVersion;
@@ -259,6 +262,57 @@ static IUnknown* ResolveWarpAdapter() {
     return s_warp;
 }
 
+// ---------------------------------------------------------------------------
+// D3D12On11 wrapper
+// ---------------------------------------------------------------------------
+// Creates a real ID3D12Device whose backend is a D3D11 device (Microsoft's official
+// d3d12on11 library, shipped in the Windows SDK). Only FL 11_1 and below. The library is
+// linked via the USE_D3D12ON11 build flag so builds without the SDK lib degrade cleanly.
+#if USE_D3D12ON11
+#include <d3d12on11.h>
+
+static ID3D11Device* g_d3d12On11Backend = nullptr;  // keeps the backend alive
+
+static HRESULT CreateD3D12On11Device(D3D_FEATURE_LEVEL requestedFL, REFIID riid, void** ppDevice) {
+    // Load system d3d11.dll directly (the process may not have a d3d11 proxy present).
+    typedef HRESULT(WINAPI* PFN_D3D11CreateDeviceT)(IDXGIAdapter*, D3D_DRIVER_TYPE, HMODULE,
+        UINT, const D3D_FEATURE_LEVEL*, UINT, UINT, ID3D11Device**, D3D_FEATURE_LEVEL*, ID3D11DeviceContext**);
+    static PFN_D3D11CreateDeviceT pfnCreate = nullptr;
+    if (!pfnCreate) {
+        wchar_t sysDir[MAX_PATH] = {};
+        UINT n = GetSystemDirectoryW(sysDir, MAX_PATH);
+        if (n == 0 || n >= MAX_PATH) return E_FAIL;
+        wchar_t path[MAX_PATH] = {};
+        wcsncat_s(path, sysDir, _TRUNCATE);
+        wcsncat_s(path, L"\\d3d11.dll", _TRUNCATE);
+        HMODULE d3d11 = LoadLibraryExW(path, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+        if (!d3d11) { Log("  d3d12on11: cannot load %ls (%lu)", path, GetLastError()); return E_FAIL; }
+        pfnCreate = reinterpret_cast<PFN_D3D11_CREATEDEVICE_CREATE>(GetProcAddress(d3d11, "D3D11CreateDevice"));
+        if (!pfnCreate) return E_FAIL;
+    }
+
+    // Backend FL: the wrapper itself tops out at 11_1.
+    D3D_FEATURE_LEVEL backendFL = requestedFL > D3D_FEATURE_LEVEL_11_1
+        ? D3D_FEATURE_LEVEL_11_1 : requestedFL;
+    if (backendFL < D3D_FEATURE_LEVEL_11_0) backendFL = D3D_FEATURE_LEVEL_11_1;
+
+    static const D3D_FEATURE_LEVEL kLevels[] = { D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0 };
+    D3D_FEATURE_LEVEL gotFL = D3D_FEATURE_LEVEL_11_0;
+    HRESULT hr = pfnCreate(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, 0x20 /*BGRA_SUPPORT*/,
+                           kLevels, 2, D3D11_SDK_VERSION,
+                           &g_d3d12On11Backend, &gotFL, nullptr);
+    if (FAILED(hr)) {
+        Log("  d3d12on11: backend D3D11CreateDevice failed hr=0x%08X", (unsigned)hr);
+        return hr;
+    }
+    Log("  d3d12on11: backend D3D11 device created FL=%s", FLName(gotFL));
+
+    hr = D3D12On11CreateDevice(g_d3d12On11Backend, gotFL, riid, ppDevice);
+    Log("  d3d12on11: D3D12On11CreateDevice(FL=%s) -> 0x%08X", FLName(gotFL), (unsigned)hr);
+    return hr;
+}
+#endif
+
 // Probe what the *real* hardware can do, ignoring our clamps.
 // Called once per process, before/independent of any clamp. This is the ground truth:
 // if the GPU tops out at 11_1, no proxy can hand a game SM6 / FL 12_0 behaviour.
@@ -418,6 +472,17 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
     Log("D3D12CreateDevice called: requested FL=%s (0x%x), ppDevice=%p",
         FLName(requestedFL), (unsigned)requestedFL, ppDevice);
     if (!g_real_D3D12CreateDevice) { Log("  real D3D12CreateDevice not available"); return E_NOINTERFACE; }
+
+#if USE_D3D12ON11
+    if (cfg.useD3D12On11) {
+        HRESULT hrW = CreateD3D12On11Device(requestedFL, riid, ppDevice);
+        if (SUCCEEDED(hrW)) {
+            MaybeHookDevice(riid, ppDevice);
+            return hrW;
+        }
+        Log("  d3d12on11 path failed (hr=0x%08X); falling back to real D3D12", (unsigned)hrW);
+    }
+#endif
 
     D3D_FEATURE_LEVEL tryFL = requestedFL;
     if (cfg.forceDeviceCreateLevel && requestedFL > cfg.deviceCreateLevel) {

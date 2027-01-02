@@ -775,7 +775,10 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateShaderResourceView(
             useDesc = &translated;
         }
     }
-    return g_origCreateSRV(self, resource, useDesc, outView);
+    const HRESULT hr = g_origCreateSRV(self, resource, useDesc, outView);
+    TraceCall("CreateSRV exit hr=0x%08X out=%p", (unsigned)hr,
+              outView ? (void*)*outView : nullptr);
+    return hr;
 }
 
 static HRESULT STDMETHODCALLTYPE Hook_CreateRenderTargetView(
@@ -796,7 +799,10 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateRenderTargetView(
             useDesc = &translated;
         }
     }
-    return g_origCreateRTV(self, resource, useDesc, outView);
+    const HRESULT hr = g_origCreateRTV(self, resource, useDesc, outView);
+    TraceCall("CreateRTV exit hr=0x%08X out=%p", (unsigned)hr,
+              outView ? (void*)*outView : nullptr);
+    return hr;
 }
 
 static HRESULT STDMETHODCALLTYPE Hook_CheckFormatSupport(

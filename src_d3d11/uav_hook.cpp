@@ -310,15 +310,32 @@ static HRESULT STDMETHODCALLTYPE Hook_CreateBuffer(
     bool changed = false;
     char binds[192], misc[192];
 
-    // Repair 1: a structured buffer with no stride cannot take a structured UAV. Giving it
-    // a raw-view capable stride is the only way to make a UAV legal for it.
+    // Repair 1: a structured buffer with StructureByteStride == 0 is rejected by D3D11 at
+    // creation time, so no UAV of any kind could ever be created on it. Give it a legal
+    // stride.
+    //
+    // Verified on a real Intel driver: D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS (0x20)
+    // must NOT be combined with D3D11_RESOURCE_MISC_BUFFER_STRUCTURED (0x40).
+    // The combination returns E_INVALIDARG from CreateBuffer, which is the same error the
+    // engine reports for the UAV - so adding the raw-view flag here would silently make
+    // things worse. Raw views and structured views are mutually exclusive in D3D11.
     if (cfg.d3d11FixRawViewStride &&
         (d.MiscFlags & D3D11_RESOURCE_MISC_BUFFER_STRUCTURED) &&
         d.StructureByteStride == 0 && d.ByteWidth > 0) {
         d.StructureByteStride = 4;
-        d.MiscFlags |= D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
+        d.MiscFlags &= ~D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
         changed = true;
-        Log("CreateBuffer FIX: StructureByteStride 0 -> 4, added ALLOW_RAW_VIEWS (ByteWidth=%u)", d.ByteWidth);
+        Log("CreateBuffer FIX: StructureByteStride 0 -> 4 (ByteWidth=%u, structured buffer kept raw-view free)", d.ByteWidth);
+    }
+
+    // A caller that sets both flags already produced an impossible descriptor; strip the one
+    // that D3D11 refuses so the buffer at least exists.
+    if ((d.MiscFlags & D3D11_RESOURCE_MISC_BUFFER_STRUCTURED) &&
+        (d.MiscFlags & D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS)) {
+        d.MiscFlags &= ~D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS;
+        changed = true;
+        Log("CreateBuffer FIX: stripped ALLOW_RAW_VIEWS from a STRUCTURED buffer "
+            "(the combination is invalid in D3D11 and always returns E_INVALIDARG)");
     }
 
     // Repair 2: the resource was created without UAV bind permission. This flag is

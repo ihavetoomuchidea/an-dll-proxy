@@ -261,6 +261,10 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
     D3D12_VIEWPORT vp = { 0, 0, float(g_w), float(g_h), 0, 1 };
     D3D12_RECT sr = { 0, 0, (LONG)g_w, (LONG)g_h };
 
+    // spin_cube's proven frame loop does an initial GPU wait before the first frame;
+    // keep that ordering (WARP is strict about queue/swapchain bring-up).
+    WaitGpu();
+
     Logf("--- burning: raymarch Mandelbulb @ %ux%u on WARP ---", g_w, g_h);
 
     DWORD lastTick = GetTickCount();
@@ -279,6 +283,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         // record
         STEP(g_alloc->Reset(), "AllocReset")
         STEP(g_cl->Reset(g_alloc, g_pso), "ClReset")
+        // The swapchain owns the back buffer rotation; guess the index and you draw to a
+        // buffer the presenter is not expecting.
+        g_frameIndex = g_sc->GetCurrentBackBufferIndex();
         D3D12_CPU_DESCRIPTOR_HANDLE h = g_rtvHeap->GetCPUDescriptorHandleForHeapStart();
         h.ptr += g_frameIndex * g_rtvSize;
         // Back buffers from a FLIP swapchain sit in COMMON state after Present; D3D12
@@ -287,7 +294,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         D3D12_RESOURCE_BARRIER barrier = {};
         barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
         barrier.Transition.pResource = g_rt[g_frameIndex];
-        barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COMMON;
+        barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
         barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_RENDER_TARGET;
         barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
         g_cl->ResourceBarrier(1, &barrier);
@@ -322,8 +329,6 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         }
 
         WaitGpu();
-        g_frameIndex = (g_frameIndex + 1) % 2;
-
         // stats
         QueryPerformanceCounter(&f1);
         double ms = double(f1.QuadPart - f0.QuadPart) * 1000.0 / double(qpf.QuadPart);

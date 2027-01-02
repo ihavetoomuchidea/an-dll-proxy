@@ -12,6 +12,11 @@
 
 #pragma comment(lib, "dxguid.lib")
 
+// Agility SDK handshake (defined further down; used by LoadRealD3D12 and DllMain).
+extern "C" UINT D3D12SDKVersion;
+static UINT ReadHostSdkVersion();
+static void VerifySdkVersionAgainstRealCore(UINT reported);
+
 static std::mutex g_logMutex;
 static wchar_t g_logPath[MAX_PATH] = {};
 static bool g_logReady = false;
@@ -143,6 +148,7 @@ static void LoadRealD3D12() {
             Log("ERROR: Could not find real D3D12Core.dll. Rename the original to D3D12Core_real.dll next to the proxy.");
             return;
         }
+        VerifySdkVersionAgainstRealCore(D3D12SDKVersion);
     } else {
         // Default d3d12.dll proxy: load system d3d12.dll
         wchar_t sysDir[MAX_PATH] = {};
@@ -522,19 +528,46 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateVersionedRootSignatureDeserializer(
     return g_real_D3D12CreateVersionedRootSignatureDeserializer(pSrcData, SrcDataSizeInBytes, pRootSignatureDeserializerInterface, ppRootSignatureDeserializer);
 }
 
-// Agility SDK (D3D12Core.dll) exports this. When used as D3D12Core proxy, we must forward it.
-extern "C" UINT WINAPI Proxy_D3D12SDKVersion() {
-    EnsureInit();
-    if (!g_realD3D12) return 0;
-    typedef UINT(WINAPI* PFN)();
-    auto fn = (PFN)GetProcAddress(g_realD3D12, "D3D12SDKVersion");
-    if (!fn) {
-        Log("D3D12SDKVersion not found in real dll");
-        return 0;
+// Agility SDK handshake.
+//
+// D3D12Core.dll must export D3D12SDKVersion as a *data* UINT, not a function. The D3D12
+// loader reads the 32-bit value stored at that export and compares it with the value the
+// host executable exports under the same name. A mismatch makes the loader reject this core
+// and silently fall back to the in-box one - which is how a game ends up on a different RHI
+// without any error the engine can report.
+//
+// Default matches the Agility SDK 1.611 the engine is built against; DllMain overwrites it
+// with whatever the host executable actually asks for.
+extern "C" UINT D3D12SDKVersion = 611;
+
+// Reads the D3D12SDKVersion value declared by the host executable, if any.
+// Safe to call under the loader lock: it only touches already-loaded modules.
+static UINT ReadHostSdkVersion() {
+    HMODULE host = GetModuleHandleW(nullptr);
+    if (!host) return 0;
+    FARPROC p = GetProcAddress(host, "D3D12SDKVersion");
+    if (!p) return 0;
+    // Exported as data: GetProcAddress returns the address of the variable itself.
+    return *reinterpret_cast<const UINT*>(p);
+}
+
+// Confirms the loaded core agrees with the host, and reports the case where it does not.
+static void VerifySdkVersionAgainstRealCore(UINT reported) {
+    if (!g_realD3D12) return;
+    FARPROC p = GetProcAddress(g_realD3D12, "D3D12SDKVersion");
+    if (!p) {
+        Log("SDKVERSION: loaded core has no D3D12SDKVersion export");
+        return;
     }
-    UINT v = fn();
-    Log("D3D12SDKVersion -> %u", v);
-    return v;
+    const UINT coreVersion = *reinterpret_cast<const UINT*>(p);
+    Log("SDKVERSION: reporting %u to the loader, loaded core is %u, host requested %u",
+        reported, coreVersion, ReadHostSdkVersion());
+    if (coreVersion != reported) {
+        Log("SDKVERSION: core version (%u) differs from the version reported to the loader (%u). "
+            "The loader accepted the core, but the engine expects the %u core's behaviour. "
+            "Restore the game's original D3D12Core.dll as D3D12Core_real.dll to avoid a mismatch.",
+            coreVersion, reported, reported);
+    }
 }
 
 // Marker export so the launcher can verify it picked up our proxy DLL.
@@ -547,6 +580,18 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID) {
         g_selfModule = hinstDLL;
         ProxyConfigSetModule(hinstDLL);
         DisableThreadLibraryCalls(hinstDLL);
+
+        // The Agility SDK version handshake happens immediately after this DLL is loaded,
+        // before any exported function is called. It must therefore be resolved here.
+        // Reading the host module's export needs no file I/O and no LoadLibrary, so it is
+        // safe under the loader lock.
+        {
+            const UINT host = ReadHostSdkVersion();
+            if (host != 0) {
+                D3D12SDKVersion = host;
+            }
+        }
+
         // Do NOT do file I/O here (loader lock). Logging will init lazily on first call.
     } else if (fdwReason == DLL_PROCESS_DETACH) {
         // Best-effort; avoid heavy work during detach.

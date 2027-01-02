@@ -1,17 +1,23 @@
 LIBRARY D3D12Core
 ; Export table for the Agility SDK runtime DLL.
 ;
-; Verified layout of the system file (System32\d3d12core.dll, Windows 11 26100):
+; Verified layout of the in-box file (System32\d3d12core.dll, Win11 26100):
 ;   D3D12GetInterface @1
-;   D3D12SDKVersion  @2
+;   D3D12SDKVersion  @2   <-- DATA, not a function
 ;
-; The Agility SDK build shipped by games can carry additional D3D12Core* entry points.
-; Those are forwarded by name (no fixed ordinal) so that a by-name GetProcAddress from
-; d3d12.dll always resolves, and so ordinals 1 and 2 - the only two the loader is known
-; to rely on - stay exactly where the real DLL has them.
+; IMPORTANT: D3D12SDKVersion must be an exported *data* symbol holding a UINT. The D3D12
+; loader (d3d12.dll) reads the 32-bit value at that address and compares it with the
+; D3D12SDKVersion variable exported by the host executable:
+;   - host exe value  < this value : loader refuses and falls back to the in-box core
+;   - host exe value  > this value : loader reports that the core is too old
+; Exporting a function here makes the loader read opcode bytes as the version and reject
+; the core, which silently pushes the engine onto another RHI.
+;
+; The value is initialised to the host executable's own request in DllMain, so the version
+; handshake succeeds no matter which SDK the game was built against.
 EXPORTS
     D3D12GetInterface=Proxy_D3D12GetInterface @1
-    D3D12SDKVersion=Proxy_D3D12SDKVersion @2
+    D3D12SDKVersion DATA @2
     D3D12CoreCreateLayeredDevice=Thunk_D3D12CoreCreateLayeredDevice
     D3D12CoreGetLayeredDeviceSize=Thunk_D3D12CoreGetLayeredDeviceSize
     D3D12CoreRegisterLayers=Thunk_D3D12CoreRegisterLayers

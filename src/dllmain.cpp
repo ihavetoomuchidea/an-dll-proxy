@@ -454,6 +454,9 @@ public:
     HRESULT STDMETHODCALLTYPE GetParent(REFIID riid, void** out) override {
         return m_real->GetParent(riid, out);
     }
+    HRESULT STDMETHODCALLTYPE SetPrivateDataInterface(REFGUID name, const IUnknown* data) override {
+        return m_real->SetPrivateDataInterface(name, data);
+    }
     HRESULT STDMETHODCALLTYPE EnumOutputs(UINT index, IDXGIOutput** out) override {
         return m_real->EnumOutputs(index, out);
     }
@@ -495,6 +498,11 @@ public:
         }
         return m_real->SetVideoMemoryReservation(node, segment, reservation);
     }
+    HANDLE STDMETHODCALLTYPE RegisterHardwareContentProtectionTeardownStatusEvent(HANDLE) override { return nullptr; }
+    void STDMETHODCALLTYPE UnregisterHardwareContentProtectionTeardownStatus(DWORD) override {}
+    HANDLE STDMETHODCALLTYPE RegisterVideoMemoryBudgetChangeNotificationEvent() override { return nullptr; }
+    void STDMETHODCALLTYPE UnregisterVideoMemoryBudgetChangeNotification(DWORD) override {}
+
 private:
     IDXGIAdapter3* m_real = nullptr;
     std::atomic<ULONG> m_refs{1};

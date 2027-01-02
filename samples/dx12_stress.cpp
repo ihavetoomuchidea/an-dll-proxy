@@ -139,9 +139,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         if (!g_dev) return 1;
     }
 
-'    D3D12_COMMAND_QUEUE_DESC qd = { D3D12_COMMAND_LIST_TYPE_DIRECT };
+    D3D12_COMMAND_QUEUE_DESC qd = { D3D12_COMMAND_LIST_TYPE_DIRECT };
     #define STEP(expr, name) { HRESULT _h = (expr); if (FAILED(_h)) { Logf("FAIL %s hr=0x%08X", name, (unsigned)_h); return 2; } }
-'    STEP(g_dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&g_q)), "CreateCommandQueue")
+    STEP(g_dev->CreateCommandQueue(&qd, IID_PPV_ARGS(&g_q)), "CreateCommandQueue")
     STEP(g_dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&g_alloc)), "CreateAllocator")
     STEP(g_dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_alloc, nullptr, IID_PPV_ARGS(&g_cl)), "CreateCommandList")
     STEP(g_cl->Close(), "Close(initial)")

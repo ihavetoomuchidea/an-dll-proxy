@@ -1,9 +1,9 @@
 // dx12_stress: WARP burn-in sampler — measures real D3D12-on-WARP throughput on this
 // machine, the same software path the game would use.
 //
-// Render: fullscreen raymarched Mandelbulb (heavy per-pixel loop, ~100 iterations),
-// runtime-configurable resolution. Reports FPS / frametime / CPU% to the log every
-// second and a final summary. ESC to quit early.
+// Render: fullscreen raymarched Mandelbulb (heavy per-pixel loop), runtime-configurable
+// resolution. Two stages: stage 1 = solid-color triangle (proves WARP can present at
+// all); stage 2 = the heavy shader. Reports FPS / frametime every second. ESC to quit.
 //
 // Usage:  dx12_stress.exe [width height]
 #define WIN32_LEAN_AND_MEAN
@@ -75,6 +75,14 @@ float4 main(VOut i) : SV_Target {
         if (t > 6.0) break;
     }
     return float4(col, 1.0);
+}
+)";
+// Stage-1 pixel shader: proves present/swapchain/PSO without any heavy math.
+static const char* kPSSimple = R"(
+struct VOut { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+float4 main(VOut i) : SV_Target {
+    float3 c = lerp(float3(0.1,0.2,0.6), float3(0.9,0.4,0.1), i.uv.x);
+    return float4(c, 1.0);
 }
 )";
 
@@ -190,9 +198,12 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
 
     // root signature + PSO (shader from runtime compile)
     {
+        bool heavy = (cmd && wcsstr(cmd, L"heavy") != nullptr);
+        const char* psSource = heavy ? kPS : kPSSimple;
+        Logf("stage: %s", heavy ? "heavy (mandelbulb raymarch)" : "simple (gradient quad)");
         ID3DBlob *vs = nullptr, *ps = nullptr, *err = nullptr;
         if (FAILED(D3DCompile(kVS, strlen(kVS), nullptr, nullptr, nullptr, "main", "vs_5_0", 0, 0, &vs, &err))
-         || FAILED(D3DCompile(kPS, strlen(kPS), nullptr, nullptr, nullptr, "main", "ps_5_0", 0, 0, &ps, &err))) {
+         || FAILED(D3DCompile(psSource, strlen(psSource), nullptr, nullptr, nullptr, "main", "ps_5_0", 0, 0, &ps, &err))) {
             Logf("FAIL shader compile");
             return 4;
         }
@@ -264,8 +275,9 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         {
             const HRESULT phr = g_sc->Present(1, 0);
             if (phr == DXGI_ERROR_DEVICE_REMOVED || phr == DXGI_ERROR_DEVICE_RESET) {
-                Logf("WARP device removed/reset at frame %u (hr=0x%08X) - aborting burn",
-                     frames, (unsigned)phr);
+                HRESULT reason = g_dev ? g_dev->GetDeviceRemovedReason() : E_FAIL;
+                Logf("WARP device removed/reset at frame %u (present hr=0x%08X, removed reason=0x%08X)",
+                     frames, (unsigned)phr, (unsigned)reason);
                 running = false;
                 break;
             }

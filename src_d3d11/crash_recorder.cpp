@@ -20,6 +20,8 @@ static void Append(const char* text) {
     AppendRaw(text, (DWORD)lstrlenA(text));
 }
 
+static void DescribeAddress(ULONG_PTR address, char* out, size_t count);
+
 // ---------------------------------------------------------------------------
 // stack unwinding
 // ---------------------------------------------------------------------------

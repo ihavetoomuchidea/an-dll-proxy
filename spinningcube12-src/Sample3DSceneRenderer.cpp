@@ -6,6 +6,8 @@
 
 #include "SampleVertexShader.h"
 #include "SamplePixelShader.h"
+#include <d3dcompiler.h>
+#pragma comment(lib, "d3dcompiler.lib")
 
 using namespace SpinningCube;
 
@@ -74,8 +76,73 @@ void Sample3DSceneRenderer::CreateDeviceDependentResources()
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC state = {};
 		state.InputLayout = { inputLayout, _countof(inputLayout) };
 		state.pRootSignature = m_rootSignature.Get();
-        state.VS = CD3DX12_SHADER_BYTECODE((void*)(g_SampleVertexShader), _countof(g_SampleVertexShader));
-        state.PS = CD3DX12_SHADER_BYTECODE((void*)(g_SamplePixelShader), _countof(g_SamplePixelShader));
+
+		// Runtime-compile the shaders instead of the old baked-in bytecode headers:
+		// WARP rejects the stock bytecode with E_FAIL on this machine.
+		ComPtr<ID3DBlob> vsBlob, psBlob, compileErr;
+		static const char* g_vsSrc = R"vs.src(
+cbuffer ModelViewProjectionConstantBuffer : register(b0)
+{
+	matrix model;
+	matrix view;
+	matrix projection;
+};
+
+struct VertexShaderInput
+{
+	float3 pos : POSITION;
+	float3 color : COLOR0;
+};
+
+struct PixelShaderInput
+{
+	float4 pos : SV_POSITION;
+	float3 color : COLOR0;
+};
+
+PixelShaderInput main(VertexShaderInput input)
+{
+	PixelShaderInput output;
+	float4 pos = float4(input.pos, 1.0f);
+
+	pos = mul(pos, model);
+	pos = mul(pos, view);
+	pos = mul(pos, projection);
+	output.pos = pos;
+
+	output.color = input.color;
+
+	return output;
+}
+)vs.src";
+		static const char* g_psSrc = R"ps.src(
+struct PixelShaderInput
+{
+	float4 pos : SV_POSITION;
+	float3 color : COLOR0;
+};
+
+float4 main(PixelShaderInput input) : SV_TARGET
+{
+	return float4(input.color, 1.0f);
+}
+)ps.src";
+		HRESULT vsHr = D3DCompile(g_vsSrc, strlen(g_vsSrc), "vs.hlsl", nullptr, nullptr, "main", "vs_5_0", 0, 0, vsBlob.GetAddressOf(), compileErr.ReleaseAndGetAddressOf());
+		if (FAILED(vsHr)) {
+			StepLog("D3DCompile VS FAILED hr=0x%08X err=%.*s", (unsigned)vsHr,
+				compileErr ? (int)compileErr->GetBufferSize() : 0,
+				compileErr ? (const char*)compileErr->GetBufferPointer() : "");
+		}
+		compileErr.Reset();
+		HRESULT psHr = D3DCompile(g_psSrc, strlen(g_psSrc), "ps.hlsl", nullptr, nullptr, "main", "ps_5_0", 0, 0, psBlob.GetAddressOf(), compileErr.ReleaseAndGetAddressOf());
+		if (FAILED(psHr)) {
+			StepLog("D3DCompile PS FAILED hr=0x%08X err=%.*s", (unsigned)psHr,
+				compileErr ? (int)compileErr->GetBufferSize() : 0,
+				compileErr ? (const char*)compileErr->GetBufferPointer() : "");
+		}
+		StepLog("D3DCompile VS hr=0x%08X PS hr=0x%08X", (unsigned)vsHr, (unsigned)psHr);
+		state.VS = CD3DX12_SHADER_BYTECODE(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize());
+		state.PS = CD3DX12_SHADER_BYTECODE(psBlob->GetBufferPointer(), psBlob->GetBufferSize());
 		state.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
 		state.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
 		state.DepthStencilState = CD3DX12_DEPTH_STENCIL_DESC(D3D12_DEFAULT);

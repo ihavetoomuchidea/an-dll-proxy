@@ -508,6 +508,59 @@ private:
     std::atomic<ULONG> m_refs{1};
 };
 
+// ---------------------------------------------------------------------------
+// WARP adapter vtable patch: the engine holds its own adapter reference obtained from
+// dxgi.dll (not the one we pass to D3D12CreateDevice), so wrapping the argument is not
+// enough. Patching the real adapter's vtable intercepts every reference. WARP rejects
+// SetVideoMemoryReservation with E_INVALIDARG (its memory is process memory, not VRAM);
+// the reservation is advisory, so the hook reports success on rejection.
+// ---------------------------------------------------------------------------
+static void* g_origVMI = nullptr;   // QueryVideoMemoryInfo   (slot 14)
+static void* g_origVMR = nullptr;   // SetVideoMemoryReservation (slot 15)
+static void** g_patchedAdapterVt = nullptr;
+
+static HRESULT STDMETHODCALLTYPE Hook_AdapterQueryVideoMemoryInfo(
+    void* self, UINT node, DXGI_MEMORY_SEGMENT_GROUP segment, DXGI_QUERY_VIDEO_MEMORY_INFO* info)
+{
+    return reinterpret_cast<HRESULT (STDMETHODCALLTYPE*)(void*, UINT,
+        DXGI_MEMORY_SEGMENT_GROUP, DXGI_QUERY_VIDEO_MEMORY_INFO*)>(g_origVMI)(self, node, segment, info);
+}
+
+static HRESULT STDMETHODCALLTYPE Hook_AdapterSetVideoMemoryReservation(
+    void* self, UINT node, DXGI_MEMORY_SEGMENT_GROUP segment, UINT64 reservation)
+{
+    HRESULT hr = reinterpret_cast<HRESULT (STDMETHODCALLTYPE*)(void*, UINT,
+        DXGI_MEMORY_SEGMENT_GROUP, UINT64)>(g_origVMR)(self, node, segment, reservation);
+    if (FAILED(hr)) {
+        Log("  adapter: SetVideoMemoryReservation(node=%u, %llu) rejected hr=0x%08X -> reporting S_OK",
+            node, (unsigned long long)reservation, (unsigned)hr);
+        hr = S_OK;  // advisory call; the engine cannot proceed without success
+    }
+    return hr;
+}
+
+static void PatchWarpAdapterVtable(IDXGIAdapter3* adapter) {
+    if (!adapter || g_patchedAdapterVt) return;
+    void** vtable = *reinterpret_cast<void***>(adapter);
+    if (!vtable) return;
+    g_origVMI = vtable[14];
+    g_origVMR = vtable[15];
+    DWORD oldProtect = 0;
+    if (!VirtualProtect(&vtable[14], sizeof(void*) * 2, PAGE_READWRITE, &oldProtect)) return;
+    __try {
+        vtable[14] = (void*)&Hook_AdapterQueryVideoMemoryInfo;
+        vtable[15] = (void*)&Hook_AdapterSetVideoMemoryReservation;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        g_origVMI = nullptr;
+        g_origVMR = nullptr;
+    }
+    DWORD ignored = 0;
+    VirtualProtect(&vtable[14], sizeof(void*) * 2, oldProtect, &ignored);
+    FlushInstructionCache(GetCurrentProcess(), &vtable[14], sizeof(void*) * 2);
+    if (g_origVMR) g_patchedAdapterVt = vtable;
+    Log("  adapter: vtable slots 14/15 patched (QueryVideoMemoryInfo/SetVideoMemoryReservation)");
+}
+
 extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
     IUnknown* pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void** ppDevice)
 {
@@ -544,6 +597,7 @@ extern "C" HRESULT WINAPI Proxy_D3D12CreateDevice(
             // E_INVALIDARG, the fatal we are fixing).
             IDXGIAdapter3* warp3 = nullptr;
             if (SUCCEEDED(warp->QueryInterface(__uuidof(IDXGIAdapter3), (void**)&warp3)) && warp3) {
+                PatchWarpAdapterVtable(warp3);
                 static WarpAdapterWrapper s_warpWrap(warp3);
                 warp3->Release();
                 warp = &s_warpWrap;

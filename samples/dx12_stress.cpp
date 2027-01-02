@@ -81,7 +81,12 @@ float4 main(VOut i) : SV_Target {
 static const char* kPSSimple = R"(
 struct VOut { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
 float4 main(VOut i) : SV_Target {
-    float3 c = lerp(float3(0.1,0.2,0.6), float3(0.9,0.4,0.1), i.uv.x);
+    // Debug stripes: 20px-ish checker + horizontal gradient. If you see stripes, the
+    // draw pipeline works; if the whole frame blinks cyan/magenta, Present works too.
+    float stripe = frac(i.uv.x * 10.0) < 0.5 ? 1.0 : 0.2;
+    float stripeY = frac(i.uv.y * 10.0) < 0.5 ? 1.0 : 0.2;
+    float3 c = lerp(float3(0.1,0.2,0.9), float3(0.9,0.6,0.1), i.uv.x * 0.5);
+    c *= stripe * stripeY;
     return float4(c, 1.0);
 }
 )";
@@ -306,6 +311,15 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, LPWSTR cmd, int) {
         barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
         g_cl->ResourceBarrier(1, &barrier);
         g_cl->OMSetRenderTargets(1, &h, FALSE, nullptr);
+        // Debug clear: bright alternating color. A 1-second blink proves the whole
+        // present chain even if the draw itself is broken.
+        {
+            const bool magenta = ((frames / 30) % 2) == 0;
+            const float dbg[4] = magenta
+                ? float[4]{ 1.0f, 0.0f, 1.0f, 1.0f }
+                : float[4]{ 0.0f, 1.0f, 1.0f, 1.0f };
+            g_cl->ClearRenderTargetView(h, dbg, 0, nullptr);
+        }
         g_cl->RSSetViewports(1, &vp);
         g_cl->RSSetScissorRects(1, &sr);
         g_cl->DrawInstanced(3, 1, 0, 0);

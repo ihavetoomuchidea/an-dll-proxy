@@ -68,10 +68,32 @@ $rows = for ($i = 0; $i -lt $nNames; $i++) {
     while ($b[$end] -ne 0) { $end++ }
     $nm = [Text.Encoding]::ASCII.GetString($b, $no, $end - $no)
     $ord = [BitConverter]::ToUInt16($b, $o2 + $i * 2) + $baseOrd
-    [pscustomobject]@{ Name = $nm; Ordinal = $ord }
+    $fnRva = [BitConverter]::ToUInt32($b, (Convert-RvaToOffset ([BitConverter]::ToUInt32($b, $e + 28))) + $ord * 4)
+    [pscustomobject]@{ Name = $nm; Ordinal = $ord; Rva = $fnRva }
 }
 
 Write-Host "=== $Path ==="
 Write-Host "exported by name: $($rows.Count)  ordinal base: $baseOrd"
 Write-Host ""
 $rows | Sort-Object Ordinal | ForEach-Object { "{0,-46} @{1}" -f $_.Name, $_.Ordinal }
+
+# Agility SDK handshake check: D3D12SDKVersion must be a *data* UINT, and its value must
+# match the host executable. Exporting a function here makes the D3D12 loader read opcode
+# bytes as the version and reject the core.
+$ver = $rows | Where-Object { $_.Name -eq 'D3D12SDKVersion' }
+if ($ver) {
+    $off = Convert-RvaToOffset $ver.Rva
+    Write-Host ""
+    if ($off -ge 0 -and ($off + 8) -le $b.Length) {
+        $raw = $b[$off..($off + 7)]
+        $value = [BitConverter]::ToUInt32($b, $off)
+        $looksLikeCode = ($raw[0] -eq 0x48 -or $raw[0] -eq 0x40 -or $raw[0] -eq 0xE8 -or $raw[0] -eq 0x55)
+        Write-Host "D3D12SDKVersion bytes : $(($raw | ForEach-Object { $_.ToString('X2') }) -join ' ')"
+        Write-Host "D3D12SDKVersion value : $value"
+        if ($looksLikeCode -or $value -gt 100000) {
+            Write-Warning "This export looks like CODE, not a data UINT. The D3D12 loader will read garbage and reject the core."
+        } else {
+            Write-Host "Looks like a data UINT - good (compare with the host exe's value)."
+        }
+    }
+}

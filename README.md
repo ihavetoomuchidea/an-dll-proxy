@@ -101,6 +101,33 @@ and never touches `d3d12.dll`. The D3D11 proxy is the one that can affect it.
 
 ### Install
 
+#### Agility SDK games (Silver Palace, most current UE5 titles)
+
+These games ship a `D3D12\` subfolder next to the executable containing the SDK payload:
+
+```
+Binaries\Win64\
+    <Game>-Win64-Shipping.exe        exports D3D12SDKPath + D3D12SDKVersion
+    D3D12\
+        D3D12Core.dll                <- replace with the proxy
+        D3D12Core_real.dll           <- the original, renamed
+        d3d12SDKLayers.dll           <- debug layer, leave alone
+```
+
+The D3D12 loader reads the **data UINT** exported as `D3D12SDKVersion` from both the host
+executable and `D3D12Core.dll` and refuses the core when they differ. The proxy therefore
+exports that value as data (never as a function) and sets it to the host's own request in
+`DllMain`, before any exported function can run. Verify with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\dump-exports.ps1 "<game>\Binaries\Win64\D3D12\D3D12Core.dll"
+powershell -ExecutionPolicy Bypass -File .\tools\dump-exports.ps1 "<game>\Binaries\Win64\<Game>-Win64-Shipping.exe"
+```
+
+Both must report a small `D3D12SDKVersion value` (e.g. 611), never a huge number.
+
+#### Any other game
+
 1. Copy `d3d11.dll` + `d3d11_proxy.ini` next to the game executable
    (UE5: `<Game>\Binaries\Win64\`).
 2. Run the game. `d3d11_proxy.log` appears next to the DLL.

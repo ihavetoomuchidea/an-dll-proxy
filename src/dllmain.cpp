@@ -499,9 +499,9 @@ public:
         return m_real->SetVideoMemoryReservation(node, segment, reservation);
     }
     HRESULT STDMETHODCALLTYPE RegisterHardwareContentProtectionTeardownStatusEvent(HANDLE, DWORD*) override { return E_NOTIMPL; }
-    HRESULT STDMETHODCALLTYPE UnregisterHardwareContentProtectionTeardownStatus(DWORD) override { return S_OK; }
+    void STDMETHODCALLTYPE UnregisterHardwareContentProtectionTeardownStatus(DWORD) override {}
     HRESULT STDMETHODCALLTYPE RegisterVideoMemoryBudgetChangeNotificationEvent(HANDLE, DWORD*) override { return E_NOTIMPL; }
-    HRESULT STDMETHODCALLTYPE UnregisterVideoMemoryBudgetChangeNotification(DWORD) override { return S_OK; }
+    void STDMETHODCALLTYPE UnregisterVideoMemoryBudgetChangeNotification(DWORD) override {}
 
 private:
     IDXGIAdapter3* m_real = nullptr;

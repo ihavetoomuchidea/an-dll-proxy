@@ -194,6 +194,25 @@ The same BGRA view succeeds on **WARP**, which supports typed UAVs for every for
 an engine insists on a BGRA UAV, the only working path on such a driver is
 `ForceWARP=1`.
 
+### Gotcha: ForceWARP must replace the adapter, not just the driver type
+
+Engines usually enumerate adapters through DXGI and then call
+
+```
+D3D11CreateDevice(theirAdapter, D3D_DRIVER_TYPE_UNKNOWN, ...)
+```
+
+With an explicit adapter the driver type is ignored, so changing
+`HARDWARE` -> `WARP` has no effect and the GPU is still used. `ForceWARP` therefore swaps the
+adapter itself for the WARP adapter (`IDXGIFactory4::EnumWarpAdapter`) and leaves the driver
+type at `UNKNOWN`. The log confirms which path was taken:
+
+```
+WARP adapter resolved: "Microsoft Basic Render Driver" VendorId=0x1414 DeviceId=0x008C
+ForceWARP=1: replacing adapter ... with the WARP adapter
+created: ... featureLevel=11_1 driverType=UNKNOWN
+```
+
 Note the shape of the failure: the engine queried `CheckFormatSupport(90)` many times but
 never queried `87`. It assumed BGRA typed-UAV support instead of asking, so reporting the
 truth would not have prevented it - the proxy cannot steer the engine away from that format.

@@ -127,6 +127,24 @@ void STDMETHODCALLTYPE Hook_UpdateSubresource(ID3D11DeviceContext* self, ID3D11R
 void InstallContextHook(ID3D11DeviceContext* context) {
     if (!context || g_ctxVtable) return;
     void** vtable = *reinterpret_cast<void***>(context);
+    if (!vtable) return;
+
+    // Only hook a vtable that lives inside a module image (the real d3d11.dll's data
+    // section). Some engines wrap ID3D11Device in their own object with a small heap-
+    // allocated vtable; writing our 80-slot assumption into such a vtable corrupts the
+    // wrapper's function pointers and crashes the process on the next call (observed:
+    // CheckFeatureSupport reading 0xE after hooking a heap vtable at 0x2BB13500).
+    HMODULE owner = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            reinterpret_cast<LPCWSTR>(vtable), &owner) || !owner) {
+        TraceCall("context hook SKIPPED: vtable %p is on the heap (wrapped device)", (void*)vtable);
+        return;
+    }
+    wchar_t name[MAX_PATH] = {};
+    GetModuleFileNameW(owner, name, MAX_PATH);
+    TraceCall("context hook: vtable %p owner=%ls", (void*)vtable, name);
+
     g_ctxVtable = vtable;
     g_orig[kSlotDrawIndexed] = vtable[kSlotDrawIndexed];
     g_orig[kSlotDraw] = vtable[kSlotDraw];

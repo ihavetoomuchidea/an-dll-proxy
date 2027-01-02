@@ -34,7 +34,10 @@ enum : int {
     kSlotCreateUnorderedAccessView = 8,
     kSlotCheckFormatSupport = 29,
     kSlotCheckFeatureSupport = 33,
-    kVtableSlots = 41,
+    // Only the highest slot actually written matters. Slots 0..33 are used above; the guard
+    // list below extends the patched range so the original-pointer snapshot covers what we
+    // touch, nothing more. No assumption is made about the real vtable length.
+    kVtableSlots = 34,
 };
 
 typedef HRESULT(STDMETHODCALLTYPE* PFN_CreateBuffer)(
@@ -52,7 +55,7 @@ typedef HRESULT(STDMETHODCALLTYPE* PFN_CheckFeatureSupport)(
     ID3D11Device*, D3D11_FEATURE, void*, UINT);
 
 static std::mutex g_hookMutex;
-static void** g_ourVtable = nullptr;
+static void** g_patchedVtable = nullptr;
 
 static PFN_CreateBuffer g_origCreateBuffer = nullptr;
 static PFN_CreateTexture1D g_origCreateTexture1D = nullptr;
@@ -593,41 +596,56 @@ void InstallD3D11DeviceHook(ID3D11Device* device) {
     std::lock_guard<std::mutex> lock(g_hookMutex);
 
     void*** obj = reinterpret_cast<void***>(device);
-    void** current = *obj;
-    if (!current) return;
+    void** vtable = *obj;
+    if (!vtable) return;
 
-    if (!g_ourVtable) {
-        void** copy = static_cast<void**>(malloc(sizeof(void*) * kVtableSlots));
-        if (!copy) {
-            Log("hook: vtable allocation failed");
-            return;
-        }
-        memcpy(copy, current, sizeof(void*) * kVtableSlots);
+    // Only slot pointer writes are needed, so patch the real vtable instead of replacing it
+    // with a private copy. A copy requires knowing the vtable length, and ID3D11Device's
+    // vtable is far longer than the 43 entries its C++ interface declares: it also carries
+    // ID3D11Device1..5 plus internal entries (measured: >= 90 contiguous slots on
+    // Windows 11 26100). A short copy leaves the tail holding heap garbage, so any call to
+    // a slot past the copy jumps to an invalid address - an EXCEPTION_ACCESS_VIOLATION far
+    // from the real cause. Patching in place has no length assumption at all.
+    if (g_patchedVtable == vtable) return;
 
-        g_origCreateBuffer = reinterpret_cast<PFN_CreateBuffer>(copy[kSlotCreateBuffer]);
-        g_origCreateTexture1D = reinterpret_cast<PFN_CreateTexture1D>(copy[kSlotCreateTexture1D]);
-        g_origCreateTexture2D = reinterpret_cast<PFN_CreateTexture2D>(copy[kSlotCreateTexture2D]);
-        g_origCreateTexture3D = reinterpret_cast<PFN_CreateTexture3D>(copy[kSlotCreateTexture3D]);
-        g_origCreateUAV = reinterpret_cast<PFN_CreateUnorderedAccessView>(copy[kSlotCreateUnorderedAccessView]);
-        g_origCheckFormatSupport = reinterpret_cast<PFN_CheckFormatSupport>(copy[kSlotCheckFormatSupport]);
-        g_origCheckFeatureSupport = reinterpret_cast<PFN_CheckFeatureSupport>(copy[kSlotCheckFeatureSupport]);
-
-        copy[kSlotCreateBuffer] = reinterpret_cast<void*>(&Hook_CreateBuffer);
-        copy[kSlotCreateTexture1D] = reinterpret_cast<void*>(&Hook_CreateTexture1D);
-        copy[kSlotCreateTexture2D] = reinterpret_cast<void*>(&Hook_CreateTexture2D);
-        copy[kSlotCreateTexture3D] = reinterpret_cast<void*>(&Hook_CreateTexture3D);
-        copy[kSlotCreateUnorderedAccessView] = reinterpret_cast<void*>(&Hook_CreateUnorderedAccessView);
-        copy[kSlotCheckFormatSupport] = reinterpret_cast<void*>(&Hook_CheckFormatSupport);
-        copy[kSlotCheckFeatureSupport] = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
-
-        g_ourVtable = copy;
-        Log("hook: replacement ID3D11Device vtable built (orig=%p ours=%p)", (void*)current, (void*)copy);
-        Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
-            "CheckFormatSupport, CheckFeatureSupport");
+    const SIZE_T bytes = sizeof(void*) * kVtableSlots;
+    DWORD oldProtect = 0;
+    if (!VirtualProtect(vtable, bytes, PAGE_READWRITE, &oldProtect)) {
+        Log("hook: VirtualProtect failed (%lu) - device left unhooked", GetLastError());
+        return;
     }
 
-    if (*obj != g_ourVtable) {
-        *obj = g_ourVtable;
-        Log("hook: device %p switched to intercepting vtable", (void*)device);
+    g_origCreateBuffer = reinterpret_cast<PFN_CreateBuffer>(vtable[kSlotCreateBuffer]);
+    g_origCreateTexture1D = reinterpret_cast<PFN_CreateTexture1D>(vtable[kSlotCreateTexture1D]);
+    g_origCreateTexture2D = reinterpret_cast<PFN_CreateTexture2D>(vtable[kSlotCreateTexture2D]);
+    g_origCreateTexture3D = reinterpret_cast<PFN_CreateTexture3D>(vtable[kSlotCreateTexture3D]);
+    g_origCreateUAV = reinterpret_cast<PFN_CreateUnorderedAccessView>(vtable[kSlotCreateUnorderedAccessView]);
+    g_origCheckFormatSupport = reinterpret_cast<PFN_CheckFormatSupport>(vtable[kSlotCheckFormatSupport]);
+    g_origCheckFeatureSupport = reinterpret_cast<PFN_CheckFeatureSupport>(vtable[kSlotCheckFeatureSupport]);
+
+    // Guard against a vtable that was already patched by the same values (double install).
+    const bool alreadyOurs =
+        g_origCreateBuffer == &Hook_CreateBuffer &&
+        g_origCreateUAV == &Hook_CreateUnorderedAccessView;
+
+    if (!alreadyOurs) {
+        vtable[kSlotCreateBuffer] = reinterpret_cast<void*>(&Hook_CreateBuffer);
+        vtable[kSlotCreateTexture1D] = reinterpret_cast<void*>(&Hook_CreateTexture1D);
+        vtable[kSlotCreateTexture2D] = reinterpret_cast<void*>(&Hook_CreateTexture2D);
+        vtable[kSlotCreateTexture3D] = reinterpret_cast<void*>(&Hook_CreateTexture3D);
+        vtable[kSlotCreateUnorderedAccessView] = reinterpret_cast<void*>(&Hook_CreateUnorderedAccessView);
+        vtable[kSlotCheckFormatSupport] = reinterpret_cast<void*>(&Hook_CheckFormatSupport);
+        vtable[kSlotCheckFeatureSupport] = reinterpret_cast<void*>(&Hook_CheckFeatureSupport);
     }
+
+    DWORD ignored = 0;
+    VirtualProtect(vtable, bytes, oldProtect, &ignored);
+    FlushInstructionCache(GetCurrentProcess(), vtable, bytes);
+
+    g_patchedVtable = vtable;
+    Log("hook: patched real ID3D11Device vtable in place at %p "
+        "(CreateBuffer %p, CreateUnorderedAccessView %p)",
+        (void*)vtable, (void*)g_origCreateBuffer, (void*)g_origCreateUAV);
+    Log("hook: intercepted CreateBuffer, CreateTexture1D/2D/3D, CreateUnorderedAccessView, "
+        "CheckFormatSupport, CheckFeatureSupport");
 }

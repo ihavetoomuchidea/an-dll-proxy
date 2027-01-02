@@ -239,7 +239,15 @@ static LONG CALLBACK CrashHandler(EXCEPTION_POINTERS* info) {
 
     // The tail of hooked calls right before the fault. This is what ties a crash that
     // happens far from the proxy back to the exact D3D11 call the engine was making.
+    // The sequence number is always reported: an empty ring is itself a finding, because
+    // it proves the faulting process had not made a single hooked call yet (and is likely
+    // not the process that owns the device the engine is using).
+    wsprintfA(line, "trace seq      : %lu\r\n", TraceCurrentSeq());
+    Append(line);
     TraceDumpRecent([](const char* text) { AppendRaw(text, (DWORD)lstrlenA(text)); }, 24);
+    if (TraceCurrentSeq() == 0) {
+        Append("  (ring empty: this process never made a hooked D3D11 call)\r\n");
+    }
 
     Append("=== END CRASH RECORDER ===\r\n");
 

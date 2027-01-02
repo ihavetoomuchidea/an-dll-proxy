@@ -17,6 +17,7 @@
 #include "proxy_config.h"
 #include "uav_hook.h"
 #include "crash_recorder.h"
+#include "call_trace.h"
 #include "d3d11_pfn.inc"
 
 static std::mutex g_logMutex;
@@ -340,6 +341,8 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
     EnsureInit();
     const ProxyConfig& cfg = Cfg();
 
+    TraceCall("D3D11CreateDevice enter adapter=%p dt=%u flags=0x%X",
+              (void*)pAdapter, (unsigned)DriverType, Flags);
     Log("=== D3D11CreateDevice ===");
     LogD3D11CreateArgs(pAdapter, DriverType, Flags, pFeatureLevels, FeatureLevels);
 
@@ -370,6 +373,7 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
     HRESULT hr = g_realD3D11CreateDevice(useAdapter, useDriverType, useAdapter ? nullptr : Software, Flags,
                                         requestLevels, requestCount, SDKVersion,
                                         ppDevice, pFeatureLevel, ppImmediateContext);
+    TraceCall("D3D11CreateDevice exit hr=0x%08X", (unsigned)hr);
     Log("  D3D11CreateDevice -> hr=0x%08X", (unsigned)hr);
     if (SUCCEEDED(hr)) {
         Log("  created: device=%p context=%p featureLevel=%s driverType=%s",

@@ -36,7 +36,10 @@ void TraceDumpRecent(TraceAppendFn append, unsigned count) {
     if (!append || g_seq == 0) return;
     if (count > kRingSize) count = kRingSize;
 
-    char line[64];
+    // Entries can be up to kTextSize-1 characters, so the line buffer must be able to
+    // hold the sequence number plus a full entry. A too-small buffer here would corrupt
+    // the crash handler's own stack - exactly when evidence matters most.
+    char line[kTextSize + 32];
     wsprintfA(line, "recent proxy calls (newest last, seq up to %lu):\r\n", g_seq);
     append(line);
 

@@ -15,7 +15,6 @@
 
 #include "uav_hook.h"
 #include "proxy_config.h"
-#include "context_hook.h"
 #include "call_trace.h"
 
 #include <cstdio>

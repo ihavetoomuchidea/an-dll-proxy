@@ -16,7 +16,6 @@
 
 #include "proxy_config.h"
 #include "uav_hook.h"
-#include "context_hook.h"
 #include "crash_recorder.h"
 #include "stealth.h"
 #include "call_trace.h"
@@ -389,8 +388,6 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDevice(
             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
             DriverTypeName(useDriverType));
         if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
-if (ppImmediateContext && *ppImmediateContext && Cfg().d3d11ExtraHooks)
-    InstallContextHook(*ppImmediateContext);
     } else {
         Log("  creation failed; driver type=%s adapter=%p flags=0x%X",
             DriverTypeName(useDriverType), (void*)useAdapter, Flags);
@@ -464,7 +461,6 @@ extern "C" HRESULT WINAPI Proxy_D3D11CreateDeviceAndSwapChain(
             pFeatureLevel ? FLNameD3D11(*pFeatureLevel) : "<none>",
             DriverTypeName(useDriverType));
         if (ppDevice && *ppDevice) InstallD3D11DeviceHook(*ppDevice);
-if (ppImmediateContext && *ppImmediateContext) InstallContextHook(*ppImmediateContext);
     }
     return hr;
 }
